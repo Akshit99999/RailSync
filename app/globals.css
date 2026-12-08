@@ -3,20 +3,20 @@
 @tailwind utilities;
 
 :root {
-  /* Timetable ground and railway ink */
-  --bg-canvas: #f3f1eb;
-  --bg-surface: #fffefa;
-  --bg-elevated: #ece9e1;
-  --bg-hover: #f7f5ef;
-  --border-main: #d8d5cc;
-  --border-subtle: #c8c4b9;
+  /* Crisp Timetable Paper — clean, high-contrast architectural light theme */
+  --bg-canvas: #faf9f6;
+  --bg-surface: #ffffff;
+  --bg-elevated: #f3f1ec;
+  --bg-hover: #f5f4f0;
+  --border-main: #e2e0d8;
+  --border-subtle: #ebe9e2;
   
-  --station-yellow: #eab638;
-  --station-yellow-dim: #946d1d;
-  --station-yellow-hover: #dba729;
-  --station-yellow-bg: rgba(234, 182, 56, 0.18);
-  --station-yellow-border: #d9a52f;
-  --station-yellow-text: #6b4c12;
+  --station-yellow: #e5a922;
+  --station-yellow-dim: #92660d;
+  --station-yellow-hover: #d49816;
+  --station-yellow-bg: rgba(229, 169, 34, 0.14);
+  --station-yellow-border: #d49816;
+  --station-yellow-text: #714e08;
   
   --signal-green: #10b981;
   --signal-green-glow: rgba(16, 185, 129, 0.4);
@@ -25,37 +25,37 @@
   --signal-red: #ef4444;
   --signal-red-glow: rgba(239, 68, 68, 0.4);
   
-  --steel-track: #a8adb0;
-  --track-tie: #c5c8c7;
-  --text-main: #1d2935;
-  --text-muted: #4e5964;
-  --text-dim: #68727b;
+  --steel-track: #9ca3af;
+  --track-tie: #d1d5db;
+  --text-main: #111827;
+  --text-muted: #4b5563;
+  --text-dim: #6b7280;
   
-  --signboard-bg: #fffefa;
-  --signboard-border: #d8d5cc;
+  --signboard-bg: #ffffff;
+  --signboard-border: #e2e0d8;
   
-  --pnr-paper-bg: #fffefa;
-  --pnr-paper-border: #c8c4b9;
+  --pnr-paper-bg: #ffffff;
+  --pnr-paper-border: #d8d5cc;
   
   --font-sans: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: ui-monospace, 'SFMono-Regular', Consolas, monospace;
 }
 
 .dark {
-  /* Night timetable variant */
-  --bg-canvas: #172331;
-  --bg-surface: #202e3d;
-  --bg-elevated: #2a3948;
-  --bg-hover: #334352;
-  --border-main: #40505e;
-  --border-subtle: #354552;
+  /* Night Control Room — deep obsidian slate, crisp hairline borders */
+  --bg-canvas: #0b0f14;
+  --bg-surface: #121821;
+  --bg-elevated: #1a222d;
+  --bg-hover: #1f2937;
+  --border-main: #263140;
+  --border-subtle: #1e2733;
   
-  --station-yellow: #f1c45b;
-  --station-yellow-dim: #dfb13f;
-  --station-yellow-hover: #f6d273;
-  --station-yellow-bg: rgba(241, 196, 91, 0.16);
-  --station-yellow-border: #d9ad4c;
-  --station-yellow-text: #f1c45b;
+  --station-yellow: #f59e0b;
+  --station-yellow-dim: #d97706;
+  --station-yellow-hover: #fbbf24;
+  --station-yellow-bg: rgba(245, 158, 11, 0.14);
+  --station-yellow-border: #d97706;
+  --station-yellow-text: #fbbf24;
   
   --signal-green: #10b981;
   --signal-green-glow: rgba(16, 185, 129, 0.45);
@@ -64,17 +64,17 @@
   --signal-red: #ef4444;
   --signal-red-glow: rgba(239, 68, 68, 0.45);
   
-  --steel-track: #687684;
-  --track-tie: #3a4956;
-  --text-main: #f3f2ed;
-  --text-muted: #c2c7ca;
-  --text-dim: #a2acb3;
+  --steel-track: #4b5563;
+  --track-tie: #374151;
+  --text-main: #f3f4f6;
+  --text-muted: #9ca3af;
+  --text-dim: #6b7280;
   
-  --signboard-bg: #202e3d;
-  --signboard-border: #40505e;
+  --signboard-bg: #121821;
+  --signboard-border: #263140;
   
-  --pnr-paper-bg: #1b2937;
-  --pnr-paper-border: #40505e;
+  --pnr-paper-bg: #121821;
+  --pnr-paper-border: #263140;
 }
 
 * {
