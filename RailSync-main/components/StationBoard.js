@@ -98,7 +98,7 @@ export default function StationBoard({ onTrackTrain }) {
         </div>
 
         {/* Controls Grid: Station Search & Time Filter */}
-        <div className="mt-5 grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+        <div className="relative z-20 mt-5 grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
           {/* Station Select */}
           <div className="md:col-span-6">
             <StationSelect

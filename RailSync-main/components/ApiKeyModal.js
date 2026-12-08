@@ -21,13 +21,18 @@ export default function ApiKeyModal({ isOpen, onClose }) {
   };
 
   useEffect(() => {
-    if (isOpen) {
-      checkStatus();
-      setFeedbackMessage({ text: '', type: '' });
-      const stored = localStorage.getItem('railsync_runtime_key');
-      if (stored) setApiKeyInput(stored);
-    }
-  }, [isOpen]);
+    if (!isOpen) return;
+    checkStatus();
+    setFeedbackMessage({ text: '', type: '' });
+    const stored = localStorage.getItem('railsync_runtime_key');
+    if (stored) setApiKeyInput(stored);
+
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
 
   const handleSaveKey = async (e) => {
     e.preventDefault();
@@ -67,7 +72,12 @@ export default function ApiKeyModal({ isOpen, onClose }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 dark:bg-black/85 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="station-signboard max-w-lg w-full rounded-xl p-6 relative shadow-2xl border-2 border-yellow-400 dark:border-station-yellow bg-white dark:bg-zinc-950">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="RailKit API Configuration"
+        className="station-signboard max-w-lg w-full rounded-xl p-6 relative shadow-2xl border-2 border-yellow-400 dark:border-station-yellow bg-white dark:bg-zinc-950"
+      >
         {/* Close Button */}
         <button
           onClick={onClose}

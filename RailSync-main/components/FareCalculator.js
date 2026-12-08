@@ -76,7 +76,9 @@ export default function FareCalculator({ onBookTicket }) {
   const handleAddToCart = () => {
     addItem({
       trainNumber: trainType === 'RAJDHANI' ? '12952' : trainType === 'VANDE_BHARAT' ? '22436' : '12424',
-      trainName: `${selectedType.label.split('/')[0]} Express`,
+      trainName: selectedType.label.split('/')[0].trim().endsWith('Express')
+        ? selectedType.label.split('/')[0].trim()
+        : `${selectedType.label.split('/')[0].trim()} Express`,
       fromStation: fromStation.code,
       toStation: toStation.code,
       travelDate: new Date(Date.now() + 86400000 * 3).toISOString().split('T')[0],
