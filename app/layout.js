@@ -1,5 +1,21 @@
 import './globals.css';
+import './signal.css';
 import 'leaflet/dist/leaflet.css';
+import { Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google';
+
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700', '800'],
+  variable: '--font-jakarta',
+  display: 'swap',
+});
+
+const mono = JetBrains_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-jetbrains',
+  display: 'swap',
+});
 import { ThemeProvider } from '@/components/ThemeProvider';
 import { AppProvider } from '@/context/AppContext';
 
@@ -15,10 +31,8 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-  <html lang="en" suppressHydrationWarning>
+  <html lang="en" suppressHydrationWarning className={`${jakarta.variable} ${mono.variable}`}>
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <script
           dangerouslySetInnerHTML={{
             __html: `

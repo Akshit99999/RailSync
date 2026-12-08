@@ -1,132 +1,254 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import Navbar from '@/components/Navbar';
-import HomePage from '@/components/HomePage';
-import SearchSection from '@/components/SearchSection';
-import LiveTracker from '@/components/LiveTracker';
-import StationBoard from '@/components/StationBoard';
-import PnrSection from '@/components/PnrSection';
-import FareCalculator from '@/components/FareCalculator';
-import ControlDashboard from '@/components/ControlDashboard';
-import ApiKeyModal from '@/components/ApiKeyModal';
-import CartDrawer from '@/components/CartDrawer';
-import EmergencyDrawer from '@/components/EmergencyDrawer';
-import ToastContainer from '@/components/ToastContainer';
+import { useEffect, useRef } from 'react';
 
-export default function Home() {
-  const [activeTab, setActiveTab] = useState('home'); 
-  // 'home' | 'search' | 'live' | 'station-board' | 'pnr' | 'fare-calculator' | 'dashboard'
-  
-  const [activeTrainNumber, setActiveTrainNumber] = useState('12952');
-  const [isApiKeyModalOpen, setIsApiKeyModalOpen] = useState(false);
+const ARROW = (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M7 7h10v10" />
+    <path d="M7 17 17 7" />
+  </svg>
+);
 
-  // Sync URL query params on load and state change (SPA deep linking)
+const ENTRIES = [
+  { label: 'Running status', href: '/overview?tab=live&train=12952' },
+  { label: 'Station board', href: '/overview?tab=station-board' },
+  { label: 'PNR status', href: '/overview?tab=pnr' },
+  { label: 'Fares', href: '/overview?tab=fare-calculator' },
+];
+
+export default function BrandHome() {
+  const l1Ref = useRef(null);
+  const l2Ref = useRef(null);
+  const logoRef = useRef(null);
+
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (typeof window === 'undefined') return undefined;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) return undefined;
 
-    const params = new URLSearchParams(window.location.search);
-    const tabParam = params.get('tab');
-    const trainParam = params.get('train');
+    let cleanup = () => {};
+    let cancelled = false;
 
-    if (tabParam && ['home', 'search', 'live', 'station-board', 'pnr', 'fare-calculator', 'dashboard'].includes(tabParam)) {
-      setActiveTab(tabParam);
-    }
-    if (trainParam && /^\d{5}$/.test(trainParam)) {
-      setActiveTrainNumber(trainParam);
-    }
+    (async () => {
+      const { gsap } = await import('gsap');
+      if (cancelled) return;
 
-    const handlePopState = () => {
-      const p = new URLSearchParams(window.location.search);
-      const t = p.get('tab');
-      if (t) setActiveTab(t);
+      /* Only the decorative offset layers move. Text and card never start hidden. */
+      gsap.fromTo(
+        l1Ref.current,
+        { x: -18, y: 18, opacity: 0.35 },
+        { x: -7, y: 7, opacity: 0.85, duration: 0.8, ease: 'power3.out' }
+      );
+      gsap.fromTo(
+        l2Ref.current,
+        { x: 16, y: -16, opacity: 0.2 },
+        { x: 6, y: -6, opacity: 0.62, duration: 0.8, ease: 'power3.out', delay: 0.06 }
+      );
+
+      const spread = { value: 1 };
+      const pointer = { dx: 0, dy: 0 };
+
+      const paint = () => {
+        gsap.set(l1Ref.current, {
+          x: -7 * spread.value + pointer.dx * 6,
+          y: 7 * spread.value + pointer.dy * 5,
+        });
+        gsap.set(l2Ref.current, {
+          x: 6 * spread.value - pointer.dx * 5,
+          y: -6 * spread.value - pointer.dy * 4,
+        });
+      };
+
+      const onMove = (event) => {
+        const cx = window.innerWidth / 2;
+        const cy = window.innerHeight / 2;
+        pointer.dx = (event.clientX - cx) / cx;
+        pointer.dy = (event.clientY - cy) / cy;
+        paint();
+      };
+
+      const onEnter = () => {
+        gsap.to(spread, { value: 2.6, duration: 0.4, ease: 'power2.out', onUpdate: paint });
+      };
+      const onLeave = () => {
+        gsap.to(spread, { value: 1, duration: 0.5, ease: 'power2.out', onUpdate: paint });
+      };
+
+      const logo = logoRef.current;
+      window.addEventListener('pointermove', onMove);
+      if (logo) {
+        logo.addEventListener('pointerenter', onEnter);
+        logo.addEventListener('pointerleave', onLeave);
+      }
+
+      cleanup = () => {
+        window.removeEventListener('pointermove', onMove);
+        if (logo) {
+          logo.removeEventListener('pointerenter', onEnter);
+          logo.removeEventListener('pointerleave', onLeave);
+        }
+      };
+    })();
+
+    return () => {
+      cancelled = true;
+      cleanup();
     };
-
-    window.addEventListener('popstate', handlePopState);
-    return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  const handleTabChange = (tab, trainNum) => {
-    setActiveTab(tab);
-    if (typeof window !== 'undefined') {
-      const url = new URL(window.location);
-      url.searchParams.set('tab', tab);
-      if (trainNum) url.searchParams.set('train', trainNum);
-      else if (tab !== 'live') url.searchParams.delete('train');
-      window.history.pushState({}, '', url);
-    }
-  };
-
-  const handleTrackTrain = (trainNumber) => {
-    setActiveTrainNumber(trainNumber);
-    handleTabChange('live', trainNumber);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
   return (
-    <div className="app-shell min-h-screen flex flex-col text-slate-900 dark:text-zinc-100 relative">
-      {/* Navigation Bar */}
-      <Navbar
-        activeTab={activeTab}
-        setActiveTab={handleTabChange}
-        onOpenApiKeyModal={() => setIsApiKeyModalOpen(true)}
-        onTrackTrain={handleTrackTrain}
-      />
+    <div className="ps">
+      <span className="ps-edge l" aria-hidden="true" />
+      <span className="ps-edge r" aria-hidden="true" />
+      <div className="ps-wrap">
+        <header className="ps-nav">
+          <a className="ps-brand" href="/" aria-label="RailSync home">
+            <span className="ps-brand-mark" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M8 3.1V7a4 4 0 0 0 8 0V3.1" />
+                <path d="M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5Z" />
+                <path d="m8 19-2 3" />
+                <path d="m16 19 2 3" />
+              </svg>
+            </span>
+            <span className="ps-brand-word">RailSync</span>
+            <span className="ps-brand-meta">
+              <span>Indian Railways</span>
+              <span>Passenger information</span>
+            </span>
+          </a>
 
-      {/* Main Content Area */}
-      <main key={activeTab} className="app-main-transition flex-1 w-full max-w-[1440px] mx-auto px-4 py-7 sm:px-6 sm:py-10">
-        {activeTab === 'home' && (
-          <HomePage
-            onNavigate={handleTabChange}
-            onTrackTrain={handleTrackTrain}
-          />
-        )}
+          <nav className="ps-nav-links" aria-label="Primary">
+            <a href="/overview">Overview</a>
+            <a href="/overview?tab=live">Running status</a>
+            <a href="/overview?tab=station-board">Station board</a>
+            <a href="/overview?tab=pnr">PNR status</a>
+          </nav>
 
-        {activeTab === 'search' && (
-          <SearchSection onTrackTrain={handleTrackTrain} />
-        )}
+          <span className="ps-status">
+            <span className="sr-signal a" aria-hidden="true" />
+            Sample data
+          </span>
+          <a className="ps-btn" href="/overview">
+            Enter RailSync {ARROW}
+          </a>
+        </header>
 
-        {activeTab === 'live' && (
-          <LiveTracker
-            initialTrainNumber={activeTrainNumber}
-            onSwitchToSearch={() => handleTabChange('search')}
-          />
-        )}
+        <main className="ps-frame">
+          <div className="ps-frame-meta">
+            <span>Indian Railways · 17 zones</span>
+            <span>Running status · Station boards · PNR · Fares</span>
+            <span>12952 · 16:55</span>
+          </div>
 
-        {activeTab === 'station-board' && (
-          <StationBoard onTrackTrain={handleTrackTrain} />
-        )}
+          <div className="ps-hero">
+            <div>
+              <h1 className="ps-logo" ref={logoRef}>
+                <span className="ps-logo-layer l1" ref={l1Ref} aria-hidden="true">
+                  RailSync
+                </span>
+                <span className="ps-logo-layer l2" ref={l2Ref} aria-hidden="true">
+                  RailSync
+                </span>
+                <span className="ps-logo-face">RailSync</span>
+              </h1>
+              <p className="ps-lede">
+                Train running status, station boards, PNR lookups, fare estimates and an operations
+                desk — for Indian Railways services. RailSync runs on a built-in simulator until a
+                RailKit provider key is configured, and says so wherever it shows numbers.
+              </p>
+              <div className="ps-actions">
+                <a className="ps-btn" href="/overview">
+                  Enter RailSync {ARROW}
+                </a>
+                <a className="sr-textbtn" href="/overview?tab=live&train=12952">
+                  Check train 12952 {ARROW}
+                </a>
+              </div>
+            </div>
 
-        {activeTab === 'pnr' && (
-          <PnrSection />
-        )}
+            <aside className="ps-card" aria-labelledby="ps-card-title">
+              <div className="ps-card-label">
+                <span className="sr-label">Featured service</span>
+                <span className="ps-card-num">12952</span>
+              </div>
+              <h2 id="ps-card-title">Tejas Rajdhani Express</h2>
+              <div className="ps-card-route">NDLS 16:55 → MMCT 08:35 (+1)</div>
+              <div className="ps-card-stats">
+                <div className="ps-stat">
+                  <span className="v">1,384 km</span>
+                  <span className="k">Distance</span>
+                </div>
+                <div className="ps-stat">
+                  <span className="v">15h 40m</span>
+                  <span className="k">Journey</span>
+                </div>
+                <div className="ps-stat">
+                  <span className="v">6</span>
+                  <span className="k">Halts</span>
+                </div>
+                <div className="ps-stat">
+                  <span className="v">Daily</span>
+                  <span className="k">Runs</span>
+                </div>
+              </div>
+              <div className="ps-card-actions">
+                <a href="/overview?tab=live&train=12952">Open running status {ARROW}</a>
+                <a href="/overview?tab=station-board">Open station board {ARROW}</a>
+              </div>
+            </aside>
+          </div>
 
-        {activeTab === 'fare-calculator' && (
-          <FareCalculator onBookTicket={handleTrackTrain} />
-        )}
+          <div className="ps-meta-strip">
+            <div>
+              <span className="k">Corridor</span>
+              <span className="v">New Delhi → Mumbai Central</span>
+            </div>
+            <div>
+              <span className="k">Rake</span>
+              <span className="v">WAP-7 + LHB · 22 coaches</span>
+            </div>
+            <div>
+              <span className="k">Data</span>
+              <span className="v">Built-in simulator</span>
+            </div>
+          </div>
+        </main>
 
-        {activeTab === 'dashboard' && (
-          <ControlDashboard />
-        )}
-      </main>
-
-      {/* Global Interactive Slide-over Drawers & Modals */}
-      <CartDrawer />
-      <EmergencyDrawer />
-      <ToastContainer />
-      <ApiKeyModal
-        isOpen={isApiKeyModalOpen}
-        onClose={() => setIsApiKeyModalOpen(false)}
-      />
-
-      <footer className="app-footer">
-        <div className="app-footer-inner">
-          <span>RailSync</span>
-          <span>Railway information and journey tools</span>
-          <span>Demonstration project · verify journey details with the official source</span>
-          <a href="/welcome">About RailSync</a>
+        <div className="ps-entries">
+          <span className="ps-label">Straight to</span>
+          {ENTRIES.map((entry) => (
+            <a key={entry.label} href={entry.href}>
+              {entry.label} {ARROW}
+            </a>
+          ))}
         </div>
-      </footer>
+
+        <div className="ps-net">
+          <div>
+            <span className="v">13,240</span>
+            <span className="k">Active trains</span>
+          </div>
+          <div>
+            <span className="v">7,320</span>
+            <span className="k">Stations</span>
+          </div>
+          <div>
+            <span className="v">17</span>
+            <span className="k">Zones</span>
+          </div>
+          <div>
+            <span className="v">91.4%</span>
+            <span className="k">Punctuality</span>
+          </div>
+        </div>
+
+        <footer className="ps-foot">
+          <span>RailSync · Demonstration project</span>
+          <span>Verify journey details with the official source</span>
+          <a href="/overview">Overview</a>
+        </footer>
+      </div>
     </div>
   );
 }

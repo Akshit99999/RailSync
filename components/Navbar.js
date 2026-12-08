@@ -66,14 +66,14 @@ export default function Navbar({ activeTab, setActiveTab, onOpenApiKeyModal, onT
   return (
     <header className="app-header">
       <div className="app-header-inner">
-        <button type="button" className="brand-mark" onClick={() => navigate('home')} aria-label="RailSync home">
+        <a className="brand-mark" href="/" aria-label="RailSync brand home">
           <TrainFront size={21} strokeWidth={1.8} />
           <span>RailSync</span>
-        </button>
+        </a>
 
         <nav className="primary-nav" aria-label="Main navigation">
           <button type="button" className={`nav-link ${activeTab === 'home' ? 'is-active' : ''}`} aria-current={activeTab === 'home' ? 'page' : undefined} onClick={() => navigate('home')}>Overview</button>
-          <a className="nav-link landing-nav-link" href="/welcome">Welcome</a>
+          <a className="nav-link landing-nav-link" href="/">Brand home</a>
           {navItems.map(({ id, label }) => (
             <button type="button" key={id} className={`nav-link ${activeTab === id ? 'is-active' : ''}`} aria-current={activeTab === id ? 'page' : undefined} onClick={() => navigate(id)}>
               {label}
