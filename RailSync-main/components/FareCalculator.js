@@ -260,7 +260,7 @@ export default function FareCalculator({ onBookTicket }) {
               </div>
 
               <div className="flex justify-between items-center">
-                <span>Superfast Supplement ({selectedType.label.split('/')[0]})</span>
+                <span>Superfast Supplement ({selectedType.label.split('/')[0].trim()})</span>
                 <span className="font-bold text-slate-900 dark:text-zinc-100">₹{superfastCharge}</span>
               </div>
 
