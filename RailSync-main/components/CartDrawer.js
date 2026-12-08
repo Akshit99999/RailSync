@@ -85,7 +85,11 @@ export default function CartDrawer() {
     }
 
     setIsCheckingOut(false);
-    setSelectedTicketForPass({ ...bookedTicket, pnr: pnrGenerated });
+    setSelectedTicketForPass({
+      ...bookedTicket,
+      fare: totals.finalTotal ?? bookedTicket.fare,
+      pnr: pnrGenerated,
+    });
     addToast(`Booking Confirmed! PNR Generated: ${pnrGenerated}`, 'success');
     clearCart();
   };

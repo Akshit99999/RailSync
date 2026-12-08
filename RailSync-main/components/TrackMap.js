@@ -188,7 +188,12 @@ export default function TrackMap({ trainData }) {
     return () => {
       isMounted = false;
       if (mapInstanceRef.current) {
-        mapInstanceRef.current.remove();
+        try {
+          mapInstanceRef.current.stop();
+          mapInstanceRef.current.remove();
+        } catch {
+          // Ignore Leaflet cleanup race on rapid unmount
+        }
         mapInstanceRef.current = null;
       }
     };
