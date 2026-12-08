@@ -188,7 +188,12 @@ export default function TrackMap({ trainData }) {
     return () => {
       isMounted = false;
       if (mapInstanceRef.current) {
-        mapInstanceRef.current.remove();
+        try {
+          mapInstanceRef.current.stop();
+          mapInstanceRef.current.remove();
+        } catch {
+          // Ignore Leaflet cleanup errors when container is already detached
+        }
         mapInstanceRef.current = null;
       }
     };
@@ -200,7 +205,7 @@ export default function TrackMap({ trainData }) {
       <div ref={mapContainerRef} className="w-full h-full" />
 
       {/* Railway Map HUD Overlay */}
-      <div className="absolute top-3 left-3 z-[400] bg-white/95 dark:bg-black/90 backdrop-blur-sm border border-slate-200 dark:border-zinc-800 rounded-md px-3 py-1.5 text-xs text-slate-900 dark:text-white font-mono flex items-center gap-2 shadow-lg">
+      <div className="absolute top-3 right-3 z-[400] bg-white/95 dark:bg-black/90 backdrop-blur-sm border border-slate-200 dark:border-zinc-800 rounded-md px-3 py-1.5 text-xs text-slate-900 dark:text-white font-mono flex items-center gap-2 shadow-lg">
         <span className="signal-lamp green signal-pulse"></span>
         <span className="font-semibold">CORRIDOR MAP • GPS TRACK VIEW</span>
       </div>

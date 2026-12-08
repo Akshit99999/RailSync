@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import { useApp } from '@/context/AppContext';
 import { 
   X, 
@@ -84,9 +85,9 @@ export default function WatchlistDrawer({ isOpen, onClose, onTrackTrain, onNavig
     addToast(`Loading reservation chart for PNR: ${pnrNumber}`, 'info');
   };
 
-  if (!isOpen) return null;
+  if (!isOpen || typeof document === 'undefined') return null;
 
-  return (
+  return createPortal(
     <>
       {/* Backdrop */}
       <div 
@@ -374,6 +375,7 @@ export default function WatchlistDrawer({ isOpen, onClose, onTrackTrain, onNavig
           )}
         </div>
       </aside>
-    </>
+    </>,
+    document.body
   );
 }
