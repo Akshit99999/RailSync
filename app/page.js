@@ -152,12 +152,7 @@ export default function BrandHome() {
                 </span>
                 <span className="ps-logo-face">RailSync</span>
               </h1>
-              <p className="ps-lede">
-                Train running status, station boards, PNR lookups, fare estimates and an operations
-                desk — for Indian Railways services. RailSync runs on a built-in simulator until a
-                RailKit provider key is configured, and says so wherever it shows numbers.
-              </p>
-              <div className="ps-actions">
+              <div className="ps-actions" style={{ marginTop: 64 }}>
                 <a className="ps-btn" href="/overview">
                   Enter RailSync {ARROW}
                 </a>
@@ -192,7 +187,7 @@ export default function BrandHome() {
                   <span className="k">Runs</span>
                 </div>
               </div>
-              <div className="ps-card-actions">
+              <div className="ps-card-actions" style={{ gap: 24 }}>
                 <a href="/overview?tab=live&train=12952">Open running status {ARROW}</a>
                 <a href="/overview?tab=station-board">Open station board {ARROW}</a>
               </div>
