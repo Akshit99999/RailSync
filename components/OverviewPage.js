@@ -11,7 +11,8 @@ import {
   Ticket,
 } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
-import RailLoop from './RailLoop';
+import TrainCoach3D from './TrainCoach3D';
+import GuardTailboard3D from './GuardTailboard3D';
 
 const ARROW_RIGHT = (
   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -291,7 +292,7 @@ export default function OverviewPage({ onNavigate, onTrackTrain }) {
   return (
     <div className="sr-shell">
       <section className="sr-hero" aria-labelledby="overview-title">
-        <RailLoop className="sr-orb" />
+        <TrainCoach3D className="sr-orb" trainNumber={train.num} />
         <div className="sr-inner">
           <div>
             <div className="sr-record">
@@ -378,6 +379,28 @@ export default function OverviewPage({ onNavigate, onTrackTrain }) {
               <p className={`sr-hint${hintError ? ' err' : ''}`} id="train-no-hint" aria-live="polite">
                 {hint}
               </p>
+              <div className="sr-quick-trains" role="group" aria-label="Sample train presets">
+                {Object.values(TRAINS).map((item) => (
+                  <button
+                    key={item.num}
+                    type="button"
+                    className={`sr-quick-pill${trainNumber === item.num ? ' is-active' : ''}`}
+                    onClick={() => {
+                      setLookupValue(item.num);
+                      setTrainNumber(item.num);
+                      setStopIdx(0);
+                      setPinned(false);
+                      pinnedRef.current = false;
+                      setCoach(item.formation[1] || item.formation[0]);
+                      setHintError(false);
+                      setHint(`Loaded ${item.num} · ${item.name}.`);
+                    }}
+                  >
+                    <span className="num">{item.num}</span>
+                    <span className="nm">{item.name.split(' ')[0]}</span>
+                  </button>
+                ))}
+              </div>
             </form>
 
             <div className="sr-links">
@@ -727,8 +750,8 @@ export default function OverviewPage({ onNavigate, onTrackTrain }) {
               {saveHint}
             </p>
           </div>
-          <div className="sr-close-orb" aria-hidden="true">
-            <img src="/assets/rail-loop.svg" alt="" />
+          <div className="sr-close-orb">
+            <GuardTailboard3D count={savedCount} />
           </div>
         </div>
       </section>

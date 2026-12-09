@@ -16,6 +16,7 @@
     "railkit": "^5.0.2",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
+    "three": "^0.187.0",
     "zustand": "^5.0.15"
   },
   "devDependencies": {

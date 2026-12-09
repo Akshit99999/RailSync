@@ -13,6 +13,7 @@ import ApiKeyModal from '@/components/ApiKeyModal';
 import CartDrawer from '@/components/CartDrawer';
 import EmergencyDrawer from '@/components/EmergencyDrawer';
 import ToastContainer from '@/components/ToastContainer';
+import RailwayScene3D from '@/components/RailwayScene3D';
 
 const TABS = ['home', 'search', 'live', 'station-board', 'pnr', 'fare-calculator', 'dashboard'];
 
@@ -60,6 +61,7 @@ export default function Overview() {
 
   return (
     <div className="app-shell min-h-screen flex flex-col text-slate-900 dark:text-zinc-100 relative">
+      <RailwayScene3D variant="app" />
       <Navbar
         activeTab={activeTab}
         setActiveTab={handleTabChange}

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import {
   Activity,
+  Box,
   Calculator,
   Gauge,
   LayoutGrid,
@@ -41,9 +42,13 @@ export default function Navbar({ activeTab, setActiveTab, onOpenApiKeyModal, onT
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isWatchlistOpen, setIsWatchlistOpen] = useState(false);
   const [audioActive, setAudioActive] = useState(true);
+  const [depth3D, setDepth3D] = useState(true);
 
   useEffect(() => {
     setAudioActive(isAudioEnabled());
+    try {
+      setDepth3D(localStorage.getItem('railsync_3d') !== 'flat');
+    } catch {}
     const controller = new AbortController();
     fetch('/api/config', { signal: controller.signal })
       .then((response) => response.json())
@@ -56,6 +61,15 @@ export default function Navbar({ activeTab, setActiveTab, onOpenApiKeyModal, onT
     const enabled = toggleAudio();
     setAudioActive(enabled);
     if (enabled) playRailwayChime();
+  };
+
+  const handle3DToggle = () => {
+    const next = !depth3D;
+    setDepth3D(next);
+    document.documentElement.setAttribute('data-rail-3d', next ? 'on' : 'flat');
+    try {
+      localStorage.setItem('railsync_3d', next ? 'on' : 'flat');
+    } catch {}
   };
 
   const navigate = (tab) => {
@@ -100,6 +114,10 @@ export default function Navbar({ activeTab, setActiveTab, onOpenApiKeyModal, onT
           <button type="button" className="header-icon-button" onClick={() => setCartOpen(true)} aria-label={`Journey cart: ${cartItems.length} items`} title="Journey cart">
             <ShoppingBag size={17} />
             {cartItems.length > 0 && <span className="header-count">{cartItems.length}</span>}
+          </button>
+          <button type="button" className={`header-icon-button depth-3d-button${depth3D ? ' is-on' : ''}`} onClick={handle3DToggle} aria-label={depth3D ? 'Switch to flat timetable mode' : 'Enable 3D spatial depth'} title={depth3D ? '3D spatial depth: ON' : '3D spatial depth: OFF'} aria-pressed={depth3D}>
+            <Box size={16} />
+            <span className="depth-3d-tag">3D</span>
           </button>
           <button type="button" className="header-icon-button theme-button" onClick={toggleTheme} aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'} title="Change color theme">
             {mounted && theme === 'dark' ? <Moon size={17} /> : <Sun size={17} />}

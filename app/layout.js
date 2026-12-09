@@ -18,6 +18,7 @@ const mono = JetBrains_Mono({
 });
 import { ThemeProvider } from '@/components/ThemeProvider';
 import { AppProvider } from '@/context/AppContext';
+import Spatial3DEngine from '@/components/Spatial3DEngine';
 
 export const metadata = {
   title: 'RailSync — Indian train search and status',
@@ -62,6 +63,7 @@ export default function RootLayout({ children }) {
       <body>
         <ThemeProvider>
           <AppProvider>
+            <Spatial3DEngine />
             {children}
           </AppProvider>
         </ThemeProvider>

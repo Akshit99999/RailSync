@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import RailwayScene3D from '@/components/RailwayScene3D';
 
 const ARROW = (
   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -98,6 +99,7 @@ export default function BrandHome() {
 
   return (
     <div className="ps">
+      <RailwayScene3D variant="hero" />
       <span className="ps-edge l" aria-hidden="true" />
       <span className="ps-edge r" aria-hidden="true" />
       <div className="ps-wrap">
