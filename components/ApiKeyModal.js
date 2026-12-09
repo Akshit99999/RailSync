@@ -6,7 +6,7 @@ import { useEscapeKey } from '@/hooks/useEscapeKey';
 import { useDialogFocus } from '@/hooks/useDialogFocus';
 
 export default function ApiKeyModal({ isOpen, onClose }) {
-  const [status, setStatus] = useState({ configured: false, maskedKey: null, mode: 'TELEMETRY_SIMULATOR_MODE' });
+  const [status, setStatus] = useState({ configured: false, mode: 'TELEMETRY_SIMULATOR_MODE' });
   const [loadError, setLoadError] = useState(false);
   const dialogRef = useRef(null);
 
@@ -72,13 +72,6 @@ export default function ApiKeyModal({ isOpen, onClose }) {
               </span>
             </div>
           </div>
-
-          {status.configured && status.maskedKey && (
-            <div className="text-xs font-mono text-slate-700 dark:text-zinc-300 pt-1 border-t border-slate-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2">
-              <span className="text-slate-500 dark:text-zinc-500">Active key:</span>
-              <span className="text-amber-700 dark:text-station-yellow font-bold break-all">{status.maskedKey}</span>
-            </div>
-          )}
 
           {!status.configured && (
             <p className="text-[11px] text-slate-500 dark:text-zinc-400 pt-1">

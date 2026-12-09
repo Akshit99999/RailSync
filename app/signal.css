@@ -1558,6 +1558,7 @@
 
 .sr-close-copy {
   position: relative;
+  min-width: 0;
 }
 
 .sr-stamp {
@@ -2396,6 +2397,19 @@
   .sr-field .sr-btn {
     width: 100%;
     min-height: 46px;
+  }
+
+  .sr-close-panel {
+    padding: 24px 18px;
+  }
+
+  .sr-close-form {
+    flex-direction: column;
+    max-width: none;
+  }
+
+  .sr-close-form .sr-btn {
+    width: 100%;
   }
 
   .ps-logo {
@@ -3340,6 +3354,28 @@ html[data-rail-3d='on'] .ps-logo:hover .ps-logo-face {
   .sr-coach-badge-copy .sub,
   .sr-coach-credit,
   .sr-globe-hint {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .header-actions {
+    gap: 4px;
+  }
+
+  .source-button {
+    width: 34px;
+    min-width: 34px;
+    padding: 0;
+  }
+
+  .source-label-mobile {
+    display: none;
+  }
+}
+
+@media (max-width: 360px) {
+  .brand-mark span {
     display: none;
   }
 }

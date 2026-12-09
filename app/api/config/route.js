@@ -13,14 +13,10 @@ import { getActiveApiKey } from '@/lib/railkit';
 export async function GET() {
   const key = getActiveApiKey();
   const isConfigured = Boolean(key && key.length > 5);
-  const maskedKey = isConfigured
-    ? `${key.slice(0, 6)}••••••••${key.slice(-4)}`
-    : null;
 
   return NextResponse.json(
     {
       configured: isConfigured,
-      maskedKey,
       mode: isConfigured ? 'RAILKIT_LIVE_MODE' : 'TELEMETRY_SIMULATOR_MODE',
       configuration: 'Set RAILKIT_API_KEY in the server environment, then redeploy or restart.',
     },
