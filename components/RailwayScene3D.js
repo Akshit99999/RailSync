@@ -61,7 +61,7 @@ export default function RailwayScene3D({ variant = 'app' }) {
 
         const scene = new THREE.Scene();
         const isDarkNow = () =>
-          variant === 'hero' || document.documentElement.classList.contains('dark');
+          document.documentElement.classList.contains('dark');
 
         scene.fog = new THREE.FogExp2(isDarkNow() ? 0x070d16 : 0xf1f4f8, 0.022);
 
