@@ -1,7 +1,9 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Box, Moon, Sun } from 'lucide-react';
 import RailwayScene3D from '@/components/RailwayScene3D';
+import { useTheme } from '@/components/ThemeProvider';
 
 const ARROW = (
   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -18,9 +20,26 @@ const ENTRIES = [
 ];
 
 export default function BrandHome() {
+  const { theme, toggleTheme, mounted } = useTheme();
+  const [depth3D, setDepth3D] = useState(true);
   const l1Ref = useRef(null);
   const l2Ref = useRef(null);
   const logoRef = useRef(null);
+
+  useEffect(() => {
+    try {
+      setDepth3D(localStorage.getItem('railsync_3d') !== 'flat');
+    } catch {}
+  }, []);
+
+  const handle3DToggle = () => {
+    const next = !depth3D;
+    setDepth3D(next);
+    document.documentElement.setAttribute('data-rail-3d', next ? 'on' : 'flat');
+    try {
+      localStorage.setItem('railsync_3d', next ? 'on' : 'flat');
+    } catch {}
+  };
 
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
@@ -131,6 +150,30 @@ export default function BrandHome() {
             <span className="sr-signal a" aria-hidden="true" />
             Sample data
           </span>
+          <div className="ps-controls" role="group" aria-label="Display controls">
+            <button
+              type="button"
+              className={`ps-ctrl${depth3D ? ' is-on' : ''}`}
+              onClick={handle3DToggle}
+              aria-label={depth3D ? 'Switch to flat timetable mode' : 'Enable 3D spatial depth'}
+              title={depth3D ? '3D spatial depth: ON' : '3D spatial depth: OFF'}
+              aria-pressed={depth3D}
+            >
+              <Box size={14} aria-hidden="true" />
+              <span>3D</span>
+            </button>
+            <button
+              type="button"
+              className="ps-ctrl"
+              onClick={toggleTheme}
+              aria-label={mounted && theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+              title={mounted && theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+              aria-pressed={mounted ? theme === 'dark' : false}
+            >
+              {mounted && theme === 'dark' ? <Moon size={14} aria-hidden="true" /> : <Sun size={14} aria-hidden="true" />}
+              <span>{mounted && theme === 'dark' ? 'Dark' : 'Light'}</span>
+            </button>
+          </div>
           <a className="ps-btn" href="/overview">
             Enter RailSync {ARROW}
           </a>
