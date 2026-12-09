@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, CalendarDays, Map, Ticket, TrainFront } from 'lucide-react';
 
 export const metadata = {
@@ -13,23 +14,23 @@ const routes = [
 ];
 
 const tasks = [
-  { href: '/?tab=search', icon: Map, title: 'Compare routes', description: 'Search services between two stations.' },
-  { href: '/?tab=pnr', icon: Ticket, title: 'Check a PNR', description: 'Look up a reservation reference.' },
-  { href: '/?tab=station-board', icon: CalendarDays, title: 'Station board', description: 'Browse arrivals and departures.' },
+  { href: '/overview?tab=search', icon: Map, title: 'Compare routes', description: 'Search services between two stations.' },
+  { href: '/overview?tab=pnr', icon: Ticket, title: 'Check a PNR', description: 'Look up a reservation reference.' },
+  { href: '/overview?tab=station-board', icon: CalendarDays, title: 'Station board', description: 'Browse arrivals and departures.' },
 ];
 
 export default function WelcomePage() {
   return (
     <main className="landing-shell">
       <header className="landing-nav">
-        <a className="landing-brand" href="/" aria-label="RailSync home">
+        <Link className="landing-brand" href="/" aria-label="RailSync home">
           <TrainFront size={23} strokeWidth={1.8} />
           <span>RailSync</span>
-        </a>
+        </Link>
         <nav aria-label="Landing page navigation">
-          <a href="/?tab=search">Train search</a>
-          <a href="/?tab=pnr">PNR status</a>
-          <a className="landing-nav-cta" href="/?tab=search">Open RailSync <ArrowUpRight size={15} /></a>
+          <a href="/overview?tab=search">Train search</a>
+          <a href="/overview?tab=pnr">PNR status</a>
+          <a className="landing-nav-cta" href="/overview?tab=search">Open RailSync <ArrowUpRight size={15} /></a>
         </nav>
       </header>
 
@@ -38,7 +39,7 @@ export default function WelcomePage() {
           <h1 id="landing-title">Find your train. Follow every stop.</h1>
           <p className="landing-description">Search a service, check its route, or look up a PNR. Sample information is marked clearly, so you know what you are looking at.</p>
 
-          <form className="landing-search" action="/" method="get">
+          <form className="landing-search" action="/overview" method="get">
             <input type="hidden" name="tab" value="live" />
             <label htmlFor="landing-train-number">Train number</label>
             <div className="landing-search-field">
@@ -49,8 +50,8 @@ export default function WelcomePage() {
           </form>
 
           <div className="landing-secondary-links">
-            <a href="/?tab=search">Search between stations <ArrowRight size={15} /></a>
-            <a href="/?tab=pnr">Check PNR status <ArrowRight size={15} /></a>
+            <a href="/overview?tab=search">Search between stations <ArrowRight size={15} /></a>
+            <a href="/overview?tab=pnr">Check PNR status <ArrowRight size={15} /></a>
           </div>
         </div>
 
@@ -72,19 +73,19 @@ export default function WelcomePage() {
             <span className="landing-moving-train" aria-hidden="true"><TrainFront size={14} strokeWidth={2.2} /></span>
           </div>
           <p className="landing-disclaimer">Illustrative timetable · not a live update</p>
-          <a className="landing-route-link" href="/?tab=live&train=12952">View train details <ArrowUpRight size={15} /></a>
+          <a className="landing-route-link" href="/overview?tab=live&train=12952">View train details <ArrowUpRight size={15} /></a>
         </aside>
       </section>
 
       <section className="landing-tasks" aria-labelledby="landing-tasks-title">
-        <div className="landing-section-heading"><div><h2 id="landing-tasks-title">Go straight to a task</h2></div><a href="/?tab=search">All train tools <ArrowRight size={15} /></a></div>
+        <div className="landing-section-heading"><div><h2 id="landing-tasks-title">Go straight to a task</h2></div><Link href="/overview?tab=search">All train tools <ArrowRight size={15} /></Link></div>
         <div className="landing-task-grid">
           {tasks.map(({ href, icon: Icon, title, description }) => (
-            <a className="landing-task" href={href} key={title}>
+            <Link className="landing-task" href={href} key={title}>
               <span className="landing-task-icon"><Icon size={18} strokeWidth={1.8} /></span>
               <span className="landing-task-copy"><strong>{title}</strong><small>{description}</small></span>
               <ArrowUpRight className="landing-task-arrow" size={17} />
-            </a>
+            </Link>
           ))}
         </div>
       </section>

@@ -12,6 +12,19 @@ export function ThemeProvider({ children }) {
   const [theme, setThemeState] = useState('light');
   const [mounted, setMounted] = useState(false);
 
+  const applyTheme = (t) => {
+    const root = document.documentElement;
+    if (t === 'dark') {
+      root.classList.add('dark');
+      root.classList.remove('light');
+      root.style.colorScheme = 'dark';
+    } else {
+      root.classList.remove('dark');
+      root.classList.add('light');
+      root.style.colorScheme = 'light';
+    }
+  };
+
   useEffect(() => {
     // Determine initial theme
     const urlTheme = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('theme') : null;
@@ -26,19 +39,6 @@ export function ThemeProvider({ children }) {
     }
     setMounted(true);
   }, []);
-
-  const applyTheme = (t) => {
-    const root = document.documentElement;
-    if (t === 'dark') {
-      root.classList.add('dark');
-      root.classList.remove('light');
-      root.style.colorScheme = 'dark';
-    } else {
-      root.classList.remove('dark');
-      root.classList.add('light');
-      root.style.colorScheme = 'light';
-    }
-  };
 
   const setTheme = (newTheme) => {
     setThemeState(newTheme);

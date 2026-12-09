@@ -256,6 +256,8 @@ export default function TrainCoach3D({ className = 'sr-orb', trainNumber = '1295
   const [webglError, setWebglError] = useState(false);
   const [zoomDisplay, setZoomDisplay] = useState(100);
   const [expanded, setExpanded] = useState(false);
+  const [started, setStarted] = useState(false);
+  const [modelError, setModelError] = useState(false);
 
   const controlsApiRef = useRef({
     setPreset: () => {},
@@ -280,6 +282,8 @@ export default function TrainCoach3D({ className = 'sr-orb', trainNumber = '1295
   }, [lampsOn]);
 
   useEffect(() => {
+    if (!started) return undefined;
+
     const container = containerRef.current;
     const canvas = canvasRef.current;
     if (!container || !canvas) return undefined;
@@ -292,6 +296,7 @@ export default function TrainCoach3D({ className = 'sr-orb', trainNumber = '1295
     let themeObserver = null;
     let pmremGen = null;
     let envRT = null;
+    let zoomValueRef = 100;
 
     const init = async () => {
       try {
@@ -497,7 +502,7 @@ export default function TrainCoach3D({ className = 'sr-orb', trainNumber = '1295
           },
           undefined,
           () => {
-            if (!disposed) setWebglError(true);
+            if (!disposed) setModelError(true);
           }
         );
 
@@ -544,6 +549,13 @@ export default function TrainCoach3D({ className = 'sr-orb', trainNumber = '1295
 
         const animate = () => {
           if (disposed) return;
+
+          // Do not spend GPU frames while the tab is hidden.
+          if (document.hidden) {
+            rafId = window.setTimeout(animate, 300);
+            return;
+          }
+
           rafId = window.requestAnimationFrame(animate);
           const dt = Math.min(0.05, clock.getDelta());
           const elapsed = clock.elapsedTime;
@@ -588,7 +600,10 @@ export default function TrainCoach3D({ className = 'sr-orb', trainNumber = '1295
           // Update zoom indicator periodically
           const dist = camera.position.distanceTo(controls.target);
           const pct = Math.round(Math.max(40, Math.min(260, (7.4 / Math.max(0.8, dist)) * 100)));
-          setZoomDisplay((prev) => (Math.abs(prev - pct) >= 3 ? pct : prev));
+          if (Math.abs(zoomValueRef - pct) >= 3) {
+            zoomValueRef = pct;
+            setZoomDisplay(pct);
+          }
 
           renderer.render(scene, camera);
         };
@@ -603,19 +618,42 @@ export default function TrainCoach3D({ className = 'sr-orb', trainNumber = '1295
 
     return () => {
       disposed = true;
-      if (rafId) window.cancelAnimationFrame(rafId);
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        window.clearTimeout(rafId);
+      }
       if (resizeObserver) resizeObserver.disconnect();
       if (themeObserver) themeObserver.disconnect();
       if (controls) controls.dispose();
       if (envRT) envRT.dispose();
       if (pmremGen) pmremGen.dispose();
-      if (renderer) renderer.dispose();
+      if (renderer) {
+        renderer.dispose();
+        // Release the context so repeated tab visits cannot exhaust WebGL contexts.
+        renderer.forceContextLoss();
+      }
     };
-  }, []);
+  }, [started]);
+
+  if (!started) {
+    return (
+      <div className={`${className} sr-loop sr-coach-stage sr-coach-standby`} role="region" aria-label="Interactive 3D Indian Railways ICF Guard Coach preview">
+        <div className="sr-coach-standby-card">
+          <span className="sr-label">ICF Guard Coach · SLR</span>
+          <strong>Interactive 3D coach</strong>
+          <p>The detailed model is loaded only when you open it, so the timetable stays light.</p>
+          <button type="button" className="rail-btn-primary text-xs" onClick={() => setStarted(true)}>
+            Load 3D coach
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   if (webglError) {
     return (
       <div className={`${className} sr-coach-fallback`} ref={containerRef}>
+        <canvas ref={canvasRef} className="hidden" aria-hidden="true" />
         <div className="sr-coach-fallback-card">
           <span className="sr-label">ICF Guard Coach · SLR</span>
           <strong>3D Coach Preview</strong>
@@ -661,8 +699,15 @@ export default function TrainCoach3D({ className = 'sr-orb', trainNumber = '1295
         ))}
       </div>
 
+      {/* Model failure notice (renderer stays mounted) */}
+      {modelError && (
+        <div className="sr-coach-model-error" role="status">
+          3D model could not be loaded. The rest of the page is unaffected.
+        </div>
+      )}
+
       {/* Loading progress overlay */}
-      {!loaded && (
+      {!loaded && !modelError && (
         <div className="sr-coach-loader" aria-live="polite">
           <div className="sr-coach-loader-bar">
             <span style={{ width: `${Math.max(12, loadPct)}%` }} />

@@ -226,7 +226,7 @@ export default function OverviewPage({ onNavigate, onTrackTrain }) {
   useEffect(() => {
     stopIdxRef.current = stopIdx;
     travel(stopIdx / 5);
-  }, [stopIdx]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [stopIdx]);
 
   const selectStop = (index) => {
     setStopIdx(index);

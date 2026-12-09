@@ -24,14 +24,16 @@ export default function LiveTracker({ initialTrainNumber = '12952', onSwitchToSe
   const [trainNumber, setTrainNumber] = useState(initialTrainNumber);
   const [dateSelection, setDateSelection] = useState('today');
   const [trainData, setTrainData] = useState(null);
+  const [dataSource, setDataSource] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState('');
   const [lastRefreshed, setLastRefreshed] = useState(null);
   const [autoRefresh, setAutoRefresh] = useState(true);
 
-  // Fetch live tracking data
-  const fetchLiveTracking = useCallback(async (numberToFetch = trainNumber, date = dateSelection) => {
-    if (!numberToFetch || numberToFetch.length !== 5) {
+  // Fetch live tracking data. Stable across keystrokes so typing does not
+  // retrigger the initial-load effect or reset the input.
+  const fetchLiveTracking = useCallback(async (numberToFetch, date = dateSelection) => {
+    if (!/^\d{5}$/.test(String(numberToFetch || ''))) {
       setErrorMessage('Please enter a valid 5-digit train number.');
       return;
     }
@@ -45,6 +47,7 @@ export default function LiveTracker({ initialTrainNumber = '12952', onSwitchToSe
 
       if (data.success && data.data) {
         setTrainData(data.data);
+        setDataSource(data.source || 'simulator');
         setLastRefreshed(new Date().toLocaleTimeString('en-IN', { hour12: false }));
         playRailwayChime();
       } else {
@@ -55,18 +58,19 @@ export default function LiveTracker({ initialTrainNumber = '12952', onSwitchToSe
     } finally {
       setIsLoading(false);
     }
-  }, [dateSelection, trainNumber]);
+  }, [dateSelection]);
 
+  // Load only when the tracked train (from navigation) changes.
   useEffect(() => {
-    if (initialTrainNumber) {
-      setTrainNumber(initialTrainNumber);
-      fetchLiveTracking(initialTrainNumber, dateSelection);
-    }
-  }, [initialTrainNumber, dateSelection, fetchLiveTracking]);
+    if (!initialTrainNumber) return;
+    setTrainNumber(initialTrainNumber);
+    fetchLiveTracking(initialTrainNumber, 'today');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialTrainNumber]);
 
-  // Auto-refresh interval every 30 seconds
+  // Auto-refresh interval every 30 seconds, only while a valid train is loaded.
   useEffect(() => {
-    if (!autoRefresh) return;
+    if (!autoRefresh || !/^\d{5}$/.test(trainNumber)) return undefined;
     const interval = setInterval(() => {
       fetchLiveTracking(trainNumber, dateSelection);
     }, 30000);
@@ -107,7 +111,8 @@ export default function LiveTracker({ initialTrainNumber = '12952', onSwitchToSe
               type="text"
               maxLength={5}
               value={trainNumber}
-              onChange={(e) => setTrainNumber(e.target.value)}
+              onChange={(e) => setTrainNumber(e.target.value.replace(/\D/g, ''))}
+              inputMode="numeric"
               placeholder="e.g. 12952"
               className="rail-input font-mono font-bold tracking-widest text-center w-32 uppercase text-sm py-1.5 px-2"
             />
@@ -322,9 +327,9 @@ export default function LiveTracker({ initialTrainNumber = '12952', onSwitchToSe
               <span className="text-amber-800 dark:text-station-yellow font-bold">STATUS BROADCAST: </span>
               {trainData.currentStatus}
             </div>
-            <div className="hidden sm:flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400 font-semibold">
+            <div className={`hidden sm:flex items-center gap-1.5 text-xs font-semibold ${dataSource === 'railkit-live' ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400'}`}>
               <Radio size={14} className="animate-pulse" />
-              <span>LIVE GPS FEED</span>
+              <span>{dataSource === 'railkit-live' ? 'LIVE PROVIDER FEED' : 'SIMULATED FEED'}</span>
             </div>
           </div>
         </div>

@@ -12,7 +12,9 @@ import {
   Check, 
   ExternalLink 
 } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { useEscapeKey } from '@/hooks/useEscapeKey';
+import { useDialogFocus } from '@/hooks/useDialogFocus';
 
 const HELPLINES = [
   {
@@ -52,6 +54,10 @@ const HELPLINES = [
 export default function EmergencyDrawer() {
   const { emergencyDrawerOpen, setEmergencyDrawerOpen, addToast } = useApp();
   const [copiedNumber, setCopiedNumber] = useState(null);
+  const dialogRef = useRef(null);
+
+  useEscapeKey(emergencyDrawerOpen, () => setEmergencyDrawerOpen(false));
+  useDialogFocus(emergencyDrawerOpen, dialogRef);
 
   if (!emergencyDrawerOpen) return null;
 
@@ -71,7 +77,7 @@ export default function EmergencyDrawer() {
         className="fixed inset-0 z-[115] bg-black/70 backdrop-blur-sm animate-fadeIn"
       />
 
-      <aside className="fixed inset-y-0 right-0 z-[116] w-full max-w-md bg-white dark:bg-zinc-950 border-l border-slate-200 dark:border-zinc-800 shadow-2xl flex flex-col font-mono animate-slideInRight">
+      <aside ref={dialogRef} role="dialog" aria-modal="true" aria-label="RailMadad emergency helplines" className="fixed inset-y-0 right-0 z-[116] w-full max-w-md bg-white dark:bg-zinc-950 border-l border-slate-200 dark:border-zinc-800 shadow-2xl flex flex-col font-mono animate-slideInRight">
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-zinc-800 bg-rose-50 dark:bg-zinc-900">
           <div className="flex items-center gap-2">

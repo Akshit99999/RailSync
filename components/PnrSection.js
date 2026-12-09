@@ -47,17 +47,20 @@ export default function PnrSection() {
     fetchPnrStatus(cleanPnr);
   };
 
-  // Auto-fetch if activePnrQuery is provided via saved deep-link
+  // Auto-fetch if activePnrQuery is provided via saved deep-link.
+  // Clear it after consuming so remounting the tab does not refetch a stale PNR.
   useEffect(() => {
     if (activePnrQuery && activePnrQuery.length === 10) {
       setPnrInput(activePnrQuery);
       fetchPnrStatus(activePnrQuery);
+      setActivePnrQuery('');
     }
-  }, [activePnrQuery]);
+  }, [activePnrQuery]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleTestPnr = () => {
     setPnrInput('2458910243');
     setErrorMessage('');
+    fetchPnrStatus('2458910243');
   };
 
   return (

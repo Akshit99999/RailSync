@@ -34,6 +34,7 @@ export default function SearchSection({ onTrackTrain }) {
   // Results & Loading state
   const [isSearching, setIsSearching] = useState(false);
   const [searchResults, setSearchResults] = useState(null);
+  const [searchSource, setSearchSource] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
 
   // Booking Modal State for Selected Train
@@ -72,6 +73,7 @@ export default function SearchSection({ onTrackTrain }) {
       const data = await res.json();
       if (data.success) {
         setSearchResults(data.data || []);
+        setSearchSource(data.source || 'simulator');
         playRailwayChime();
       } else {
         setErrorMessage(data.error || 'No trains found for this route.');
@@ -370,7 +372,9 @@ export default function SearchSection({ onTrackTrain }) {
               <strong className="text-amber-700 dark:text-station-yellow">{selectedFrom.code}</strong> AND{' '}
               <strong className="text-amber-700 dark:text-station-yellow">{selectedTo.code}</strong>
             </span>
-            <span className="text-emerald-600 dark:text-emerald-400 font-bold">● LIVE CORRIDOR SCHEDULES</span>
+            <span className={searchSource === 'railkit-live' ? 'text-emerald-600 dark:text-emerald-400 font-bold' : 'text-amber-700 dark:text-amber-400 font-bold'}>
+              ● {searchSource === 'railkit-live' ? 'PROVIDER CORRIDOR SCHEDULES' : 'SAMPLE CORRIDOR SCHEDULES'}
+            </span>
           </div>
 
           <div className="grid grid-cols-1 gap-3">

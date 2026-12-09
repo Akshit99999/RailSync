@@ -1,8 +1,16 @@
 'use client';
 
+import { useRef } from 'react';
 import { X, Printer, Train, Calendar, Clock } from 'lucide-react';
+import { useEscapeKey } from '@/hooks/useEscapeKey';
+import { useDialogFocus } from '@/hooks/useDialogFocus';
 
 export default function DigitalTicketModal({ ticket, isOpen, onClose }) {
+  const dialogRef = useRef(null);
+
+  useEscapeKey(isOpen, onClose);
+  useDialogFocus(isOpen, dialogRef);
+
   if (!isOpen || !ticket) return null;
 
   const handlePrint = () => {
@@ -15,7 +23,7 @@ export default function DigitalTicketModal({ ticket, isOpen, onClose }) {
 
   return (
     <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fadeIn">
-      <div className="relative w-full max-w-xl bg-white dark:bg-zinc-950 border border-slate-300 dark:border-zinc-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Demonstration itinerary" className="relative w-full max-w-xl bg-white dark:bg-zinc-950 border border-slate-300 dark:border-zinc-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
         {/* Top Header */}
         <div className="flex items-center justify-between px-6 py-4 bg-amber-50 dark:bg-zinc-900 border-b border-slate-200 dark:border-zinc-800">
           <div className="flex items-center gap-2">

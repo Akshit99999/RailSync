@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import {
   Activity,
   Box,
@@ -80,14 +81,14 @@ export default function Navbar({ activeTab, setActiveTab, onOpenApiKeyModal, onT
   return (
     <header className="app-header">
       <div className="app-header-inner">
-        <a className="brand-mark" href="/" aria-label="RailSync brand home">
+        <Link className="brand-mark" href="/" aria-label="RailSync brand home">
           <TrainFront size={21} strokeWidth={1.8} />
           <span>RailSync</span>
-        </a>
+        </Link>
 
         <nav className="primary-nav" aria-label="Main navigation">
           <button type="button" className={`nav-link ${activeTab === 'home' ? 'is-active' : ''}`} aria-current={activeTab === 'home' ? 'page' : undefined} onClick={() => navigate('home')}>Overview</button>
-          <a className="nav-link landing-nav-link" href="/">Brand home</a>
+          <Link className="nav-link landing-nav-link" href="/">Brand home</Link>
           {navItems.map(({ id, label }) => (
             <button type="button" key={id} className={`nav-link ${activeTab === id ? 'is-active' : ''}`} aria-current={activeTab === id ? 'page' : undefined} onClick={() => navigate(id)}>
               {label}

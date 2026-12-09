@@ -122,7 +122,7 @@ The state is partitioned into 4 distinct tiers to ensure optimal rendering perfo
 - `GET /api/search`: Looks up trains running between any two station codes with departure/arrival timings and classes.
 - `GET /api/station-board`: Fetches live station platform arrivals and departures with 2h, 4h, and 8h lookahead windows.
 - `GET /api/stations`: Delivers instant prefix search and autocomplete across 7,300+ stations.
-- `POST /api/config`: Configures runtime API keys dynamically.
+- `GET /api/config`: Reports read-only provider status. Keys are supplied via the server-only `RAILKIT_API_KEY` environment variable; there is no public key-update endpoint.
 
 ### Layer 6: Data Provider & Telemetry Engine (`lib/railkit.js`)
 - **Two-tier hybrid bridge**:
@@ -292,7 +292,7 @@ erDiagram
 
 ## 5. Security, Caching & Resilience Model
 
-- **API Key Sequestration**: Upstream API credentials reside exclusively on the server side (`process.env.RAILKIT_API_KEY`). Browser clients never receive or transmit external API secrets.
+- **API Key Sequestration**: Upstream API credentials reside exclusively on the server side (`process.env.RAILKIT_API_KEY`). Browser clients never receive, transmit, or persist external API secrets, and provider status is read-only.
 - **In-Memory Cache Layer**: Station lookup structures (`stations-data.js`) are pre-indexed into memory trees for $O(1)$ code lookups and sub-millisecond prefix searches.
 - **Resilient Circuit Breaker**: Upstream failures automatically trigger cached/simulated response generation, preventing application crashes.
 - **Input Sanitization & Validation**:

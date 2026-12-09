@@ -168,7 +168,7 @@ The database layer (`db/schema.sql`) implements a fully normalized 3rd Normal Fo
 RailSync/
 ├── app/
 │   ├── api/                          # Serverless backend API route handlers
-│   │   ├── config/route.js           # Runtime RailKit key status & update
+│   │   ├── config/route.js           # Read-only RailKit provider status
 │   │   ├── live/route.js             # Live GPS telemetry & train running status
 │   │   ├── pnr/route.js              # 10-digit PNR ticket inquiry proxy
 │   │   ├── search/route.js           # Train search between stations / by number
@@ -242,7 +242,7 @@ RailSync runs **out-of-the-box with built-in realistic mock data** for offline d
 ```env
 RAILKIT_API_KEY=your_railkit_api_key_here
 ```
-*(You can also configure the API key at runtime via the "API" button in the navigation header).*
+*(Provider status is shown read-only under **Sample data / Provider key set** in the navigation header. Keys are configured only on the server and are never stored in the browser).*
 
 ### 3. Run Development Server
 ```bash

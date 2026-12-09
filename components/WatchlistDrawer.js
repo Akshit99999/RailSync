@@ -1,8 +1,10 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useApp } from '@/context/AppContext';
+import { useEscapeKey } from '@/hooks/useEscapeKey';
+import { useDialogFocus } from '@/hooks/useDialogFocus';
 import { 
   X, 
   Star, 
@@ -40,6 +42,10 @@ export default function WatchlistDrawer({ isOpen, onClose, onTrackTrain, onNavig
   const [activeTab, setActiveTab] = useState('trains'); // 'trains' | 'pnrs'
   const [searchQuery, setSearchQuery] = useState('');
   const [copiedId, setCopiedId] = useState('');
+  const dialogRef = useRef(null);
+
+  useEscapeKey(isOpen, onClose);
+  useDialogFocus(isOpen, dialogRef);
 
   // Filtered trains
   const filteredTrains = useMemo(() => {
@@ -96,7 +102,7 @@ export default function WatchlistDrawer({ isOpen, onClose, onTrackTrain, onNavig
       />
 
       {/* Slide-over Panel */}
-      <aside className="fixed inset-y-0 right-0 z-[116] w-full max-w-md bg-white dark:bg-zinc-950 border-l border-slate-200 dark:border-zinc-800 shadow-2xl flex flex-col font-mono animate-slideInRight">
+      <aside ref={dialogRef} role="dialog" aria-modal="true" aria-label="Saved tracker and watchlist" className="fixed inset-y-0 right-0 z-[116] w-full max-w-md bg-white dark:bg-zinc-950 border-l border-slate-200 dark:border-zinc-800 shadow-2xl flex flex-col font-mono animate-slideInRight">
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-zinc-800 bg-amber-500/10 dark:bg-zinc-900/90">
           <div className="flex items-center gap-2">

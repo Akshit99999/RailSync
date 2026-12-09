@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useCartStore } from '@/store/useCartStore';
 import { useApp } from '@/context/AppContext';
 import { 
@@ -16,6 +16,8 @@ import {
   Ticket
 } from 'lucide-react';
 import DigitalTicketModal from './DigitalTicketModal';
+import { useEscapeKey } from '@/hooks/useEscapeKey';
+import { useDialogFocus } from '@/hooks/useDialogFocus';
 
 export default function CartDrawer() {
   const { 
@@ -36,6 +38,10 @@ export default function CartDrawer() {
   const [couponMsg, setCouponMsg] = useState(null);
   const [selectedTicketForPass, setSelectedTicketForPass] = useState(null);
   const [isCheckingOut, setIsCheckingOut] = useState(false);
+  const dialogRef = useRef(null);
+
+  useEscapeKey(isCartOpen, () => setCartOpen(false));
+  useDialogFocus(isCartOpen, dialogRef);
 
   if (!isCartOpen) return null;
 
@@ -65,7 +71,8 @@ export default function CartDrawer() {
       const pnrGenerated = '2' + Math.floor(100000000 + Math.random() * 900000000);
       setSelectedTicketForPass({ ...bookedTicket, pnr: pnrGenerated, demo: true });
       addToast(`Sample checkout complete. Demo reference: ${pnrGenerated}`, 'success');
-      clearCart();
+      // Only the checked-out journey leaves the cart; other planned journeys stay.
+      removeItem(bookedTicket.id);
     }, 1200);
   };
 
@@ -78,7 +85,7 @@ export default function CartDrawer() {
       />
 
       {/* Slide-over Drawer Panel */}
-      <aside className="fixed inset-y-0 right-0 z-[111] w-full max-w-md bg-white dark:bg-zinc-950 border-l border-slate-200 dark:border-zinc-800 shadow-2xl flex flex-col justify-between font-mono animate-slideInRight">
+      <aside ref={dialogRef} role="dialog" aria-modal="true" aria-label="Demo journey cart" className="fixed inset-y-0 right-0 z-[111] w-full max-w-md bg-white dark:bg-zinc-950 border-l border-slate-200 dark:border-zinc-800 shadow-2xl flex flex-col justify-between font-mono animate-slideInRight">
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-900">
           <div className="flex items-center gap-2">

@@ -21,13 +21,33 @@ import { AppProvider } from '@/context/AppContext';
 import Spatial3DEngine from '@/components/Spatial3DEngine';
 
 export const metadata = {
-  title: 'RailSync — Indian train search and status',
+  applicationName: 'RailSync',
+  title: {
+    default: 'RailSync — Indian train search and status',
+    template: '%s · RailSync',
+  },
   description: 'Search train routes, check running status, view station boards, and explore sample PNR and fare tools.',
+  openGraph: {
+    type: 'website',
+    siteName: 'RailSync',
+    title: 'RailSync — Indian train search and status',
+    description: 'Passenger lookup tools and a sample railway operations desk for Indian Railways.',
+  },
+  twitter: {
+    card: 'summary',
+    title: 'RailSync — Indian train search and status',
+    description: 'Passenger lookup tools and a sample railway operations desk for Indian Railways.',
+  },
+  robots: { index: true, follow: true },
 };
 
 export const viewport = {
   width: 'device-width',
   initialScale: 1,
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#faf9f6' },
+    { media: '(prefers-color-scheme: dark)', color: '#0b0f14' },
+  ],
 };
 
 export default function RootLayout({ children }) {

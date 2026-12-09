@@ -4,22 +4,7 @@ import { persist } from 'zustand/middleware';
 export const useCartStore = create(
   persist(
     (set, get) => ({
-      items: [
-        {
-          id: 'cart-sample-1',
-          trainNumber: '12952',
-          trainName: 'Tejas Rajdhani Express',
-          fromStation: 'NDLS',
-          toStation: 'MMCT',
-          travelDate: '2026-10-25',
-          travelClass: '3A',
-          quota: 'GN',
-          baseFare: 1850,
-          passengers: [
-            { name: 'Aditya Sharma', age: 24, gender: 'Male', berthPref: 'Lower' },
-          ],
-        },
-      ],
+      items: [],
       isCartOpen: false,
       activeCoupon: null,
       couponDiscountPercent: 0,
@@ -109,6 +94,15 @@ export const useCartStore = create(
     }),
     {
       name: 'railsync_cart_store',
+      version: 2,
+      // Older builds seeded a sample ticket with a fixed, now-past travel date.
+      migrate: (persistedState) => {
+        if (!persistedState) return persistedState;
+        return {
+          ...persistedState,
+          items: (persistedState.items || []).filter((item) => item.id !== 'cart-sample-1'),
+        };
+      },
       partialize: (state) => ({ items: state.items, activeCoupon: state.activeCoupon, couponDiscountPercent: state.couponDiscountPercent }),
     }
   )

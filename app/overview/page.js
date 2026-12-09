@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import Link from 'next/link';
 import Navbar from '@/components/Navbar';
 import OverviewPage from '@/components/OverviewPage';
 import SearchSection from '@/components/SearchSection';
@@ -13,7 +14,6 @@ import ApiKeyModal from '@/components/ApiKeyModal';
 import CartDrawer from '@/components/CartDrawer';
 import EmergencyDrawer from '@/components/EmergencyDrawer';
 import ToastContainer from '@/components/ToastContainer';
-import RailwayScene3D from '@/components/RailwayScene3D';
 
 const TABS = ['home', 'search', 'live', 'station-board', 'pnr', 'fare-calculator', 'dashboard'];
 
@@ -35,7 +35,9 @@ export default function Overview() {
     const handlePopState = () => {
       const p = new URLSearchParams(window.location.search);
       const t = p.get('tab');
+      const train = p.get('train');
       setActiveTab(t && TABS.includes(t) ? t : 'home');
+      if (train && /^\d{5}$/.test(train)) setActiveTrainNumber(train);
     };
 
     window.addEventListener('popstate', handlePopState);
@@ -61,7 +63,6 @@ export default function Overview() {
 
   return (
     <div className="app-shell min-h-screen flex flex-col text-slate-900 dark:text-zinc-100 relative">
-      <RailwayScene3D variant="app" />
       <Navbar
         activeTab={activeTab}
         setActiveTab={handleTabChange}
@@ -102,7 +103,7 @@ export default function Overview() {
           <span>RailSync</span>
           <span>Railway information and journey tools</span>
           <span>Demonstration project · verify journey details with the official source</span>
-          <a href="/">Brand home</a>
+          <Link href="/">Brand home</Link>
         </div>
       </footer>
     </div>

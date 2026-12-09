@@ -74,6 +74,10 @@ export default function FareCalculator({ onBookTicket }) {
   const totalFare = subtotal + gstAmount;
 
   const handleAddToCart = () => {
+    if (!fromStation?.code || !toStation?.code) {
+      addToast('Choose both an origin and a destination station first.', 'warning');
+      return;
+    }
     addItem({
       trainNumber: trainType === 'RAJDHANI' ? '12952' : trainType === 'VANDE_BHARAT' ? '22436' : '12424',
       trainName: `${selectedType.label.split('/')[0]} Express`,

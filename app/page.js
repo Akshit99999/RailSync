@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import { Box, Moon, Sun } from 'lucide-react';
 import RailwayScene3D from '@/components/RailwayScene3D';
 import { useTheme } from '@/components/ThemeProvider';
@@ -123,7 +124,7 @@ export default function BrandHome() {
       <span className="ps-edge r" aria-hidden="true" />
       <div className="ps-wrap">
         <header className="ps-nav">
-          <a className="ps-brand" href="/" aria-label="RailSync home">
+          <Link className="ps-brand" href="/" aria-label="RailSync home">
             <span className="ps-brand-mark" aria-hidden="true">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M8 3.1V7a4 4 0 0 0 8 0V3.1" />
@@ -137,7 +138,7 @@ export default function BrandHome() {
               <span>Indian Railways</span>
               <span>Passenger information</span>
             </span>
-          </a>
+          </Link>
 
           <nav className="ps-nav-links" aria-label="Primary">
             <a href="/overview">Overview</a>

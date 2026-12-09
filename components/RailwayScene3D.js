@@ -19,6 +19,7 @@ export default function RailwayScene3D({ variant = 'app' }) {
     let rafId = 0;
     let renderer = null;
     let themeObserver = null;
+    let resizeHandler = null;
 
     const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
     const scrollState = { lastY: window.scrollY, boost: 0 };
@@ -178,20 +179,27 @@ export default function RailwayScene3D({ variant = 'app' }) {
           attributeFilter: ['class'],
         });
 
-        window.addEventListener('pointermove', onPointerMove, { passive: true });
-        window.addEventListener('scroll', onScroll, { passive: true });
-        window.addEventListener('resize', () => {
+        resizeHandler = () => {
           onResize();
           camera.aspect = window.innerWidth / window.innerHeight;
           camera.updateProjectionMatrix();
-        });
+        };
+
+        window.addEventListener('pointermove', onPointerMove, { passive: true });
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', resizeHandler);
 
         const animate = () => {
           if (disposed) return;
-          rafId = window.requestAnimationFrame(animate);
 
+          // Skip GPU work while the tab is hidden or 3D depth is switched off.
           const isFlat = document.documentElement.getAttribute('data-rail-3d') === 'flat';
-          if (isFlat) return;
+          if (isFlat || document.hidden) {
+            rafId = window.setTimeout(animate, 300);
+            return;
+          }
+
+          rafId = window.requestAnimationFrame(animate);
 
           pointer.x += (pointer.tx - pointer.x) * 0.05;
           pointer.y += (pointer.ty - pointer.y) * 0.05;
@@ -231,12 +239,18 @@ export default function RailwayScene3D({ variant = 'app' }) {
 
     return () => {
       disposed = true;
-      if (rafId) window.cancelAnimationFrame(rafId);
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        window.clearTimeout(rafId);
+      }
       if (themeObserver) themeObserver.disconnect();
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onResize);
-      if (renderer) renderer.dispose();
+      if (resizeHandler) window.removeEventListener('resize', resizeHandler);
+      if (renderer) {
+        renderer.dispose();
+        renderer.forceContextLoss();
+      }
     };
   }, [variant]);
 

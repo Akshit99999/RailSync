@@ -137,13 +137,16 @@ export function AppProvider({ children }) {
   // Watchlist Actions
   const addToWatchlist = (train) => {
     if (!train?.trainNumber) return;
+    let wasAdded = false;
     setWatchlist((prev) => {
       if (prev.some((t) => t.trainNumber === train.trainNumber)) return prev;
+      wasAdded = true;
       const updated = [train, ...prev];
       localStorage.setItem('railsync_watchlist', JSON.stringify(updated));
       return updated;
     });
-    addToast(`Train ${train.trainNumber} added to Watchlist`, 'success');
+    if (wasAdded) addToast(`Train ${train.trainNumber} added to Watchlist`, 'success');
+    else addToast(`Train ${train.trainNumber} is already in your Watchlist`, 'info');
   };
 
   const removeFromWatchlist = (trainNumber) => {

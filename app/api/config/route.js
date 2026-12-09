@@ -1,6 +1,15 @@
-import { NextResponse } from 'next/server';
-import { getActiveApiKey, setRuntimeApiKey } from '@/lib/railkit';
+export const dynamic = 'force-dynamic';
 
+import { NextResponse } from 'next/server';
+import { getActiveApiKey } from '@/lib/railkit';
+
+/**
+ * Read-only provider status.
+ *
+ * Provider credentials are configured with the server-only RAILKIT_API_KEY
+ * environment variable. There is deliberately no unauthenticated endpoint that
+ * lets a visitor replace the server's provider key.
+ */
 export async function GET() {
   const key = getActiveApiKey();
   const isConfigured = Boolean(key && key.length > 5);
@@ -8,37 +17,13 @@ export async function GET() {
     ? `${key.slice(0, 6)}••••••••${key.slice(-4)}`
     : null;
 
-  return NextResponse.json({
-    configured: isConfigured,
-    maskedKey,
-    mode: isConfigured ? 'RAILKIT_LIVE_MODE' : 'TELEMETRY_SIMULATOR_MODE'
-  });
-}
-
-export async function POST(request) {
-  try {
-    const body = await request.json();
-    const { apiKey } = body;
-
-    if (!apiKey || typeof apiKey !== 'string') {
-      return NextResponse.json(
-        { success: false, error: 'Valid API key string is required.' },
-        { status: 400 }
-      );
-    }
-
-    const trimmedKey = apiKey.trim();
-    const success = setRuntimeApiKey(trimmedKey);
-
-    return NextResponse.json({
-      success,
-      message: success ? 'RailKit API key activated for live session.' : 'Failed to configure API key.',
-      mode: 'RAILKIT_LIVE_MODE'
-    });
-  } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error.message },
-      { status: 500 }
-    );
-  }
+  return NextResponse.json(
+    {
+      configured: isConfigured,
+      maskedKey,
+      mode: isConfigured ? 'RAILKIT_LIVE_MODE' : 'TELEMETRY_SIMULATOR_MODE',
+      configuration: 'Set RAILKIT_API_KEY in the server environment, then redeploy or restart.',
+    },
+    { headers: { 'Cache-Control': 'no-store' } }
+  );
 }
