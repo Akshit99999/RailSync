@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Box, Moon, Sun } from 'lucide-react';
 import RailwayScene3D from '@/components/RailwayScene3D';
 import { useTheme } from '@/components/ThemeProvider';
+import { useAuth } from '@/components/AuthProvider';
 
 const ARROW = (
   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -22,6 +23,7 @@ const ENTRIES = [
 
 export default function BrandHome() {
   const { theme, toggleTheme, mounted } = useTheme();
+  const { user } = useAuth();
   const [depth3D, setDepth3D] = useState(true);
   const l1Ref = useRef(null);
   const l2Ref = useRef(null);
@@ -146,6 +148,9 @@ export default function BrandHome() {
             <a href="/overview?tab=station-board">Station board</a>
             <a href="/overview?tab=pnr">PNR status</a>
           </nav>
+          <a className="ps-nav-auth" href={user ? '/account' : '/login'}>
+            {user ? 'Account' : 'Sign in'}
+          </a>
 
           <span className="ps-status">
             <span className="sr-signal a" aria-hidden="true" />

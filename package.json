@@ -7,12 +7,17 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "test": "vitest run"
+    "test": "vitest run",
+    "db:setup": "node --env-file=.env.local scripts/db-setup.mjs",
+    "db:check": "node --env-file=.env.local scripts/db-check.mjs",
+    "db:set-role": "node --env-file=.env.local scripts/set-role.mjs"
   },
   "dependencies": {
+    "bcryptjs": "^3.0.3",
     "gsap": "^3.15.0",
     "leaflet": "^1.9.4",
     "lucide-react": "^0.475.0",
+    "mysql2": "^3.26.4",
     "next": "^16.5.1",
     "railkit": "^5.0.2",
     "react": "^19.3.1",

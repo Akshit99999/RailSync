@@ -72,24 +72,24 @@ export default function StationBoard({ onTrackTrain }) {
     <div className="space-y-6">
       {/* Search & Controller Card */}
       <div className="station-signboard relative z-20 p-4 sm:p-6 rounded-2xl shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-zinc-800">
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[var(--border-main)]">
           <div className="flex items-center gap-2">
             <span className="station-code-pill text-xs">ELECTRONIC BOARD</span>
-            <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white tracking-wide">
+            <h2 className="text-lg sm:text-xl font-black text-[var(--text-main)] tracking-wide">
               STATION PLATFORM TELEMETRY BOARD
             </h2>
           </div>
 
           <div className="flex items-center gap-2 text-xs">
             {lastRefreshed && (
-              <span className="text-slate-500 dark:text-zinc-400 hidden sm:inline">
+              <span className="text-[var(--text-muted)] hidden sm:inline">
                 UPDATED: {lastRefreshed}
               </span>
             )}
             <button
               onClick={() => fetchStationBoard()}
               disabled={isLoading}
-              className="p-1.5 rounded-lg border border-slate-300 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:border-station-yellow text-slate-700 dark:text-zinc-300 transition-colors"
+              className="p-1.5 rounded-lg border border-[var(--border-main)] bg-[var(--bg-surface)] hover:border-station-yellow text-[var(--text-main)] transition-colors"
               title="Refresh Display Board"
             >
               <RefreshCw size={14} className={isLoading ? 'animate-spin' : ''} />
@@ -111,10 +111,10 @@ export default function StationBoard({ onTrackTrain }) {
 
           {/* Time Window Filter */}
           <div className="md:col-span-3">
-            <label className="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1.5">
+            <label className="block text-xs font-bold text-[var(--text-main)] mb-1.5">
               LOOKAHEAD TIME WINDOW
             </label>
-            <div className="flex bg-slate-100 dark:bg-zinc-900 p-1 rounded-xl border border-slate-300 dark:border-zinc-800 text-xs">
+            <div className="flex bg-[var(--bg-elevated)] p-1 rounded-xl border border-[var(--border-main)] text-xs">
               {[2, 4, 8].map((hrs) => (
                 <button
                   key={hrs}
@@ -123,7 +123,7 @@ export default function StationBoard({ onTrackTrain }) {
                   className={`flex-1 py-1.5 font-bold rounded-lg transition-all ${
                     hoursWindow === hrs
                       ? 'bg-amber-500 dark:bg-station-yellow text-black shadow-sm'
-                      : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+                      : 'text-[var(--text-muted)] hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
                   {hrs} Hours
@@ -134,10 +134,10 @@ export default function StationBoard({ onTrackTrain }) {
 
           {/* Movement Type Filter */}
           <div className="md:col-span-3">
-            <label className="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1.5">
+            <label className="block text-xs font-bold text-[var(--text-main)] mb-1.5">
               MOVEMENT DIRECTION
             </label>
-            <div className="flex bg-slate-100 dark:bg-zinc-900 p-1 rounded-xl border border-slate-300 dark:border-zinc-800 text-xs">
+            <div className="flex bg-[var(--bg-elevated)] p-1 rounded-xl border border-[var(--border-main)] text-xs">
               {['ALL', 'DEPARTURE', 'ARRIVAL'].map((t) => (
                 <button
                   key={t}
@@ -146,7 +146,7 @@ export default function StationBoard({ onTrackTrain }) {
                   className={`flex-1 py-1.5 font-bold rounded-lg transition-all ${
                     filterType === t
                       ? 'bg-amber-500 dark:bg-station-yellow text-black shadow-sm'
-                      : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+                      : 'text-[var(--text-muted)] hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
                   {t === 'DEPARTURE' ? 'Dep' : t === 'ARRIVAL' ? 'Arr' : 'All'}
@@ -170,10 +170,10 @@ export default function StationBoard({ onTrackTrain }) {
 
       {/* Electronic Departure / Arrival Display Board Table */}
       <div className="station-signboard relative z-10 p-4 sm:p-5 rounded-2xl space-y-4 shadow-sm">
-        <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-zinc-800">
+        <div className="flex items-center justify-between pb-3 border-b border-[var(--border-main)]">
           <div className="flex items-center gap-2.5">
             <span className="station-code-pill text-sm">{selectedStation.code}</span>
-            <h3 className="font-black text-slate-900 dark:text-white text-base sm:text-lg">
+            <h3 className="font-black text-[var(--text-main)] text-base sm:text-lg">
               {selectedStation.name} PLATFORM BOARD
             </h3>
           </div>
@@ -183,10 +183,10 @@ export default function StationBoard({ onTrackTrain }) {
         </div>
 
         {/* Table */}
-        <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-zinc-800">
+        <div className="overflow-x-auto rounded-xl border border-[var(--border-main)]">
           <table className="w-full text-left border-collapse text-xs sm:text-sm">
             <thead>
-              <tr className="bg-amber-50/70 dark:bg-zinc-950 text-amber-900 dark:text-station-yellow border-b border-slate-200 dark:border-zinc-800 font-bold">
+              <tr className="bg-amber-50/70 dark:bg-zinc-950 text-amber-900 dark:text-station-yellow border-b border-[var(--border-main)] font-bold">
                 <th className="py-2.5 px-3">TRAIN NO & NAME</th>
                 <th className="py-2.5 px-3">TYPE</th>
                 <th className="py-2.5 px-3">CORRIDOR</th>
@@ -196,7 +196,7 @@ export default function StationBoard({ onTrackTrain }) {
                 <th className="py-2.5 px-3 text-right">ACTIONS</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-zinc-850 bg-white dark:bg-zinc-900/60">
+            <tbody className="divide-y divide-slate-100 dark:divide-zinc-850 bg-[var(--bg-surface)]/60">
               {filteredTrains.length > 0 ? (
                 filteredTrains.map((train, idx) => {
                   const isDep = train.type === 'DEPARTURE';
@@ -209,7 +209,7 @@ export default function StationBoard({ onTrackTrain }) {
                       <td className="py-3 px-3">
                         <div className="flex items-center gap-2">
                           <span className="train-number-badge text-xs">{train.trainNumber}</span>
-                          <span className="font-bold text-slate-900 dark:text-white tracking-wide">{train.trainName}</span>
+                          <span className="font-bold text-[var(--text-main)] tracking-wide">{train.trainName}</span>
                         </div>
                       </td>
 
@@ -223,17 +223,17 @@ export default function StationBoard({ onTrackTrain }) {
                       </td>
 
                       {/* Route */}
-                      <td className="py-3 px-3 text-slate-700 dark:text-zinc-300">
+                      <td className="py-3 px-3 text-[var(--text-main)]">
                         <div className="flex items-center gap-1.5">
                           <span className="text-amber-700 dark:text-station-yellow font-bold">{train.origin}</span>
-                          <ArrowRight size={13} className="text-slate-400 dark:text-zinc-600" />
+                          <ArrowRight size={13} className="text-[var(--text-dim)]" />
                           <span className="text-amber-700 dark:text-station-yellow font-bold">{train.destination}</span>
                         </div>
                       </td>
 
                       {/* Times */}
                       <td className="py-3 px-3">
-                        <div className="text-slate-900 dark:text-white font-semibold">
+                        <div className="text-[var(--text-main)] font-semibold">
                           {train.scheduledTime}
                         </div>
                         {isLate && (
@@ -276,7 +276,7 @@ export default function StationBoard({ onTrackTrain }) {
                               destination: train.destination,
                               platform: train.platform || '1'
                             })}
-                            className="p-1.5 rounded-lg border border-slate-300 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:border-station-yellow text-slate-700 dark:text-zinc-300 transition-colors"
+                            className="p-1.5 rounded-lg border border-[var(--border-main)] bg-[var(--bg-surface)] hover:border-station-yellow text-[var(--text-main)] transition-colors"
                             title="Play Station Audio Announcement"
                           >
                             <Volume2 size={13} className="text-amber-500" />
@@ -297,7 +297,7 @@ export default function StationBoard({ onTrackTrain }) {
                 })
               ) : (
                 <tr>
-                  <td colSpan={7} className="py-6 text-center text-slate-500 dark:text-zinc-500">
+                  <td colSpan={7} className="py-6 text-center text-[var(--text-muted)]">
                     No train movements found for the selected time window.
                   </td>
                 </tr>

@@ -9,13 +9,12 @@ import LiveTracker from '@/components/LiveTracker';
 import StationBoard from '@/components/StationBoard';
 import PnrSection from '@/components/PnrSection';
 import FareCalculator from '@/components/FareCalculator';
-import ControlDashboard from '@/components/ControlDashboard';
 import ApiKeyModal from '@/components/ApiKeyModal';
 import CartDrawer from '@/components/CartDrawer';
 import EmergencyDrawer from '@/components/EmergencyDrawer';
 import ToastContainer from '@/components/ToastContainer';
 
-const TABS = ['home', 'search', 'live', 'station-board', 'pnr', 'fare-calculator', 'dashboard'];
+const TABS = ['home', 'search', 'live', 'station-board', 'pnr', 'fare-calculator'];
 
 export default function Overview() {
   const [activeTab, setActiveTab] = useState('home');
@@ -28,6 +27,11 @@ export default function Overview() {
     const params = new URLSearchParams(window.location.search);
     const tabParam = params.get('tab');
     const trainParam = params.get('train');
+
+    if (tabParam === 'dashboard') {
+      window.location.replace('/operations');
+      return undefined;
+    }
 
     if (tabParam && TABS.includes(tabParam)) setActiveTab(tabParam);
     if (trainParam && /^\d{5}$/.test(trainParam)) setActiveTrainNumber(trainParam);
@@ -89,8 +93,6 @@ export default function Overview() {
         {activeTab === 'pnr' && <PnrSection />}
 
         {activeTab === 'fare-calculator' && <FareCalculator onBookTicket={handleTrackTrain} />}
-
-        {activeTab === 'dashboard' && <ControlDashboard />}
       </main>
 
       <CartDrawer />

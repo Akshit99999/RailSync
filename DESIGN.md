@@ -26,39 +26,39 @@ colors:
   glass-edge: "rgba(255, 255, 255, 0.82)"
 typography:
   display:
-    fontFamily: "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+    fontFamily: "Plus Jakarta Sans, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
     fontSize: "clamp(34px, 4vw, 46px)"
     fontWeight: 700
     lineHeight: 1.03
     letterSpacing: "-0.03em"
   headline:
-    fontFamily: "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+    fontFamily: "Plus Jakarta Sans, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
     fontSize: "21px"
     fontWeight: 700
     lineHeight: 1.2
     letterSpacing: "-0.025em"
   title:
-    fontFamily: "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+    fontFamily: "Plus Jakarta Sans, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
     fontSize: "15px"
     fontWeight: 650
     lineHeight: 1.4
   body:
-    fontFamily: "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+    fontFamily: "Plus Jakarta Sans, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
     fontSize: "15px"
     fontWeight: 400
     lineHeight: 1.55
   action:
-    fontFamily: "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+    fontFamily: "Plus Jakarta Sans, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
     fontSize: "13px"
     fontWeight: 700
     lineHeight: 1
   nav:
-    fontFamily: "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+    fontFamily: "Plus Jakarta Sans, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
     fontSize: "13px"
     fontWeight: 550
     lineHeight: 1.2
   label:
-    fontFamily: "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+    fontFamily: "Plus Jakarta Sans, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
     fontSize: "12px"
     fontWeight: 600
     lineHeight: 1.3
@@ -147,9 +147,9 @@ The palette pairs warm off-white paper and muted railway blue with one saffron r
 
 ## Typography
 
-**Display Font:** Inter (with ui-sans-serif, system-ui, and sans-serif fallbacks)
+**Display Font:** Plus Jakarta Sans (with ui-sans-serif, system-ui, and sans-serif fallbacks)
 
-**Body Font:** Inter (with ui-sans-serif, system-ui, and sans-serif fallbacks)
+**Body Font:** Plus Jakarta Sans (with ui-sans-serif, system-ui, and sans-serif fallbacks)
 
 **Label/Mono Font:** ui-monospace (with SFMono-Regular and Consolas fallbacks)
 
@@ -198,7 +198,7 @@ The interface uses mostly square corners with a small, practical radius on contr
 - **Background:** navigation and primary task panels use tinted translucent surfaces; route and list content retain clear grounds.
 - **Shadow Strategy:** soft elevation and a fine inner highlight define glass panels; stronger elevation is reserved for overlays.
 - **Border:** translucent edge highlights define glass; thin neutral rules separate content and route columns.
-- **Internal Padding:** rows use about 10–14px vertical padding; primary workspace uses 24–34px section padding.
+- **Plus Jakarta Sansnal Padding:** rows use about 10–14px vertical padding; primary workspace uses 24–34px section padding.
 
 ### Inputs / Fields
 - **Style:** the train number field is a bright surface inside a 1px outline, with mono numerals and 14px horizontal padding.

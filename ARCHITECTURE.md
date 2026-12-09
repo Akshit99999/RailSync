@@ -36,7 +36,7 @@ flowchart TD
         Sim["Built-In Realistic Corridor Simulator"]
         ExtAPI["Live RapidAPI / RailKit IRCTC Feeds"]
         StationDB["lib/stations-data.js (Station Master Index)"]
-        SQLDB[("Relational DBMS (db/schema.sql - 3NF PostgreSQL/SQLite)")]
+        SQLDB[("MySQL 8 (db/schema.sql - 3NF relational DBMS)")]
     end
 
     UI --> StateManagement
@@ -55,7 +55,7 @@ flowchart TD
 ## 2. Layer-by-Layer Architectural Breakdown
 
 ### Layer 1: Presentation & Design System
-- **Framework**: React 18 with Next.js 14 App Router.
+- **Framework**: React 19 with Next.js 16 App Router.
 - **Styling**: Tailwind CSS utility classes augmented with custom railway CSS design tokens in `app/globals.css`.
 - **Theme Tokens**: Dynamic dual-mode tokens via CSS variables:
   - `--station-yellow` (`#FFD200`): Primary accent, station signage yellow.

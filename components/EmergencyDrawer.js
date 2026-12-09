@@ -77,12 +77,12 @@ export default function EmergencyDrawer() {
         className="fixed inset-0 z-[115] bg-black/70 backdrop-blur-sm animate-fadeIn"
       />
 
-      <aside ref={dialogRef} role="dialog" aria-modal="true" aria-label="RailMadad emergency helplines" className="fixed inset-y-0 right-0 z-[116] w-full max-w-md bg-white dark:bg-zinc-950 border-l border-slate-200 dark:border-zinc-800 shadow-2xl flex flex-col font-mono animate-slideInRight">
+      <aside ref={dialogRef} role="dialog" aria-modal="true" aria-label="RailMadad emergency helplines" className="fixed inset-y-0 right-0 z-[116] w-full max-w-md bg-[var(--bg-surface)] border-l border-[var(--border-main)] shadow-2xl flex flex-col font-mono animate-slideInRight">
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-zinc-800 bg-rose-50 dark:bg-zinc-900">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--border-main)] bg-rose-50 dark:bg-zinc-900">
           <div className="flex items-center gap-2">
             <ShieldAlert size={18} className="text-rose-500" />
-            <span className="text-sm font-bold text-slate-800 dark:text-zinc-100 tracking-wide">
+            <span className="text-sm font-bold text-[var(--text-main)] tracking-wide">
               RAILMADAD EMERGENCY DESK
             </span>
           </div>
@@ -107,32 +107,32 @@ export default function EmergencyDrawer() {
               return (
                 <div
                   key={idx}
-                  className="p-4 rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 shadow-sm space-y-2.5"
+                  className="p-4 rounded-xl border border-[var(--border-main)] bg-[var(--bg-surface)]/60 shadow-sm space-y-2.5"
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <div className={`p-1.5 rounded-lg border ${item.color}`}>
                         <Icon size={14} />
                       </div>
-                      <span className="font-bold text-xs text-slate-900 dark:text-zinc-100">{item.title}</span>
+                      <span className="font-bold text-xs text-[var(--text-main)]">{item.title}</span>
                     </div>
-                    <span className="text-[9px] px-2 py-0.5 rounded-full font-bold bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400">
+                    <span className="text-[9px] px-2 py-0.5 rounded-full font-bold bg-[var(--bg-elevated)] text-[var(--text-muted)]">
                       {item.badge}
                     </span>
                   </div>
 
-                  <p className="text-[11px] text-slate-500 dark:text-zinc-400 leading-relaxed">
+                  <p className="text-[11px] text-[var(--text-muted)] leading-relaxed">
                     {item.desc}
                   </p>
 
-                  <div className="pt-2 border-t border-slate-100 dark:border-zinc-800/80 flex items-center justify-between">
+                  <div className="pt-2 border-t border-[var(--border-main)]/80 flex items-center justify-between">
                     <span className="text-sm font-black text-rose-600 dark:text-rose-400 tracking-wider">
                       {item.number}
                     </span>
 
                     <button
                       onClick={() => handleCopy(item.number)}
-                      className="flex items-center gap-1 text-[11px] px-2.5 py-1 rounded bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-300 transition-colors"
+                      className="flex items-center gap-1 text-[11px] px-2.5 py-1 rounded bg-[var(--bg-elevated)] hover:bg-slate-200 dark:hover:bg-zinc-700 text-[var(--text-main)] transition-colors"
                     >
                       {copiedNumber === item.number ? (
                         <>
@@ -154,8 +154,8 @@ export default function EmergencyDrawer() {
         </div>
 
         {/* Footer */}
-        <div className="p-4 border-t border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-900 text-center">
-          <p className="text-[11px] text-slate-500 dark:text-zinc-400">
+        <div className="p-4 border-t border-[var(--border-main)] bg-[var(--bg-elevated)] text-center">
+          <p className="text-[11px] text-[var(--text-muted)]">
             RailSync Passenger Safety Initiative • Indian Railways
           </p>
         </div>

@@ -37,10 +37,10 @@ export default function CoachLayout({ rakeComposition = [], highlightCoach = '' 
   return (
     <div className="station-signboard p-4 sm:p-5 rounded-lg space-y-4">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 dark:border-zinc-800 pb-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--border-main)] pb-3">
         <div className="flex items-center gap-2">
           <Train size={18} className="text-amber-600 dark:text-station-yellow" />
-          <h4 className="font-bold text-slate-900 dark:text-white text-sm tracking-wide font-mono">
+          <h4 className="font-bold text-[var(--text-main)] text-sm tracking-wide font-mono">
             TRAIN COMPOSITION & PLATFORM COACH POSITION (RAKE)
           </h4>
         </div>
@@ -106,14 +106,14 @@ export default function CoachLayout({ rakeComposition = [], highlightCoach = '' 
         </div>
 
         {/* Physical Railway Track Sleepers under train */}
-        <div className="h-2 w-full mt-1 bg-slate-200 dark:bg-zinc-900 border-t border-b border-slate-300 dark:border-zinc-800 relative">
+        <div className="h-2 w-full mt-1 bg-[var(--bg-elevated)] border-t border-b border-[var(--border-main)] relative">
           <div className="absolute inset-0 bg-[repeating-linear-gradient(90deg,transparent,transparent_8px,#94a3b8_8px,#94a3b8_11px)] dark:bg-[repeating-linear-gradient(90deg,transparent,transparent_8px,#3f3f46_8px,#3f3f46_11px)]"></div>
         </div>
       </div>
 
       {/* Rake Legend */}
-      <div className="flex flex-wrap items-center gap-3 text-[11px] font-mono text-slate-600 dark:text-zinc-400 pt-1">
-        <span className="text-slate-900 dark:text-white font-bold">LEGEND:</span>
+      <div className="flex flex-wrap items-center gap-3 text-[11px] font-mono text-[var(--text-muted)] pt-1">
+        <span className="text-[var(--text-main)] font-bold">LEGEND:</span>
         <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 bg-rose-600 rounded-xs inline-block"></span> LOCO (Engine)</span>
         <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 bg-emerald-800 rounded-xs inline-block"></span> 3AC (B1-B6)</span>
         <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 bg-blue-800 rounded-xs inline-block"></span> 2AC (A1-A3)</span>

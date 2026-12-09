@@ -204,15 +204,15 @@ export default function TrackMap({ trainData }) {
   }, [trainData, mapReady, theme]);
 
   return (
-    <div className="relative w-full h-[400px] lg:h-[540px] rounded-lg overflow-hidden border-2 border-slate-200 dark:border-zinc-800 shadow-md transition-colors">
+    <div className="relative w-full h-[400px] lg:h-[540px] rounded-lg overflow-hidden border-2 border-[var(--border-main)] shadow-md transition-colors">
       <div ref={mapContainerRef} className="w-full h-full" />
 
-      <div className="absolute top-3 right-3 z-[400] max-w-[calc(100%-1.5rem)] bg-white/95 dark:bg-black/90 backdrop-blur-sm border border-slate-200 dark:border-zinc-800 rounded-md px-3 py-1.5 text-xs text-slate-900 dark:text-white font-mono flex items-center gap-2 shadow-lg">
+      <div className="absolute top-3 right-3 z-[400] max-w-[calc(100%-1.5rem)] bg-white/95 dark:bg-black/90 backdrop-blur-sm border border-[var(--border-main)] rounded-md px-3 py-1.5 text-xs text-[var(--text-main)] font-mono flex items-center gap-2 shadow-lg">
         <span className="signal-lamp green signal-pulse shrink-0" />
         <span className="font-semibold">CORRIDOR MAP • GPS TRACK VIEW</span>
       </div>
 
-      <div className="absolute bottom-3 right-3 z-[400] bg-white/95 dark:bg-black/90 backdrop-blur-sm border border-slate-200 dark:border-zinc-800 rounded px-2.5 py-1 text-[11px] text-slate-600 dark:text-zinc-400 font-mono shadow-lg">
+      <div className="absolute bottom-3 right-3 z-[400] bg-white/95 dark:bg-black/90 backdrop-blur-sm border border-[var(--border-main)] rounded px-2.5 py-1 text-[11px] text-[var(--text-muted)] font-mono shadow-lg">
         LEAFLET.JS RAIL NETWORK
       </div>
     </div>

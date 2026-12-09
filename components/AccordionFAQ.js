@@ -53,8 +53,8 @@ export default function AccordionFAQ() {
             key={item.id}
             className={`station-signboard rounded-xl border transition-all duration-200 overflow-hidden ${
               isOpen
-                ? 'border-station-yellow shadow-md bg-white dark:bg-zinc-900/90'
-                : 'border-slate-200 dark:border-zinc-800/80 bg-slate-50/70 dark:bg-zinc-900/40 hover:border-slate-300 dark:hover:border-zinc-700'
+                ? 'border-station-yellow shadow-md bg-[var(--bg-surface)]/90'
+                : 'border-[var(--border-main)]/80 bg-slate-50/70 dark:bg-zinc-900/40 hover:border-slate-300 dark:hover:border-zinc-700'
             }`}
           >
             {/* Accordion Header Button */}
@@ -70,7 +70,7 @@ export default function AccordionFAQ() {
                 <span className="text-[10px] font-bold font-mono tracking-wider px-2 py-0.5 rounded-full bg-amber-100 dark:bg-zinc-800 text-amber-800 dark:text-station-yellow border border-amber-300 dark:border-zinc-700">
                   {item.badge}
                 </span>
-                <span className="font-bold text-sm sm:text-base text-slate-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-station-yellow transition-colors">
+                <span className="font-bold text-sm sm:text-base text-[var(--text-main)] group-hover:text-amber-600 dark:group-hover:text-station-yellow transition-colors">
                   {item.q}
                 </span>
               </div>
@@ -80,7 +80,7 @@ export default function AccordionFAQ() {
                 className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 border transition-all duration-300 ${
                   isOpen
                     ? 'rotate-180 bg-station-yellow text-black border-amber-400'
-                    : 'rotate-0 bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400 border-slate-300 dark:border-zinc-700'
+                    : 'rotate-0 bg-[var(--bg-elevated)] text-[var(--text-muted)] border-[var(--border-main)]'
                 }`}
               >
                 <ChevronDown size={16} className="stroke-[2.5]" />
@@ -96,7 +96,7 @@ export default function AccordionFAQ() {
               }`}
             >
               <div className="overflow-hidden">
-                <div className="p-5 pt-0 border-t border-slate-200/60 dark:border-zinc-800/60 text-xs sm:text-sm text-slate-600 dark:text-zinc-300 font-sans leading-relaxed">
+                <div className="p-5 pt-0 border-t border-slate-200/60 dark:border-zinc-800/60 text-xs sm:text-sm text-[var(--text-muted)] font-sans leading-relaxed">
                   {item.a}
                 </div>
               </div>

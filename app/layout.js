@@ -17,6 +17,7 @@ const mono = JetBrains_Mono({
   display: 'swap',
 });
 import { ThemeProvider } from '@/components/ThemeProvider';
+import { AuthProvider } from '@/components/AuthProvider';
 import { AppProvider } from '@/context/AppContext';
 import Spatial3DEngine from '@/components/Spatial3DEngine';
 
@@ -82,10 +83,12 @@ export default function RootLayout({ children }) {
       </head>
       <body>
         <ThemeProvider>
-          <AppProvider>
-            <Spatial3DEngine />
-            {children}
-          </AppProvider>
+          <AuthProvider>
+            <AppProvider>
+              <Spatial3DEngine />
+              {children}
+            </AppProvider>
+          </AuthProvider>
         </ThemeProvider>
       </body>
     </html>

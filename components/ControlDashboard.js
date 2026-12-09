@@ -83,20 +83,20 @@ export default function ControlDashboard() {
       {/* KPI Cards Grid */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
         {/* Punctuality */}
-        <div className="p-4 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-sm space-y-1">
-          <span className="text-[10px] text-slate-400 dark:text-zinc-500 uppercase tracking-wider">PUNCTUALITY</span>
+        <div className="p-4 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-main)] shadow-sm space-y-1">
+          <span className="text-[10px] text-[var(--text-dim)] uppercase tracking-wider">PUNCTUALITY</span>
           <div className="flex items-baseline gap-1">
             <span className="text-2xl font-black text-emerald-600 dark:text-emerald-400">{kpis.punctuality}%</span>
           </div>
-          <div className="w-full bg-slate-100 dark:bg-zinc-800 h-1.5 rounded-full overflow-hidden">
+          <div className="w-full bg-[var(--bg-elevated)] h-1.5 rounded-full overflow-hidden">
             <div className="bg-emerald-500 h-full rounded-full" style={{ width: `${kpis.punctuality}%` }}></div>
           </div>
         </div>
 
         {/* Active Trains */}
-        <div className="p-4 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-sm space-y-1">
-          <span className="text-[10px] text-slate-400 dark:text-zinc-500 uppercase tracking-wider">ACTIVE RAKES</span>
-          <div className="text-2xl font-black text-slate-900 dark:text-zinc-100">
+        <div className="p-4 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-main)] shadow-sm space-y-1">
+          <span className="text-[10px] text-[var(--text-dim)] uppercase tracking-wider">ACTIVE RAKES</span>
+          <div className="text-2xl font-black text-[var(--text-main)]">
             {kpis.activeTrains.toLocaleString()}
           </div>
           <span className="text-[10px] text-emerald-500 flex items-center gap-0.5">
@@ -105,8 +105,8 @@ export default function ControlDashboard() {
         </div>
 
         {/* Avg Network Delay */}
-        <div className="p-4 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-sm space-y-1">
-          <span className="text-[10px] text-slate-400 dark:text-zinc-500 uppercase tracking-wider">AVG DELAY</span>
+        <div className="p-4 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-main)] shadow-sm space-y-1">
+          <span className="text-[10px] text-[var(--text-dim)] uppercase tracking-wider">AVG DELAY</span>
           <div className="text-2xl font-black text-amber-600 dark:text-station-yellow">
             {kpis.avgDelayMinutes}m
           </div>
@@ -114,8 +114,8 @@ export default function ControlDashboard() {
         </div>
 
         {/* Signal Health */}
-        <div className="p-4 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-sm space-y-1">
-          <span className="text-[10px] text-slate-400 dark:text-zinc-500 uppercase tracking-wider">LINE CLEAR %</span>
+        <div className="p-4 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-main)] shadow-sm space-y-1">
+          <span className="text-[10px] text-[var(--text-dim)] uppercase tracking-wider">LINE CLEAR %</span>
           <div className="text-2xl font-black text-emerald-500">
             {kpis.signalsGreen}%
           </div>
@@ -123,17 +123,17 @@ export default function ControlDashboard() {
         </div>
 
         {/* Daily Passengers */}
-        <div className="p-4 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-sm space-y-1">
-          <span className="text-[10px] text-slate-400 dark:text-zinc-500 uppercase tracking-wider">PASSENGERS</span>
-          <div className="text-2xl font-black text-slate-900 dark:text-zinc-100">
+        <div className="p-4 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-main)] shadow-sm space-y-1">
+          <span className="text-[10px] text-[var(--text-dim)] uppercase tracking-wider">PASSENGERS</span>
+          <div className="text-2xl font-black text-[var(--text-main)]">
             {kpis.dailyPassengersMillion}M
           </div>
           <span className="text-[10px] text-slate-400">Daily commuters</span>
         </div>
 
         {/* Grid Traction */}
-        <div className="p-4 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-sm space-y-1">
-          <span className="text-[10px] text-slate-400 dark:text-zinc-500 uppercase tracking-wider">OHE POWER</span>
+        <div className="p-4 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-main)] shadow-sm space-y-1">
+          <span className="text-[10px] text-[var(--text-dim)] uppercase tracking-wider">OHE POWER</span>
           <div className="text-2xl font-black text-cyan-500">
             {kpis.tractionPowerMW} MW
           </div>
@@ -144,9 +144,9 @@ export default function ControlDashboard() {
       {/* Main Operational Body */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left: Zone Performance Table */}
-        <div className="lg:col-span-8 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-6 shadow-sm space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-zinc-800 pb-3">
-            <h3 className="text-sm font-bold text-slate-800 dark:text-zinc-200 flex items-center gap-2">
+        <div className="lg:col-span-8 bg-[var(--bg-surface)] border border-[var(--border-main)] rounded-2xl p-6 shadow-sm space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--border-main)] pb-3">
+            <h3 className="text-sm font-bold text-[var(--text-main)] flex items-center gap-2">
               <Gauge size={16} className="text-amber-500 dark:text-station-yellow" />
               <span>ZONAL OPERATIONAL TELEMETRY</span>
             </h3>
@@ -160,7 +160,7 @@ export default function ControlDashboard() {
                   className={`px-2.5 py-1 rounded-lg font-bold text-[11px] transition-colors
                     ${selectedZone === z
                       ? 'bg-amber-500 text-black'
-                      : 'bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200'
+                      : 'bg-[var(--bg-elevated)] text-[var(--text-muted)] hover:text-slate-900 dark:hover:text-zinc-200'
                     }
                   `}
                 >
@@ -174,7 +174,7 @@ export default function ControlDashboard() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-zinc-800 text-slate-400 dark:text-zinc-500 font-semibold">
+                <tr className="border-b border-[var(--border-main)] text-[var(--text-dim)] font-semibold">
                   <th className="py-2.5 px-3">ZONE</th>
                   <th className="py-2.5 px-3">NAME</th>
                   <th className="py-2.5 px-3 text-right">ACTIVE TRAINS</th>
@@ -186,8 +186,8 @@ export default function ControlDashboard() {
                 {filteredZones.map((z) => (
                   <tr key={z.zone} className="hover:bg-slate-50 dark:hover:bg-zinc-800/40 transition-colors">
                     <td className="py-3 px-3 font-bold text-amber-600 dark:text-station-yellow">{z.zone}</td>
-                    <td className="py-3 px-3 text-slate-800 dark:text-zinc-200 font-medium">{z.name}</td>
-                    <td className="py-3 px-3 text-right text-slate-600 dark:text-zinc-300">{z.activeTrains}</td>
+                    <td className="py-3 px-3 text-[var(--text-main)] font-medium">{z.name}</td>
+                    <td className="py-3 px-3 text-right text-[var(--text-muted)]">{z.activeTrains}</td>
                     <td className="py-3 px-3 text-right font-bold text-emerald-600 dark:text-emerald-400">{z.punctuality}%</td>
                     <td className="py-3 px-3 text-center">
                       <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold
@@ -207,9 +207,9 @@ export default function ControlDashboard() {
         </div>
 
         {/* Right: Live Incidents & Speed Restriction Feed */}
-        <div className="lg:col-span-4 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-6 shadow-sm space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 pb-3">
-            <h3 className="text-sm font-bold text-slate-800 dark:text-zinc-200 flex items-center gap-2">
+        <div className="lg:col-span-4 bg-[var(--bg-surface)] border border-[var(--border-main)] rounded-2xl p-6 shadow-sm space-y-4">
+          <div className="flex items-center justify-between border-b border-[var(--border-main)] pb-3">
+            <h3 className="text-sm font-bold text-[var(--text-main)] flex items-center gap-2">
               <ShieldAlert size={16} className="text-amber-500" />
               <span>ACTIVE CAUTION ORDERS</span>
             </h3>
@@ -220,7 +220,7 @@ export default function ControlDashboard() {
 
           <div className="space-y-3">
             {incidents.length === 0 ? (
-              <div className="p-6 text-center text-xs text-slate-400 dark:text-zinc-500">
+              <div className="p-6 text-center text-xs text-[var(--text-dim)]">
                 <CheckCircle2 size={24} className="mx-auto mb-2 text-emerald-500" />
                 No active caution orders on monitored corridors.
               </div>
@@ -228,14 +228,14 @@ export default function ControlDashboard() {
               incidents.map((inc) => (
                 <div
                   key={inc.id}
-                  className="p-3.5 rounded-xl border border-slate-200 dark:border-zinc-800/80 bg-slate-50 dark:bg-zinc-950/80 space-y-1.5 relative group"
+                  className="p-3.5 rounded-xl border border-[var(--border-main)]/80 bg-[var(--bg-elevated)]/80 space-y-1.5 relative group"
                 >
                   <div className="flex items-center justify-between text-[11px]">
                     <span className="font-bold text-amber-600 dark:text-station-yellow">{inc.type}</span>
                     <span className="text-slate-400 text-[10px]">{inc.time}</span>
                   </div>
-                  <p className="text-xs font-semibold text-slate-800 dark:text-zinc-200">{inc.location}</p>
-                  <p className="text-[11px] text-slate-500 dark:text-zinc-400 leading-relaxed">{inc.impact}</p>
+                  <p className="text-xs font-semibold text-[var(--text-main)]">{inc.location}</p>
+                  <p className="text-[11px] text-[var(--text-muted)] leading-relaxed">{inc.impact}</p>
 
                   <button
                     onClick={() => dismissIncident(inc.id)}

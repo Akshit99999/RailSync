@@ -38,7 +38,7 @@ export default function ApiKeyModal({ isOpen, onClose }) {
         role="dialog"
         aria-modal="true"
         aria-label="Data provider settings"
-        className="station-signboard max-w-lg w-full max-h-[90vh] overflow-y-auto rounded-xl p-6 relative shadow-2xl border-2 border-yellow-400 dark:border-station-yellow bg-white dark:bg-zinc-950"
+        className="station-signboard max-w-lg w-full max-h-[90vh] overflow-y-auto rounded-xl p-6 relative shadow-2xl border-2 border-yellow-400 dark:border-station-yellow bg-[var(--bg-surface)]"
       >
         <button
           onClick={onClose}
@@ -48,23 +48,23 @@ export default function ApiKeyModal({ isOpen, onClose }) {
           <X size={18} />
         </button>
 
-        <div className="flex items-center gap-3 pb-4 border-b border-slate-200 dark:border-zinc-800 pr-8">
+        <div className="flex items-center gap-3 pb-4 border-b border-[var(--border-main)] pr-8">
           <div className="w-10 h-10 rounded-lg bg-station-yellow text-black flex items-center justify-center font-bold shadow-sm shrink-0">
             <Key size={20} />
           </div>
           <div className="min-w-0">
-            <h3 className="text-lg font-black text-slate-900 dark:text-white font-mono">
+            <h3 className="text-lg font-black text-[var(--text-main)] font-mono">
               DATA PROVIDER
             </h3>
-            <p className="text-xs text-slate-500 dark:text-zinc-400">
+            <p className="text-xs text-[var(--text-muted)]">
               Provider credentials are configured on the server.
             </p>
           </div>
         </div>
 
-        <div className="mt-4 p-3.5 bg-slate-50 dark:bg-zinc-900 rounded-lg border border-slate-200 dark:border-zinc-800 space-y-2">
+        <div className="mt-4 p-3.5 bg-[var(--bg-elevated)] rounded-lg border border-[var(--border-main)] space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
-            <span className="text-slate-600 dark:text-zinc-400 font-bold">OPERATIONAL STATUS:</span>
+            <span className="text-[var(--text-muted)] font-bold">OPERATIONAL STATUS:</span>
             <div className="flex items-center gap-1.5">
               <span className={`signal-lamp ${status.configured ? 'green' : 'amber'} signal-pulse`} />
               <span className={`font-bold ${status.configured ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-700 dark:text-station-yellow'}`}>
@@ -74,7 +74,7 @@ export default function ApiKeyModal({ isOpen, onClose }) {
           </div>
 
           {!status.configured && (
-            <p className="text-[11px] text-slate-500 dark:text-zinc-400 pt-1">
+            <p className="text-[11px] text-[var(--text-muted)] pt-1">
               Currently serving built-in sample data for trains, stations, and PNRs.
             </p>
           )}
@@ -88,11 +88,11 @@ export default function ApiKeyModal({ isOpen, onClose }) {
         )}
 
         <div className="mt-4 p-3.5 rounded-lg border border-amber-200 dark:border-zinc-800 bg-amber-50/60 dark:bg-zinc-900 text-xs space-y-2">
-          <div className="flex items-center gap-1.5 font-bold text-slate-800 dark:text-zinc-200">
+          <div className="flex items-center gap-1.5 font-bold text-[var(--text-main)]">
             <CheckCircle2 size={14} className="text-emerald-500 shrink-0" />
             <span>How to connect a provider</span>
           </div>
-          <p className="text-[11px] leading-relaxed text-slate-600 dark:text-zinc-400">
+          <p className="text-[11px] leading-relaxed text-[var(--text-muted)]">
             Add <code className="font-mono break-all">RAILKIT_API_KEY</code> to the server environment
             (for local use, <code className="font-mono">.env.local</code>), then restart the app.
             Keys are never entered in or stored by the browser.

@@ -135,7 +135,7 @@ export default function StereoscopicTitle({
 
       {/* FOREGROUND LAYER WITH SPLIT-LETTER KINETIC POP (Dual-theme: Slate-900 in Light, Pure White in Dark) */}
       <h1
-        className="relative z-10 m-0 font-normal text-slate-900 dark:text-white flex items-center drop-shadow-sm dark:drop-shadow-[0_2px_10px_rgba(0,0,0,0.6)]"
+        className="relative z-10 m-0 font-normal text-[var(--text-main)] flex items-center drop-shadow-sm dark:drop-shadow-[0_2px_10px_rgba(0,0,0,0.6)]"
         style={{
           whiteSpace: 'nowrap',
           lineHeight: 'inherit',

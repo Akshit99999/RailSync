@@ -1,6 +1,6 @@
 # RailSync 🚂 — Indian Railways Live Telemetry, PRS & GIS Engine
 
-An interactive, high-fidelity Indian Railways telemetry, route intelligence, and passenger reservation tracking web application. Built with **Next.js 14 (App Router)**, **React 18**, **Tailwind CSS**, **Leaflet GIS**, **Zustand**, **React Context API**, **Web Audio API**, and **Web Speech API**.
+An interactive, high-fidelity Indian Railways telemetry, route intelligence, and passenger reservation tracking web application. Built with **Next.js 16 (App Router)**, **React 19**, **Tailwind CSS**, **Leaflet GIS**, **Zustand**, **React Context API**, **MySQL 8**, **Web Audio API**, and **Web Speech API**.
 
 Compliant with full-stack **Front-End Engineering (FEE)** and **Relational Database Management Systems (DBMS)** curriculum specifications.
 
@@ -15,6 +15,37 @@ Compliant with full-stack **Front-End Engineering (FEE)** and **Relational Datab
 | **Architecture Decisions** | 10 formal Architecture Decision Records (ADRs) explaining technical trade-offs and rationale. | [`DECISIONS.md`](file:///Users/akshit/Desktop/coding/fee%20and%20dbms%20project/DECISIONS.md) |
 | **Component Reference** | Deep dive into every component, hook, store, and utility: what it does, how it works, functions called, and terminology glossary. | [`COMPONENTS.md`](file:///Users/akshit/Desktop/coding/fee%20and%20dbms%20project/COMPONENTS.md) |
 | **Database Schema** | Relational 3NF SQL schema with stations, trains, schedules, bookings, passengers, and reviews. | [`db/schema.sql`](file:///Users/akshit/Desktop/coding/fee%20and%20dbms%20project/db/schema.sql) |
+
+---
+
+## 🔐 Accounts, MySQL, and Role-Based Access
+
+RailSync uses MySQL as its only database and SQL dialect. Users register with email and password, sessions are stored as hashed tokens in `auth_sessions`, and access is enforced on the server with roles and permissions.
+
+| Role | Access |
+|---|---|
+| `passenger` | Account, saved trains, saved PNRs, public tools |
+| `operator` | Passenger access plus `/operations` |
+| `admin` | Operator access plus `/admin/users` and `/admin/audit` |
+
+### Local setup
+
+```bash
+cp .env.example .env.local
+# Set MYSQL_* credentials in .env.local
+npm install
+npm run db:setup
+npm run db:check
+npm run dev
+```
+
+Register normally, then promote the first local account:
+
+```bash
+npm run db:set-role -- you@example.com admin
+```
+
+The schema is defined in [`db/schema.sql`](db/schema.sql) and seeded by [`db/seed.sql`](db/seed.sql). The database-first design keeps sessions, throttling, roles, permissions, saved items, and audit records in MySQL only.
 
 ---
 
@@ -70,7 +101,7 @@ Compliant with full-stack **Front-End Engineering (FEE)** and **Relational Datab
 - Detailed itemized receipt: Base Fare + Superfast Supplement + Computerized Reservation Fee + Tatkal/Concession Surcharge + 5% AC GST.
 - Instant **"Book / Add to Journey Cart"** integration.
 
-### 7. 📊 Operational Control Desk Dashboard (`components/ControlDashboard.js`)
+### 7. 📊 Role-Protected Operational Control Desk (`components/ControlDashboard.js`, `/operations`)
 - Mini-project powered by **Zustand** (`store/useDashboardStore.js`).
 - Live operational KPIs: **Network Punctuality (94.8%)**, **Active Rakes (13,420)**, **Average Delay (7.4m)**, **Line Clear Signal Health (98.6%)**, **Daily Commuters (24.2M)**, and **OHE Traction Power (4,890 MW)**.
 - Multi-zonal telemetry breakdown with interactive filters: **ALL, NR, WR, CR, SR, ER, SCR**.
@@ -121,7 +152,7 @@ This project maps directly against the standard computer science curriculum requ
 | :--- | :--- | :--- |
 | **HTML5 & Semantic Web** | Semantic elements (`<header>`, `<nav>`, `<main>`, `<section>`, `<article>`, `<footer>`, `<time>`, `<figure>`), strict accessibility labels, ARIA roles. | `app/layout.js`, `app/page.js`, `components/Navbar.js` |
 | **CSS3 & Design Tokens** | Dual dark/light theme tokens via CSS variables (`--station-yellow`, `--bg-canvas`, `--surface-card`), Tailwind CSS, Flexbox & CSS Grid. | `app/globals.css`, `tailwind.config.js` |
-| **ES6+ Modern JavaScript** | Promises, `async`/`await`, destructuring, spread/rest operators, arrow functions, ES Modules (ESM). | `lib/audio-chime.js`, `lib/railkit.js`, `lib/db.js` |
+| **ES6+ Modern JavaScript** | Promises, `async`/`await`, destructuring, spread/rest operators, arrow functions, ES Modules (ESM). | `lib/audio-chime.js`, `lib/railkit.js`, `lib/mysql.js` |
 | **DOM Manipulation & Web APIs** | Synthetic events, DOM outside-click listeners via `useRef`, Web Audio API oscillators, Web Speech API speech synthesis. | `lib/audio-chime.js`, `components/forms/StationSelect.js` |
 | **SPA Navigation & Page Structure** | Single Page Application with deep linking, breadcrumbs, `window.history.pushState`, and `popstate` browser back/forward routing. | `app/page.js`, `components/Navbar.js` |
 | **Interactive Physics & Kinetic GSAP** | Spring physics kinetic headline, 3D card perspective tilt, dual-layer cursor, and HTML5 particle canvas mesh. | `components/StereoscopicTitle.js`, `components/SignalField.js` |
@@ -129,7 +160,7 @@ This project maps directly against the standard computer science curriculum requ
 | **Zustand State Management** | Modern lightweight Redux alternative. Implements Shopping Cart mini-project with pricing math, coupon engine, and local storage persistence. | `store/useCartStore.js`, `components/CartDrawer.js` |
 | **Async State Handling** | Standardized asynchronous state modeling (`idle`, `loading`, `success`, `error`) with retry logic and error banners. | `store/useDashboardStore.js`, `components/ControlDashboard.js` |
 | **Form Handling & Validation** | Reusable controlled input suite (`FormInput`, `StationSelect`, `SelectDropdown`) with live regex validation and custom `useFormValidation` hook. | `components/forms/*` |
-| **Relational DBMS Layer** | 3NF normalized SQL schema modeling stations, trains, schedules, bookings, passengers, and reviews with foreign keys and sample queries. | `db/schema.sql`, `lib/db.js` |
+| **Relational DBMS Layer** | MySQL 8 schema with stations, trains, schedules, bookings, passengers, reviews, users, RBAC, sessions, saved items, and audit records. | `db/schema.sql`, `db/seed.sql`, `lib/mysql.js` |
 
 ---
 

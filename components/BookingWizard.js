@@ -76,17 +76,17 @@ export default function BookingWizard({ onComplete }) {
   ];
 
   return (
-    <div className="station-signboard p-6 sm:p-8 rounded-2xl relative overflow-hidden font-mono border border-slate-200 dark:border-zinc-800 bg-white/90 dark:bg-zinc-900/90 shadow-xl">
+    <div className="station-signboard p-6 sm:p-8 rounded-2xl relative overflow-hidden font-mono border border-[var(--border-main)] bg-white/90 dark:bg-zinc-900/90 shadow-xl">
       {/* Subtle top amber glow */}
       <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-500 via-station-yellow to-amber-400" />
 
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200 dark:border-zinc-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[var(--border-main)]">
         <div>
           <span className="station-code-pill text-[10px] tracking-wider font-extrabold uppercase px-2.5 py-0.5">
             BOOKING DEMONSTRATION
           </span>
-          <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white pt-1">
+          <h2 className="text-xl sm:text-2xl font-black text-[var(--text-main)] pt-1">
             Try a sample booking
           </h2>
         </div>
@@ -101,18 +101,18 @@ export default function BookingWizard({ onComplete }) {
                     ? 'bg-station-yellow text-black ring-2 ring-amber-400 shadow-md scale-105'
                     : currentStep > s.num
                     ? 'bg-emerald-500 text-white'
-                    : 'bg-slate-200 dark:bg-zinc-800 text-slate-500 dark:text-zinc-500'
+                    : 'bg-[var(--bg-elevated)] text-[var(--text-muted)]'
                 }`}
               >
                 {currentStep > s.num ? <CheckCircle2 size={14} /> : s.num}
               </div>
-                <span className="text-[11px] font-bold hidden md:inline text-slate-700 dark:text-zinc-300">
+                <span className="text-[11px] font-bold hidden md:inline text-[var(--text-main)]">
                 {s.title}
               </span>
               {idx < steps.length - 1 && (
                 <div
                   className={`w-6 h-0.5 transition-colors ${
-                    currentStep > s.num ? 'bg-emerald-500' : 'bg-slate-200 dark:bg-zinc-800'
+                    currentStep > s.num ? 'bg-emerald-500' : 'bg-[var(--bg-elevated)]'
                   }`}
                 />
               )}
@@ -128,7 +128,7 @@ export default function BookingWizard({ onComplete }) {
           <div className="space-y-4 animate-in fade-in duration-200">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1.5 uppercase">
+                <label className="block text-xs font-bold text-[var(--text-main)] mb-1.5 uppercase">
                   5-Digit Train Number
                 </label>
                 <div className="relative">
@@ -155,7 +155,7 @@ export default function BookingWizard({ onComplete }) {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1.5 uppercase">
+                <label className="block text-xs font-bold text-[var(--text-main)] mb-1.5 uppercase">
                   Reservation Quota
                 </label>
                 <select
@@ -173,7 +173,7 @@ export default function BookingWizard({ onComplete }) {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-2 uppercase">
+              <label className="block text-xs font-bold text-[var(--text-main)] mb-2 uppercase">
                 Travel Class
               </label>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -190,15 +190,15 @@ export default function BookingWizard({ onComplete }) {
                     className={`p-3 rounded-xl border text-left transition-all ${
                       travelClass === c.code
                         ? 'border-station-yellow bg-amber-500/15 dark:bg-zinc-800 ring-2 ring-station-yellow shadow-md'
-                        : 'border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 hover:border-slate-300'
+                        : 'border-[var(--border-main)] bg-[var(--bg-surface)]/60 hover:border-slate-300'
                     }`}
                   >
                     <div className="flex items-center justify-between">
                       <span className="font-mono font-black text-sm">{c.code}</span>
-                      <span className="text-[10px] font-bold text-slate-500 dark:text-zinc-400">SAMPLE</span>
+                      <span className="text-[10px] font-bold text-[var(--text-muted)]">SAMPLE</span>
                     </div>
-                    <div className="text-xs font-sans text-slate-600 dark:text-zinc-400 mt-1">{c.name}</div>
-                    <div className="text-xs font-bold font-mono text-slate-900 dark:text-white mt-1">{c.fare} sample</div>
+                    <div className="text-xs font-sans text-[var(--text-muted)] mt-1">{c.name}</div>
+                    <div className="text-xs font-bold font-mono text-[var(--text-main)] mt-1">{c.fare} sample</div>
                   </button>
                 ))}
               </div>
@@ -211,7 +211,7 @@ export default function BookingWizard({ onComplete }) {
           <div className="space-y-4 animate-in fade-in duration-200">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1.5">
+                <label className="block text-xs font-bold text-[var(--text-main)] mb-1.5">
                   Passengers (sample only)
                 </label>
                 <select value={passengerCount} onChange={(e) => setPassengerCount(e.target.value)} className="rail-input font-bold">
@@ -219,7 +219,7 @@ export default function BookingWizard({ onComplete }) {
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1.5">
+                <label className="block text-xs font-bold text-[var(--text-main)] mb-1.5">
                   Berth preference
                 </label>
                 <select
@@ -235,7 +235,7 @@ export default function BookingWizard({ onComplete }) {
                 </select>
               </div>
             </div>
-            <p className="text-xs text-slate-600 dark:text-zinc-300 font-sans">This demonstration does not need a passenger name, phone number, or railway account credentials.</p>
+            <p className="text-xs text-[var(--text-muted)] font-sans">This demonstration does not need a passenger name, phone number, or railway account credentials.</p>
           </div>
         )}
 
@@ -250,14 +250,14 @@ export default function BookingWizard({ onComplete }) {
                 <h3 className="text-lg font-black text-emerald-600 dark:text-emerald-400">
                   Sample reference created
                 </h3>
-                <p className="text-xs text-slate-600 dark:text-zinc-300 font-sans max-w-md mx-auto">
+                <p className="text-xs text-[var(--text-muted)] font-sans max-w-md mx-auto">
                   No seat was reserved and no real PNR was issued. A sample reference was added to the demo cart.
                 </p>
               </div>
             ) : (
-              <div className="max-w-xl border-y border-slate-200 dark:border-zinc-700 py-4 space-y-3">
-                <p className="text-sm font-bold text-slate-800 dark:text-zinc-100">Review sample journey</p>
-                <div className="grid grid-cols-2 gap-y-2 text-xs text-slate-600 dark:text-zinc-300 font-sans">
+              <div className="max-w-xl border-y border-[var(--border-main)] py-4 space-y-3">
+                <p className="text-sm font-bold text-[var(--text-main)]">Review sample journey</p>
+                <div className="grid grid-cols-2 gap-y-2 text-xs text-[var(--text-muted)] font-sans">
                   <span>Train</span><strong className="text-right">{trainNumber} · {trainName}</strong>
                   <span>Journey</span><strong className="text-right">New Delhi → Mumbai Central</strong>
                   <span>Class and quota</span><strong className="text-right">{travelClass} · {quota}</strong>
@@ -271,7 +271,7 @@ export default function BookingWizard({ onComplete }) {
       </div>
 
       {/* Wizard Footer Controls */}
-      <div className="pt-4 border-t border-slate-200 dark:border-zinc-800 flex items-center justify-between">
+      <div className="pt-4 border-t border-[var(--border-main)] flex items-center justify-between">
         {currentStep > 1 && !confirmed ? (
           <MagneticButton
             onClick={handleBack}

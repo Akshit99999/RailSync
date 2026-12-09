@@ -102,16 +102,16 @@ export default function WatchlistDrawer({ isOpen, onClose, onTrackTrain, onNavig
       />
 
       {/* Slide-over Panel */}
-      <aside ref={dialogRef} role="dialog" aria-modal="true" aria-label="Saved tracker and watchlist" className="fixed inset-y-0 right-0 z-[116] w-full max-w-md bg-white dark:bg-zinc-950 border-l border-slate-200 dark:border-zinc-800 shadow-2xl flex flex-col font-mono animate-slideInRight">
+      <aside ref={dialogRef} role="dialog" aria-modal="true" aria-label="Saved tracker and watchlist" className="fixed inset-y-0 right-0 z-[116] w-full max-w-md bg-[var(--bg-surface)] border-l border-[var(--border-main)] shadow-2xl flex flex-col font-mono animate-slideInRight">
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-zinc-800 bg-amber-500/10 dark:bg-zinc-900/90">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--border-main)] bg-amber-500/10 dark:bg-zinc-900/90">
           <div className="flex items-center gap-2">
             <Star size={18} className="text-amber-500 fill-amber-500" />
             <div>
-              <span className="text-sm font-black text-slate-900 dark:text-zinc-100 tracking-wide block">
+              <span className="text-sm font-black text-[var(--text-main)] tracking-wide block">
                 SAVED TRACKER & WATCHLIST
               </span>
-              <span className="text-[10px] text-slate-500 dark:text-zinc-400 font-medium">
+              <span className="text-[10px] text-[var(--text-muted)] font-medium">
                 {watchlist.length} Starred Trains • {savedPnrs.length} Saved PNRs
               </span>
             </div>
@@ -127,7 +127,7 @@ export default function WatchlistDrawer({ isOpen, onClose, onTrackTrain, onNavig
         </div>
 
         {/* Tab Switcher: Starred Trains vs Saved PNRs */}
-        <div className="p-3 border-b border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-950 space-y-2.5">
+        <div className="p-3 border-b border-[var(--border-main)] bg-[var(--bg-elevated)] space-y-2.5">
           <div className="flex bg-slate-200/80 dark:bg-zinc-900 p-1 rounded-xl text-xs font-bold">
             <button
               onClick={() => {
@@ -137,7 +137,7 @@ export default function WatchlistDrawer({ isOpen, onClose, onTrackTrain, onNavig
               className={`flex-1 py-1.5 rounded-lg flex items-center justify-center gap-1.5 transition-all ${
                 activeTab === 'trains'
                   ? 'bg-amber-500 text-black shadow-sm font-black'
-                  : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+                  : 'text-[var(--text-muted)] hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               <Train size={13} />
@@ -151,7 +151,7 @@ export default function WatchlistDrawer({ isOpen, onClose, onTrackTrain, onNavig
               className={`flex-1 py-1.5 rounded-lg flex items-center justify-center gap-1.5 transition-all ${
                 activeTab === 'pnrs'
                   ? 'bg-amber-500 text-black shadow-sm font-black'
-                  : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+                  : 'text-[var(--text-muted)] hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               <Ticket size={13} />
@@ -167,7 +167,7 @@ export default function WatchlistDrawer({ isOpen, onClose, onTrackTrain, onNavig
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={activeTab === 'trains' ? 'Filter saved trains...' : 'Filter saved PNRs...'}
-                className="w-full text-xs font-mono py-1.5 pl-8 pr-3 rounded-lg border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-900 dark:text-zinc-100 placeholder-slate-400 focus:outline-none focus:border-amber-500"
+                className="w-full text-xs font-mono py-1.5 pl-8 pr-3 rounded-lg border border-[var(--border-main)] bg-[var(--bg-surface)] text-[var(--text-main)] placeholder-slate-400 focus:outline-none focus:border-amber-500"
               />
               <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
               {searchQuery && (
@@ -187,31 +187,31 @@ export default function WatchlistDrawer({ isOpen, onClose, onTrackTrain, onNavig
           {/* TAB 1: TRAINS */}
           {activeTab === 'trains' && (
             watchlist.length === 0 ? (
-              <div className="h-full flex flex-col items-center justify-center text-center space-y-4 py-10 px-2 text-slate-400 dark:text-zinc-500">
+              <div className="h-full flex flex-col items-center justify-center text-center space-y-4 py-10 px-2 text-[var(--text-dim)]">
                 <div className="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-500">
                   <Star size={28} className="opacity-80" />
                 </div>
                 <div className="space-y-1">
-                  <p className="font-black text-sm text-slate-800 dark:text-zinc-200">No Starred Trains Yet</p>
-                  <p className="text-xs text-slate-500 dark:text-zinc-400 max-w-xs">
+                  <p className="font-black text-sm text-[var(--text-main)]">No Starred Trains Yet</p>
+                  <p className="text-xs text-[var(--text-muted)] max-w-xs">
                     Pin trains for instant telemetry monitoring and live status tracking from any screen.
                   </p>
                 </div>
 
                 {/* Quick Add Suggestions */}
-                <div className="w-full pt-4 border-t border-slate-200 dark:border-zinc-800 space-y-2">
-                  <span className="text-[10px] font-bold tracking-wider text-slate-600 dark:text-zinc-400 uppercase block">
+                <div className="w-full pt-4 border-t border-[var(--border-main)] space-y-2">
+                  <span className="text-[10px] font-bold tracking-wider text-[var(--text-muted)] uppercase block">
                     Quick-Pin Flagship Corridors:
                   </span>
                   <div className="space-y-1.5 text-left">
                     {PREMIER_SUGGESTIONS.map((s) => (
                       <div
                         key={s.trainNumber}
-                        className="flex items-center justify-between p-2 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-900 text-xs"
+                        className="flex items-center justify-between p-2 rounded-lg border border-[var(--border-main)] bg-[var(--bg-elevated)] text-xs"
                       >
                         <div className="truncate pr-2">
                           <span className="font-bold text-amber-700 dark:text-station-yellow mr-1.5">{s.trainNumber}</span>
-                          <span className="text-slate-700 dark:text-zinc-300 font-medium truncate">{s.trainName}</span>
+                          <span className="text-[var(--text-main)] font-medium truncate">{s.trainName}</span>
                         </div>
                         <button
                           onClick={() => addToWatchlist(s)}
@@ -226,7 +226,7 @@ export default function WatchlistDrawer({ isOpen, onClose, onTrackTrain, onNavig
                 </div>
               </div>
             ) : filteredTrains.length === 0 ? (
-              <div className="py-12 text-center text-xs text-slate-500 dark:text-zinc-400 space-y-1">
+              <div className="py-12 text-center text-xs text-[var(--text-muted)] space-y-1">
                 <p className="font-bold">No saved trains matching &quot;{searchQuery}&quot;</p>
                 <p>Try searching by 5-digit number, train name, or station code.</p>
               </div>
@@ -234,12 +234,12 @@ export default function WatchlistDrawer({ isOpen, onClose, onTrackTrain, onNavig
               filteredTrains.map((train) => (
                 <div
                   key={train.trainNumber}
-                  className="p-3.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-sm flex flex-col gap-2.5 hover:border-amber-400 dark:hover:border-station-yellow/60 transition-all group"
+                  className="p-3.5 rounded-xl border border-[var(--border-main)] bg-[var(--bg-surface)] shadow-sm flex flex-col gap-2.5 hover:border-amber-400 dark:hover:border-station-yellow/60 transition-all group"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 flex-1 min-w-0">
                       <span className="train-number-badge text-xs shrink-0">{train.trainNumber}</span>
-                      <span className="font-bold text-xs text-slate-900 dark:text-zinc-100 truncate">
+                      <span className="font-bold text-xs text-[var(--text-main)] truncate">
                         {train.trainName}
                       </span>
                     </div>
@@ -254,17 +254,17 @@ export default function WatchlistDrawer({ isOpen, onClose, onTrackTrain, onNavig
                   </div>
 
                   {train.origin && train.destination && (
-                    <div className="text-[11px] text-slate-500 dark:text-zinc-400 flex items-center gap-1.5">
-                      <span className="font-bold text-slate-700 dark:text-zinc-300">{train.origin}</span>
+                    <div className="text-[11px] text-[var(--text-muted)] flex items-center gap-1.5">
+                      <span className="font-bold text-[var(--text-main)]">{train.origin}</span>
                       <ArrowRight size={10} className="text-amber-500" />
-                      <span className="font-bold text-slate-700 dark:text-zinc-300">{train.destination}</span>
+                      <span className="font-bold text-[var(--text-main)]">{train.destination}</span>
                     </div>
                   )}
 
-                  <div className="pt-2 border-t border-slate-100 dark:border-zinc-800/80 flex items-center justify-between gap-2">
+                  <div className="pt-2 border-t border-[var(--border-main)]/80 flex items-center justify-between gap-2">
                     <button
                       onClick={() => handleCopy(train.trainNumber, train.trainNumber)}
-                      className="text-[10px] text-slate-500 dark:text-zinc-400 hover:text-slate-800 dark:hover:text-zinc-200 flex items-center gap-1 font-mono transition-colors"
+                      className="text-[10px] text-[var(--text-muted)] hover:text-slate-800 dark:hover:text-zinc-200 flex items-center gap-1 font-mono transition-colors"
                       title="Copy Train Number"
                     >
                       {copiedId === train.trainNumber ? (
@@ -300,13 +300,13 @@ export default function WatchlistDrawer({ isOpen, onClose, onTrackTrain, onNavig
           {/* TAB 2: PNRS */}
           {activeTab === 'pnrs' && (
             savedPnrs.length === 0 ? (
-              <div className="h-full flex flex-col items-center justify-center text-center space-y-4 py-10 px-2 text-slate-400 dark:text-zinc-500">
+              <div className="h-full flex flex-col items-center justify-center text-center space-y-4 py-10 px-2 text-[var(--text-dim)]">
                 <div className="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-500">
                   <Ticket size={28} className="opacity-80" />
                 </div>
                 <div className="space-y-1">
-                  <p className="font-black text-sm text-slate-800 dark:text-zinc-200">No Saved PNRs</p>
-                  <p className="text-xs text-slate-500 dark:text-zinc-400 max-w-xs">
+                  <p className="font-black text-sm text-[var(--text-main)]">No Saved PNRs</p>
+                  <p className="text-xs text-[var(--text-muted)] max-w-xs">
                     Search any 10-digit Indian Railways PNR and click &quot;SAVE PNR&quot; to pin your journey here.
                   </p>
                 </div>
@@ -320,7 +320,7 @@ export default function WatchlistDrawer({ isOpen, onClose, onTrackTrain, onNavig
                 </button>
               </div>
             ) : filteredPnrs.length === 0 ? (
-              <div className="py-12 text-center text-xs text-slate-500 dark:text-zinc-400 space-y-1">
+              <div className="py-12 text-center text-xs text-[var(--text-muted)] space-y-1">
                 <p className="font-bold">No saved PNRs matching &quot;{searchQuery}&quot;</p>
                 <p>Try searching by 10-digit PNR number or train name.</p>
               </div>
@@ -328,7 +328,7 @@ export default function WatchlistDrawer({ isOpen, onClose, onTrackTrain, onNavig
               filteredPnrs.map((p) => (
                 <div
                   key={p.pnrNumber}
-                  className="p-3.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-sm space-y-2.5 hover:border-amber-400 dark:hover:border-station-yellow/60 transition-all"
+                  className="p-3.5 rounded-xl border border-[var(--border-main)] bg-[var(--bg-surface)] shadow-sm space-y-2.5 hover:border-amber-400 dark:hover:border-station-yellow/60 transition-all"
                 >
                   <div className="flex items-center justify-between">
                     <span className="px-2 py-0.5 rounded bg-amber-500/10 text-amber-800 dark:text-station-yellow text-xs font-black border border-amber-400/30">
@@ -353,16 +353,16 @@ export default function WatchlistDrawer({ isOpen, onClose, onTrackTrain, onNavig
                   </div>
 
                   <div className="text-xs">
-                    <p className="font-bold text-slate-900 dark:text-zinc-100">{p.trainName || `Train #${p.trainNumber}`}</p>
-                    <div className="flex items-center gap-2 text-[11px] text-slate-500 dark:text-zinc-400 mt-1">
-                      <span className="font-bold text-slate-700 dark:text-zinc-300">{p.fromStation}</span>
+                    <p className="font-bold text-[var(--text-main)]">{p.trainName || `Train #${p.trainNumber}`}</p>
+                    <div className="flex items-center gap-2 text-[11px] text-[var(--text-muted)] mt-1">
+                      <span className="font-bold text-[var(--text-main)]">{p.fromStation}</span>
                       <ArrowRight size={10} className="text-amber-500" />
-                      <span className="font-bold text-slate-700 dark:text-zinc-300">{p.toStation}</span>
-                      {p.doj && <span className="text-slate-400 dark:text-zinc-500">• {p.doj}</span>}
+                      <span className="font-bold text-[var(--text-main)]">{p.toStation}</span>
+                      {p.doj && <span className="text-[var(--text-dim)]">• {p.doj}</span>}
                     </div>
                   </div>
 
-                  <div className="pt-2 border-t border-slate-100 dark:border-zinc-800 flex items-center justify-between gap-2">
+                  <div className="pt-2 border-t border-[var(--border-main)] flex items-center justify-between gap-2">
                     <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-black">
                       {p.chartStatus || 'CHART PREPARED'}
                     </span>

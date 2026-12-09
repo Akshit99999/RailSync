@@ -142,22 +142,22 @@ export default function SearchSection({ onTrackTrain }) {
     <div className="space-y-6">
       {/* Search Type Mode Switcher */}
       <div className="station-signboard p-4 sm:p-6 rounded-2xl transition-colors shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-zinc-800">
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[var(--border-main)]">
           <div className="flex items-center gap-2">
             <span className="station-code-pill text-xs">ENQUIRY</span>
-            <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white tracking-wide">
+            <h2 className="text-lg sm:text-xl font-black text-[var(--text-main)] tracking-wide">
               TRAIN SEARCH & CORRIDOR ROUTE ENGINE
             </h2>
           </div>
 
-          <div className="flex bg-slate-100 dark:bg-zinc-900 p-1 rounded-xl border border-slate-300 dark:border-zinc-800 text-xs">
+          <div className="flex bg-[var(--bg-elevated)] p-1 rounded-xl border border-[var(--border-main)] text-xs">
             <button
               type="button"
               onClick={() => { setSearchMode('stations'); setErrorMessage(''); }}
               className={`px-3.5 py-1.5 font-bold rounded-lg transition-all ${
                 searchMode === 'stations'
                   ? 'bg-amber-500 dark:bg-station-yellow text-black shadow-sm'
-                  : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+                  : 'text-[var(--text-muted)] hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               Between Stations
@@ -168,7 +168,7 @@ export default function SearchSection({ onTrackTrain }) {
               className={`px-3.5 py-1.5 font-bold rounded-lg transition-all ${
                 searchMode === 'number'
                   ? 'bg-amber-500 dark:bg-station-yellow text-black shadow-sm'
-                  : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+                  : 'text-[var(--text-muted)] hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               Train Number
@@ -206,7 +206,7 @@ export default function SearchSection({ onTrackTrain }) {
                 <button
                   type="button"
                   onClick={handleSwapStations}
-                  className="p-2.5 rounded-full border border-slate-300 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:border-station-yellow hover:rotate-180 transition-all duration-300 text-slate-600 dark:text-zinc-300 shadow-sm"
+                  className="p-2.5 rounded-full border border-[var(--border-main)] bg-[var(--bg-surface)] hover:border-station-yellow hover:rotate-180 transition-all duration-300 text-[var(--text-muted)] shadow-sm"
                   title="Swap Origin and Destination"
                 >
                   <ArrowRightLeft size={16} />
@@ -227,8 +227,8 @@ export default function SearchSection({ onTrackTrain }) {
 
             {/* Quick Route Shortcuts & Search Button */}
             <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
-              <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500 dark:text-zinc-400">
-                <span className="font-bold text-slate-700 dark:text-zinc-300">Popular Corridors:</span>
+              <div className="flex flex-wrap items-center gap-1.5 text-xs text-[var(--text-muted)]">
+                <span className="font-bold text-[var(--text-main)]">Popular Corridors:</span>
                 <button
                   type="button"
                   onClick={() => selectQuickRoute('NDLS', 'New Delhi', 'MMCT', 'Mumbai Central')}
@@ -307,7 +307,7 @@ export default function SearchSection({ onTrackTrain }) {
                   <span>Track Live Status</span>
                 </button>
               </div>
-              <div className="mt-2 flex items-center gap-2 text-xs text-slate-600 dark:text-zinc-400">
+              <div className="mt-2 flex items-center gap-2 text-xs text-[var(--text-muted)]">
                 <span>Sample Trains:</span>
                 <button
                   type="button"
@@ -339,8 +339,8 @@ export default function SearchSection({ onTrackTrain }) {
 
         {/* Quick-Access Strip: Starred Watchlist Trains */}
         {watchlist.length > 0 && (
-          <div className="mt-3 pt-3 border-t border-slate-200 dark:border-zinc-800 flex items-center gap-2 overflow-x-auto pb-1 text-xs font-mono scrollbar-thin">
-            <span className="font-bold text-slate-600 dark:text-zinc-400 flex items-center gap-1 shrink-0">
+          <div className="mt-3 pt-3 border-t border-[var(--border-main)] flex items-center gap-2 overflow-x-auto pb-1 text-xs font-mono scrollbar-thin">
+            <span className="font-bold text-[var(--text-muted)] flex items-center gap-1 shrink-0">
               <Star size={12} className="text-amber-500 fill-amber-500" />
               <span>SAVED TRAINS:</span>
             </span>
@@ -352,7 +352,7 @@ export default function SearchSection({ onTrackTrain }) {
                   setSearchMode('number');
                   setTrainNumberInput(t.trainNumber);
                 }}
-                className="px-2.5 py-1 rounded-lg border border-slate-300 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-300 hover:border-amber-500 font-bold flex items-center gap-1.5 whitespace-nowrap shadow-sm transition-all"
+                className="px-2.5 py-1 rounded-lg border border-[var(--border-main)] bg-[var(--bg-surface)] text-[var(--text-main)] hover:border-amber-500 font-bold flex items-center gap-1.5 whitespace-nowrap shadow-sm transition-all"
                 title={`Select saved train #${t.trainNumber}`}
               >
                 <span className="text-amber-700 dark:text-station-yellow font-black">#{t.trainNumber}</span>
@@ -366,7 +366,7 @@ export default function SearchSection({ onTrackTrain }) {
       {/* Train Search Results Board */}
       {searchResults && (
         <div className="space-y-3">
-          <div className="flex items-center justify-between text-xs text-slate-600 dark:text-zinc-400 px-1 font-mono">
+          <div className="flex items-center justify-between text-xs text-[var(--text-muted)] px-1 font-mono">
             <span>
               FOUND {searchResults.length} TRAIN(S) BETWEEN{' '}
               <strong className="text-amber-700 dark:text-station-yellow">{selectedFrom.code}</strong> AND{' '}
@@ -389,7 +389,7 @@ export default function SearchSection({ onTrackTrain }) {
                   <div className="space-y-1.5 flex-1">
                     <div className="flex items-center gap-2.5 flex-wrap">
                       <span className="train-number-badge">{train.trainNumber}</span>
-                      <h3 className="font-bold text-slate-900 dark:text-white text-base tracking-wide">
+                      <h3 className="font-bold text-[var(--text-main)] text-base tracking-wide">
                         {train.trainName}
                       </h3>
                       {/* Watchlist Star Toggle */}
@@ -419,23 +419,23 @@ export default function SearchSection({ onTrackTrain }) {
                       </button>
                     </div>
 
-                    <div className="flex items-center gap-3 sm:gap-4 text-xs font-mono text-slate-600 dark:text-zinc-400 pt-1 flex-wrap">
+                    <div className="flex items-center gap-3 sm:gap-4 text-xs font-mono text-[var(--text-muted)] pt-1 flex-wrap">
                       <div className="flex items-center gap-1.5">
-                        <span className="text-slate-900 dark:text-white font-bold">{train.departureTime}</span>
+                        <span className="text-[var(--text-main)] font-bold">{train.departureTime}</span>
                         <span className="text-amber-700 dark:text-station-yellow font-bold">({train.fromStation || selectedFrom.code})</span>
                       </div>
-                      <ArrowRight size={14} className="text-slate-400 dark:text-zinc-600" />
+                      <ArrowRight size={14} className="text-[var(--text-dim)]" />
                       <div className="flex items-center gap-1.5">
-                        <span className="text-slate-900 dark:text-white font-bold">{train.arrivalTime}</span>
+                        <span className="text-[var(--text-main)] font-bold">{train.arrivalTime}</span>
                         <span className="text-amber-700 dark:text-station-yellow font-bold">({train.toStation || selectedTo.code})</span>
                       </div>
                       <span className="hidden sm:inline text-slate-300 dark:text-zinc-700">|</span>
-                      <span className="hidden sm:inline text-slate-700 dark:text-zinc-300 font-medium">{train.duration}</span>
+                      <span className="hidden sm:inline text-[var(--text-main)] font-medium">{train.duration}</span>
                     </div>
                   </div>
 
                   {/* Available Classes & Actions */}
-                  <div className="flex flex-wrap items-center gap-2.5 w-full md:w-auto justify-between md:justify-end border-t md:border-t-0 pt-3 md:pt-0 border-slate-200 dark:border-zinc-800">
+                  <div className="flex flex-wrap items-center gap-2.5 w-full md:w-auto justify-between md:justify-end border-t md:border-t-0 pt-3 md:pt-0 border-[var(--border-main)]">
                     {/* Book Ticket Button */}
                     <button
                       onClick={() => setBookingTrain(train)}
@@ -464,11 +464,11 @@ export default function SearchSection({ onTrackTrain }) {
       {/* Quick Booking Modal */}
       {bookingTrain && (
         <div className="fixed inset-0 z-[130] flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-fadeIn">
-          <div className="w-full max-w-md bg-white dark:bg-zinc-950 border border-slate-300 dark:border-zinc-800 rounded-2xl shadow-2xl p-6 space-y-5">
-            <div className="flex items-center justify-between border-b border-slate-200 dark:border-zinc-800 pb-3">
+          <div className="w-full max-w-md bg-[var(--bg-surface)] border border-[var(--border-main)] rounded-2xl shadow-2xl p-6 space-y-5">
+            <div className="flex items-center justify-between border-b border-[var(--border-main)] pb-3">
               <div>
                 <span className="text-[10px] text-amber-600 dark:text-station-yellow font-bold uppercase">RESERVATION BOOKING</span>
-                <h3 className="text-base font-bold text-slate-900 dark:text-zinc-100">
+                <h3 className="text-base font-bold text-[var(--text-main)]">
                   {bookingTrain.trainNumber} - {bookingTrain.trainName}
                 </h3>
               </div>
@@ -480,7 +480,7 @@ export default function SearchSection({ onTrackTrain }) {
             <div className="space-y-4 text-xs">
               {/* Class Selection */}
               <div className="space-y-1.5">
-                <label className="font-bold text-slate-700 dark:text-zinc-300">SELECT TRAVEL CLASS</label>
+                <label className="font-bold text-[var(--text-main)]">SELECT TRAVEL CLASS</label>
                 <div className="grid grid-cols-4 gap-2">
                   {['1A', '2A', '3A', 'SL'].map((c) => (
                     <button
@@ -490,7 +490,7 @@ export default function SearchSection({ onTrackTrain }) {
                       className={`py-2 rounded-lg font-bold border transition-colors ${
                         selectedClass === c
                           ? 'border-amber-500 bg-amber-500/15 text-amber-900 dark:text-station-yellow ring-1 ring-amber-500 font-black'
-                          : 'border-slate-200 dark:border-zinc-800 text-slate-700 dark:text-zinc-300'
+                          : 'border-[var(--border-main)] text-[var(--text-main)]'
                       }`}
                     >
                       {c}
@@ -501,11 +501,11 @@ export default function SearchSection({ onTrackTrain }) {
 
               {/* Quota Selection */}
               <div className="space-y-1.5">
-                <label className="font-bold text-slate-700 dark:text-zinc-300">QUOTA</label>
+                <label className="font-bold text-[var(--text-main)]">QUOTA</label>
                 <select
                   value={selectedQuota}
                   onChange={(e) => setSelectedQuota(e.target.value)}
-                  className="w-full p-2.5 rounded-lg bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 outline-none text-slate-900 dark:text-zinc-100"
+                  className="w-full p-2.5 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-main)] outline-none text-[var(--text-main)]"
                 >
                   <option value="GN">General Quota (GN)</option>
                   <option value="TQ">Tatkal Emergency Quota (TQ)</option>
@@ -516,12 +516,12 @@ export default function SearchSection({ onTrackTrain }) {
 
               {/* Passenger Count */}
               <div className="space-y-1.5">
-                <label className="font-bold text-slate-700 dark:text-zinc-300">NUMBER OF PASSENGERS</label>
+                <label className="font-bold text-[var(--text-main)]">NUMBER OF PASSENGERS</label>
                 <div className="flex items-center gap-3">
                   <button
                     type="button"
                     onClick={() => setPassengerCount(Math.max(1, passengerCount - 1))}
-                    className="w-8 h-8 rounded-lg bg-slate-200 dark:bg-zinc-800 font-bold"
+                    className="w-8 h-8 rounded-lg bg-[var(--bg-elevated)] font-bold"
                   >
                     -
                   </button>
@@ -529,7 +529,7 @@ export default function SearchSection({ onTrackTrain }) {
                   <button
                     type="button"
                     onClick={() => setPassengerCount(Math.min(6, passengerCount + 1))}
-                    className="w-8 h-8 rounded-lg bg-slate-200 dark:bg-zinc-800 font-bold"
+                    className="w-8 h-8 rounded-lg bg-[var(--bg-elevated)] font-bold"
                   >
                     +
                   </button>
@@ -537,11 +537,11 @@ export default function SearchSection({ onTrackTrain }) {
               </div>
             </div>
 
-            <div className="pt-3 border-t border-slate-200 dark:border-zinc-800 flex gap-2">
+            <div className="pt-3 border-t border-[var(--border-main)] flex gap-2">
               <button
                 type="button"
                 onClick={() => setBookingTrain(null)}
-                className="flex-1 py-2.5 rounded-xl border border-slate-300 dark:border-zinc-800 text-xs font-bold text-slate-600 dark:text-zinc-400"
+                className="flex-1 py-2.5 rounded-xl border border-[var(--border-main)] text-xs font-bold text-[var(--text-muted)]"
               >
                 Cancel
               </button>

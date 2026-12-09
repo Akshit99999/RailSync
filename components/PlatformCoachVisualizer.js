@@ -30,17 +30,17 @@ export default function PlatformCoachVisualizer({
   const [selectedCoach, setSelectedCoach] = useState(STANDARD_RAKE[10]); // Default B3
 
   return (
-    <div className="p-5 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-sm space-y-4 font-mono">
+    <div className="p-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-main)] shadow-sm space-y-4 font-mono">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 dark:border-zinc-800 pb-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--border-main)] pb-3">
         <div className="flex items-center gap-2">
           <Train size={16} className="text-amber-500 dark:text-station-yellow" />
-          <h3 className="text-xs sm:text-sm font-bold text-slate-800 dark:text-zinc-200">
+          <h3 className="text-xs sm:text-sm font-bold text-[var(--text-main)]">
             PLATFORM {platform} COACH POSITION & HALTING SCHEMATIC
           </h3>
         </div>
-        <div className="text-xs text-slate-500 dark:text-zinc-400">
-          Train: <strong className="text-slate-800 dark:text-zinc-200">{trainNumber}</strong> ({trainName})
+        <div className="text-xs text-[var(--text-muted)]">
+          Train: <strong className="text-[var(--text-main)]">{trainNumber}</strong> ({trainName})
         </div>
       </div>
 
@@ -49,12 +49,12 @@ export default function PlatformCoachVisualizer({
         <div className="p-3.5 rounded-xl bg-amber-50 dark:bg-zinc-950 border border-amber-200 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
           <div className="space-y-0.5">
             <span className="text-[10px] text-slate-400 uppercase tracking-wider block">BOARDING INSTRUCTIONS</span>
-            <p className="font-bold text-slate-800 dark:text-zinc-100">
+            <p className="font-bold text-[var(--text-main)]">
               Coach <span className="text-amber-600 dark:text-station-yellow text-sm">{selectedCoach.code}</span> ({selectedCoach.type}) halts near <span className="underline decoration-amber-500">Platform Pillar #{selectedCoach.pos * 2}</span>
             </p>
           </div>
 
-          <div className="flex items-center gap-2 self-start sm:self-auto px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-[11px] font-semibold text-slate-700 dark:text-zinc-300">
+          <div className="flex items-center gap-2 self-start sm:self-auto px-3 py-1.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-main)] text-[11px] font-semibold text-[var(--text-main)]">
             <MapPin size={13} className="text-rose-500 shrink-0" />
             <span>Overbridge Escalator: 20m</span>
           </div>

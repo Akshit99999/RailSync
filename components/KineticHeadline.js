@@ -94,7 +94,7 @@ export default function KineticHeadline({
                 key={charIdx}
                 onMouseEnter={handleCharHover}
                 className={`kinetic-char inline-block transition-colors duration-150 cursor-default ${
-                  isHighlight ? 'text-amber-500 dark:text-station-yellow' : 'text-slate-900 dark:text-white'
+                  isHighlight ? 'text-amber-500 dark:text-station-yellow' : 'text-[var(--text-main)]'
                 } hover:text-station-yellow`}
                 style={{ willChange: 'transform' }}
               >

@@ -5,7 +5,6 @@ import {
   Activity,
   Calculator,
   ChevronDown,
-  Gauge,
   Map as MapIcon,
   Search,
   Ticket,
@@ -114,7 +113,6 @@ const TOOLS = [
   { id: 'station-board', num: '03', verb: 'Board', title: 'Station board', line: 'Arrivals and departures by platform for a station.', Icon: MapIcon },
   { id: 'pnr', num: '04', verb: 'Reserve', title: 'PNR status', line: 'Coach, berth and chart state for a 10-digit PNR.', Icon: Ticket },
   { id: 'fare-calculator', num: '05', verb: 'Quote', title: 'Fare estimate', line: 'Estimated fare by class for a route and distance.', Icon: Calculator },
-  { id: 'dashboard', num: '06', verb: 'Operate', title: 'Operations desk', line: 'Zone punctuality, caution orders and active rakes.', Icon: Gauge },
 ];
 
 const DEPARTURES = [
@@ -572,7 +570,7 @@ export default function OverviewPage({ onNavigate, onTrackTrain }) {
         <div className="sr-tools-head">
           <h2 id="tools-title">Tools</h2>
           <div className="meta">
-            <span className="sr-label">Six destinations</span>
+            <span className="sr-label">Five destinations</span>
             <span className="sr-label" aria-hidden="true">/</span>
             <span className="sr-label">Network wide</span>
           </div>

@@ -16,6 +16,7 @@ import {
   Sun,
   Ticket,
   TrainFront,
+  UserRound,
   Volume2,
   VolumeX,
   X,
@@ -24,6 +25,7 @@ import { isAudioEnabled, playRailwayChime, toggleAudio } from '@/lib/audio-chime
 import { useTheme } from './ThemeProvider';
 import { useCartStore } from '@/store/useCartStore';
 import { useApp } from '@/context/AppContext';
+import { useAuth } from '@/components/AuthProvider';
 import WatchlistDrawer from './WatchlistDrawer';
 
 const navItems = [
@@ -32,11 +34,12 @@ const navItems = [
   { id: 'station-board', label: 'Station board', icon: LayoutGrid },
   { id: 'pnr', label: 'PNR status', icon: Ticket },
   { id: 'fare-calculator', label: 'Fares', icon: Calculator },
-  { id: 'dashboard', label: 'Operations', icon: Gauge },
 ];
 
 export default function Navbar({ activeTab, setActiveTab, onOpenApiKeyModal, onTrackTrain }) {
   const { theme, toggleTheme, mounted } = useTheme();
+  const { user } = useAuth();
+  const canOperate = user?.permissions?.includes('operations.view');
   const { setEmergencyDrawerOpen, watchlist, savedPnrs, language, cycleLanguage } = useApp();
   const { items: cartItems, setCartOpen } = useCartStore();
   const [apiConfigured, setApiConfigured] = useState(false);
@@ -94,6 +97,9 @@ export default function Navbar({ activeTab, setActiveTab, onOpenApiKeyModal, onT
               {label}
             </button>
           ))}
+          {canOperate ? (
+            <Link className="nav-link" href="/operations">Operations</Link>
+          ) : null}
         </nav>
 
         <div className="header-actions">
@@ -126,6 +132,9 @@ export default function Navbar({ activeTab, setActiveTab, onOpenApiKeyModal, onT
           <button type="button" className="emergency-button" onClick={() => setEmergencyDrawerOpen(true)} title="RailMadad emergency helpline">
             139 <span>Help</span>
           </button>
+          <Link className="header-icon-button account-button" href={user ? '/account' : '/login'} aria-label={user ? `Account for ${user.fullName}` : 'Sign in'} title={user ? 'Your account' : 'Sign in'}>
+            <UserRound size={17} />
+          </Link>
           <button type="button" className="mobile-menu-button" onClick={() => setMobileMenuOpen((open) => !open)} aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={mobileMenuOpen}>
             {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
@@ -141,6 +150,14 @@ export default function Navbar({ activeTab, setActiveTab, onOpenApiKeyModal, onT
               <Icon size={16} />{label}
             </button>
           ))}
+          {canOperate ? (
+            <Link className="nav-link" href="/operations" onClick={() => setMobileMenuOpen(false)}>
+              <Gauge size={16} />Operations
+            </Link>
+          ) : null}
+          <Link className="nav-link" href={user ? '/account' : '/login'} onClick={() => setMobileMenuOpen(false)}>
+            <UserRound size={16} />{user ? 'Account' : 'Sign in'}
+          </Link>
           <button type="button" className="mobile-control-button" onClick={handleAudioToggle}>
             {audioActive ? <Volume2 size={16} /> : <VolumeX size={16} />}
             {audioActive ? 'Mute announcements' : 'Enable announcements'}

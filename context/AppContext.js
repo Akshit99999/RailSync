@@ -6,10 +6,6 @@ import { isAudioEnabled, toggleAudio as toggleAudioUtil, announceTrain } from '@
 const AppContext = createContext(null);
 
 export function AppProvider({ children }) {
-  // Theme state: 'dark' | 'light'
-  const [theme, setTheme] = useState('dark');
-  const [mounted, setMounted] = useState(false);
-
   // Preferred announcement language: 'hi' | 'en' | 'both'
   const [language, setLanguage] = useState('both');
 
@@ -34,41 +30,17 @@ export function AppProvider({ children }) {
   // Recent searches - persisted in localStorage
   const [recentSearches, setRecentSearches] = useState([]);
 
-  // Apply theme classes to document root
-  const applyTheme = (t) => {
-    if (typeof document === 'undefined') return;
-    const root = document.documentElement;
-    if (t === 'dark') {
-      root.classList.add('dark');
-      root.classList.remove('light');
-      root.style.colorScheme = 'dark';
-    } else {
-      root.classList.remove('dark');
-      root.classList.add('light');
-      root.style.colorScheme = 'light';
-    }
-  };
-
-  // Hydrate from localStorage on client mount
+  // Hydrate non-theme preferences on client mount. Theme lives in ThemeProvider only.
   useEffect(() => {
     try {
-      // 1. Theme
-      const urlTheme = new URLSearchParams(window.location.search).get('theme');
-      const storedTheme = (urlTheme === 'light' || urlTheme === 'dark')
-        ? urlTheme
-        : localStorage.getItem('railsync_theme');
-      const initialTheme = storedTheme === 'light' ? 'light' : 'dark';
-      setTheme(initialTheme);
-      applyTheme(initialTheme);
-
-      // 2. Audio
+      // 1. Audio
       setAudioActive(isAudioEnabled());
 
-      // 3. Language
+      // 2. Language
       const storedLang = localStorage.getItem('railsync_language');
       if (storedLang) setLanguage(storedLang);
 
-      // 4. Watchlist
+      // 3. Watchlist
       const storedWatchlist = localStorage.getItem('railsync_watchlist');
       if (storedWatchlist) {
         setWatchlist(JSON.parse(storedWatchlist));
@@ -80,28 +52,17 @@ export function AppProvider({ children }) {
         ]);
       }
 
-      // 5. Saved PNRs
+      // 4. Saved PNRs
       const storedPnrs = localStorage.getItem('railsync_saved_pnrs');
       if (storedPnrs) setSavedPnrs(JSON.parse(storedPnrs));
 
-      // 6. Recent Searches
+      // 5. Recent Searches
       const storedRecent = localStorage.getItem('railsync_recent_searches');
       if (storedRecent) setRecentSearches(JSON.parse(storedRecent));
     } catch (err) {
       console.warn('Storage initialization warning:', err);
-    } finally {
-      setMounted(true);
     }
   }, []);
-
-  // Theme toggle
-  const toggleTheme = () => {
-    const next = theme === 'dark' ? 'light' : 'dark';
-    setTheme(next);
-    applyTheme(next);
-    localStorage.setItem('railsync_theme', next);
-    addToast(`Theme switched to ${next === 'dark' ? 'Dark Signal' : 'Light Canvas'} mode`, 'info');
-  };
 
   // Language toggle
   const cycleLanguage = () => {
@@ -205,10 +166,7 @@ export function AppProvider({ children }) {
   return (
     <AppContext.Provider
       value={{
-        // Theme & Config
-        theme,
-        toggleTheme,
-        mounted,
+        // Config
         language,
         cycleLanguage,
         audioActive,

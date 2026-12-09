@@ -85,12 +85,12 @@ export default function CartDrawer() {
       />
 
       {/* Slide-over Drawer Panel */}
-      <aside ref={dialogRef} role="dialog" aria-modal="true" aria-label="Demo journey cart" className="fixed inset-y-0 right-0 z-[111] w-full max-w-md bg-white dark:bg-zinc-950 border-l border-slate-200 dark:border-zinc-800 shadow-2xl flex flex-col justify-between font-mono animate-slideInRight">
+      <aside ref={dialogRef} role="dialog" aria-modal="true" aria-label="Demo journey cart" className="fixed inset-y-0 right-0 z-[111] w-full max-w-md bg-[var(--bg-surface)] border-l border-[var(--border-main)] shadow-2xl flex flex-col justify-between font-mono animate-slideInRight">
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-900">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--border-main)] bg-[var(--bg-elevated)]">
           <div className="flex items-center gap-2">
             <ShoppingBag size={18} className="text-amber-500 dark:text-station-yellow" />
-            <span className="text-sm font-bold text-slate-800 dark:text-zinc-100 tracking-wide">
+            <span className="text-sm font-bold text-[var(--text-main)] tracking-wide">
               DEMO JOURNEY CART ({items.length})
             </span>
           </div>
@@ -122,11 +122,11 @@ export default function CartDrawer() {
         <div className="flex-1 overflow-y-auto p-5 space-y-4">
           {items.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center text-center space-y-3 py-16">
-              <div className="w-14 h-14 rounded-full bg-slate-100 dark:bg-zinc-900 flex items-center justify-center text-slate-400 dark:text-zinc-600">
+              <div className="w-14 h-14 rounded-full bg-[var(--bg-elevated)] flex items-center justify-center text-[var(--text-dim)]">
                 <Ticket size={28} />
               </div>
-              <p className="text-sm font-bold text-slate-700 dark:text-zinc-300">Your Journey Cart is Empty</p>
-              <p className="text-xs text-slate-500 dark:text-zinc-500 max-w-xs">
+              <p className="text-sm font-bold text-[var(--text-main)]">Your Journey Cart is Empty</p>
+              <p className="text-xs text-[var(--text-muted)] max-w-xs">
                 Explore sample fares and booking steps. This demo does not reserve berths.
               </p>
             </div>
@@ -134,18 +134,18 @@ export default function CartDrawer() {
             items.map((item) => (
               <div
                 key={item.id}
-                className="p-4 rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/80 shadow-sm space-y-3 transition-all hover:border-amber-400 dark:hover:border-station-yellow/50"
+                className="p-4 rounded-xl border border-[var(--border-main)] bg-[var(--bg-surface)]/80 shadow-sm space-y-3 transition-all hover:border-amber-400 dark:hover:border-station-yellow/50"
               >
                 <div className="flex items-start justify-between">
                   <div>
-                    <div className="flex items-center gap-1.5 font-bold text-sm text-slate-900 dark:text-zinc-100">
+                    <div className="flex items-center gap-1.5 font-bold text-sm text-[var(--text-main)]">
                       <Train size={15} className="text-amber-500 dark:text-station-yellow" />
                       <span>{item.trainNumber}</span>
-                      <span className="text-xs text-slate-500 dark:text-zinc-400 font-normal truncate max-w-[170px]">
+                      <span className="text-xs text-[var(--text-muted)] font-normal truncate max-w-[170px]">
                         {item.trainName}
                       </span>
                     </div>
-                    <div className="flex items-center gap-2 mt-1 text-xs text-slate-600 dark:text-zinc-400 font-semibold">
+                    <div className="flex items-center gap-2 mt-1 text-xs text-[var(--text-muted)] font-semibold">
                       <span>{item.fromStation}</span>
                       <ArrowRight size={12} className="text-amber-500" />
                       <span>{item.toStation}</span>
@@ -165,20 +165,20 @@ export default function CartDrawer() {
                   <span className="px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-station-yellow font-bold">
                     CLASS {item.travelClass || '3A'}
                   </span>
-                  <span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400">
+                  <span className="px-2 py-0.5 rounded bg-[var(--bg-elevated)] text-[var(--text-muted)]">
                     QUOTA {item.quota || 'GN'}
                   </span>
-                  <span className="flex items-center gap-1 text-slate-500 dark:text-zinc-400">
+                  <span className="flex items-center gap-1 text-[var(--text-muted)]">
                     <Calendar size={11} /> {item.travelDate || 'Selected Run'}
                   </span>
-                  <span className="flex items-center gap-1 text-slate-500 dark:text-zinc-400 ml-auto">
+                  <span className="flex items-center gap-1 text-[var(--text-muted)] ml-auto">
                     <Users size={11} /> {(item.passengers?.length || 1)} Pax
                   </span>
                 </div>
 
-                <div className="pt-2 border-t border-slate-100 dark:border-zinc-800/80 flex items-center justify-between">
+                <div className="pt-2 border-t border-[var(--border-main)]/80 flex items-center justify-between">
                   <span className="text-xs text-slate-500">Sample base fare:</span>
-                  <span className="text-sm font-black text-slate-900 dark:text-zinc-100">
+                  <span className="text-sm font-black text-[var(--text-main)]">
                     ₹{item.baseFare * (item.passengers?.length || 1)}
                   </span>
                 </div>
@@ -198,12 +198,12 @@ export default function CartDrawer() {
                       value={couponInput}
                       onChange={(e) => setCouponInput(e.target.value)}
                       placeholder="Coupon (e.g. RAIL10)"
-                      className="w-full pl-8 pr-3 py-2 text-xs uppercase bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-lg outline-none focus:border-station-yellow"
+                      className="w-full pl-8 pr-3 py-2 text-xs uppercase bg-[var(--bg-elevated)] border border-[var(--border-main)] rounded-lg outline-none focus:border-station-yellow"
                     />
                   </div>
                   <button
                     type="submit"
-                    className="px-3 py-2 text-xs font-bold rounded-lg bg-slate-200 dark:bg-zinc-800 hover:bg-station-yellow hover:text-black transition-colors"
+                    className="px-3 py-2 text-xs font-bold rounded-lg bg-[var(--bg-elevated)] hover:bg-station-yellow hover:text-black transition-colors"
                   >
                     Apply
                   </button>
@@ -230,8 +230,8 @@ export default function CartDrawer() {
 
         {/* Order Summary & Checkout Footer */}
         {items.length > 0 && (
-          <div className="p-5 border-t border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-900 space-y-3">
-            <div className="space-y-1.5 text-xs text-slate-600 dark:text-zinc-400">
+          <div className="p-5 border-t border-[var(--border-main)] bg-[var(--bg-elevated)] space-y-3">
+            <div className="space-y-1.5 text-xs text-[var(--text-muted)]">
               <div className="flex justify-between">
                 <span>Sample fares ({totals.totalPassengers} Pax):</span>
                 <span>₹{totals.totalBase}</span>
@@ -254,7 +254,7 @@ export default function CartDrawer() {
                   <span>-₹{totals.discount}</span>
                 </div>
               )}
-              <div className="pt-2 border-t border-slate-200 dark:border-zinc-800 flex justify-between text-sm font-black text-slate-900 dark:text-zinc-100">
+              <div className="pt-2 border-t border-[var(--border-main)] flex justify-between text-sm font-black text-[var(--text-main)]">
                 <span>Estimated demo total:</span>
                 <span className="text-amber-600 dark:text-station-yellow text-base">₹{totals.grandTotal}</span>
               </div>

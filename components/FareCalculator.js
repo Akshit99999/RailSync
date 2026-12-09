@@ -124,7 +124,7 @@ export default function FareCalculator({ onBookTicket }) {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left Column: Form Controls */}
         <div className="lg:col-span-7 bg-[var(--bg-surface)] border border-[var(--border-main)] rounded-sm p-6 space-y-5">
-          <h3 className="text-sm font-bold text-slate-800 dark:text-zinc-200 flex items-center gap-2 border-b border-slate-100 dark:border-zinc-800 pb-3">
+          <h3 className="text-sm font-bold text-[var(--text-main)] flex items-center gap-2 border-b border-[var(--border-main)] pb-3">
             <Train size={16} className="text-amber-500 dark:text-station-yellow" />
             <span>JOURNEY PARAMETERS</span>
           </h3>
@@ -156,9 +156,9 @@ export default function FareCalculator({ onBookTicket }) {
           </div>
 
           {/* Distance Slider */}
-          <div className="space-y-1.5 p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800">
+          <div className="space-y-1.5 p-3.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-main)]">
             <div className="flex justify-between items-center text-xs">
-              <span className="font-semibold text-slate-700 dark:text-zinc-300">RAIL CORRIDOR DISTANCE</span>
+              <span className="font-semibold text-[var(--text-main)]">RAIL CORRIDOR DISTANCE</span>
               <span className="font-black text-amber-600 dark:text-station-yellow text-sm">{distanceKm} KM</span>
             </div>
             <input
@@ -196,7 +196,7 @@ export default function FareCalculator({ onBookTicket }) {
 
           {/* Travel Class Selection Cards */}
           <div className="space-y-2">
-            <label className="text-xs font-semibold text-slate-700 dark:text-zinc-300 block">
+            <label className="text-xs font-semibold text-[var(--text-main)] block">
               ACCOMMODATION CLASS
             </label>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
@@ -210,7 +210,7 @@ export default function FareCalculator({ onBookTicket }) {
                     className={`p-2.5 rounded-xl border text-left transition-all
                       ${isSelected
                         ? 'border-station-yellow bg-amber-500/10 text-amber-900 dark:text-station-yellow ring-1 ring-station-yellow font-bold shadow-sm'
-                        : 'border-slate-200 dark:border-zinc-800 hover:border-slate-300 dark:hover:border-zinc-700 text-slate-700 dark:text-zinc-300'
+                        : 'border-[var(--border-main)] hover:border-slate-300 dark:hover:border-zinc-700 text-[var(--text-main)]'
                       }
                     `}
                   >
@@ -223,21 +223,21 @@ export default function FareCalculator({ onBookTicket }) {
           </div>
 
           {/* Passenger Count */}
-          <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs">
-            <span className="font-semibold text-slate-700 dark:text-zinc-300">NUMBER OF PASSENGERS</span>
+          <div className="flex items-center justify-between p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-main)] text-xs">
+            <span className="font-semibold text-[var(--text-main)]">NUMBER OF PASSENGERS</span>
             <div className="flex items-center gap-3">
               <button
                 type="button"
                 onClick={() => setPassengersCount((prev) => Math.max(1, prev - 1))}
-                className="w-7 h-7 rounded-lg bg-slate-200 dark:bg-zinc-800 hover:bg-slate-300 font-bold flex items-center justify-center"
+                className="w-7 h-7 rounded-lg bg-[var(--bg-elevated)] hover:bg-slate-300 font-bold flex items-center justify-center"
               >
                 -
               </button>
-              <span className="font-bold text-sm text-slate-900 dark:text-zinc-100 w-4 text-center">{passengersCount}</span>
+              <span className="font-bold text-sm text-[var(--text-main)] w-4 text-center">{passengersCount}</span>
               <button
                 type="button"
                 onClick={() => setPassengersCount((prev) => Math.min(6, prev + 1))}
-                className="w-7 h-7 rounded-lg bg-slate-200 dark:bg-zinc-800 hover:bg-slate-300 font-bold flex items-center justify-center"
+                className="w-7 h-7 rounded-lg bg-[var(--bg-elevated)] hover:bg-slate-300 font-bold flex items-center justify-center"
               >
                 +
               </button>
@@ -247,8 +247,8 @@ export default function FareCalculator({ onBookTicket }) {
 
         {/* Right Column: Detailed PRS Fare Breakdown */}
         <div className="lg:col-span-5 space-y-4">
-          <div className="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-6 shadow-sm space-y-5">
-            <h3 className="text-sm font-bold text-slate-800 dark:text-zinc-200 flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 pb-3">
+          <div className="bg-[var(--bg-surface)] border border-[var(--border-main)] rounded-2xl p-6 shadow-sm space-y-5">
+            <h3 className="text-sm font-bold text-[var(--text-main)] flex items-center justify-between border-b border-[var(--border-main)] pb-3">
               <span>PRS FARE SLAB BREAKDOWN</span>
               <span className="text-[11px] px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-400 font-mono">
                 {passengersCount} PASSENGER(S)
@@ -256,22 +256,22 @@ export default function FareCalculator({ onBookTicket }) {
             </h3>
 
             {/* Price Line Items */}
-            <div className="space-y-2.5 text-xs text-slate-600 dark:text-zinc-400">
+            <div className="space-y-2.5 text-xs text-[var(--text-muted)]">
               <div className="flex justify-between items-center">
                 <span className="flex items-center gap-1">
                   <span>Base Rail Fare ({distanceKm} km × {selectedClass.value})</span>
                 </span>
-                <span className="font-bold text-slate-900 dark:text-zinc-100">₹{totalBaseFare}</span>
+                <span className="font-bold text-[var(--text-main)]">₹{totalBaseFare}</span>
               </div>
 
               <div className="flex justify-between items-center">
                 <span>Superfast Supplement ({selectedType.label.split('/')[0]})</span>
-                <span className="font-bold text-slate-900 dark:text-zinc-100">₹{superfastCharge}</span>
+                <span className="font-bold text-[var(--text-main)]">₹{superfastCharge}</span>
               </div>
 
               <div className="flex justify-between items-center">
                 <span>PRS Computerized Reservation Fee</span>
-                <span className="font-bold text-slate-900 dark:text-zinc-100">₹{reservationFee * passengersCount}</span>
+                <span className="font-bold text-[var(--text-main)]">₹{reservationFee * passengersCount}</span>
               </div>
 
               {quotaCharge !== 0 && (
@@ -283,12 +283,12 @@ export default function FareCalculator({ onBookTicket }) {
 
               <div className="flex justify-between items-center">
                 <span>GST (5% for AC Classes)</span>
-                <span className="font-bold text-slate-900 dark:text-zinc-100">{isAcClass ? `₹${gstAmount}` : 'Exempt (Non-AC)'}</span>
+                <span className="font-bold text-[var(--text-main)]">{isAcClass ? `₹${gstAmount}` : 'Exempt (Non-AC)'}</span>
               </div>
 
-              <div className="pt-3 border-t border-slate-200 dark:border-zinc-800 flex justify-between items-baseline">
+              <div className="pt-3 border-t border-[var(--border-main)] flex justify-between items-baseline">
                 <div>
-                  <span className="text-xs font-bold text-slate-800 dark:text-zinc-200 block">TOTAL ESTIMATED FARE</span>
+                  <span className="text-xs font-bold text-[var(--text-main)] block">TOTAL ESTIMATED FARE</span>
                   <span className="text-[10px] text-slate-400">Inclusive of all Indian Railway levies</span>
                 </div>
                 <span className="text-2xl font-black text-amber-600 dark:text-station-yellow">
@@ -311,8 +311,8 @@ export default function FareCalculator({ onBookTicket }) {
           </div>
 
           {/* IR Rule Explanatory Card */}
-          <div className="p-4 rounded-xl bg-amber-50/60 dark:bg-zinc-950 border border-amber-200 dark:border-zinc-800 text-xs space-y-1.5 text-slate-600 dark:text-zinc-400">
-            <div className="flex items-center gap-1.5 font-bold text-slate-800 dark:text-zinc-200">
+          <div className="p-4 rounded-xl bg-amber-50/60 dark:bg-zinc-950 border border-amber-200 dark:border-zinc-800 text-xs space-y-1.5 text-[var(--text-muted)]">
+            <div className="flex items-center gap-1.5 font-bold text-[var(--text-main)]">
               <Info size={14} className="text-amber-500" />
               <span>IR Telescopic Slabs Principle</span>
             </div>

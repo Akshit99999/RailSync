@@ -30,14 +30,14 @@ export default function BerthMap({ passengers = [], coach = 'B3' }) {
   return (
     <div className="station-signboard p-4 sm:p-5 rounded-lg space-y-4">
       {/* Title */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 dark:border-zinc-800 pb-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--border-main)] pb-3">
         <div className="flex items-center gap-2">
           <Bed size={18} className="text-amber-600 dark:text-station-yellow" />
-          <h4 className="font-bold text-slate-900 dark:text-white text-sm tracking-wide font-mono">
+          <h4 className="font-bold text-[var(--text-main)] text-sm tracking-wide font-mono">
             COACH {coach} COMPARTMENT BAY SCHEMATIC
           </h4>
         </div>
-        <div className="text-xs font-mono text-slate-600 dark:text-zinc-400 font-bold">
+        <div className="text-xs font-mono text-[var(--text-muted)] font-bold">
           BAY #{Math.floor(base / 8) + 1} (BERTHS {base + 1}–{base + 8})
         </div>
       </div>
@@ -45,16 +45,16 @@ export default function BerthMap({ passengers = [], coach = 'B3' }) {
       {/* Compartment Cutaway Visual */}
       <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
         {/* Main Cabin (6 berths) */}
-        <div className="md:col-span-8 bg-slate-50 dark:bg-zinc-900/90 p-3.5 rounded-lg border border-slate-200 dark:border-zinc-800 space-y-3 shadow-sm">
-          <div className="flex justify-between items-center text-xs font-mono text-amber-700 dark:text-station-yellow border-b border-slate-200 dark:border-zinc-800 pb-1.5 font-bold">
+        <div className="md:col-span-8 bg-[var(--bg-elevated)] p-3.5 rounded-lg border border-[var(--border-main)] space-y-3 shadow-sm">
+          <div className="flex justify-between items-center text-xs font-mono text-amber-700 dark:text-station-yellow border-b border-[var(--border-main)] pb-1.5 font-bold">
             <span>MAIN CABIN COMPARTMENT</span>
-            <span className="text-slate-500 dark:text-zinc-500 text-[11px]">6 BERTHS BAY</span>
+            <span className="text-[var(--text-muted)] text-[11px]">6 BERTHS BAY</span>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             {/* Left Bench (LB, MB, UB) */}
             <div className="space-y-2">
-              <div className="text-[10px] font-mono text-slate-500 dark:text-zinc-400 uppercase text-center font-bold">Row A (Facing Forward)</div>
+              <div className="text-[10px] font-mono text-[var(--text-muted)] uppercase text-center font-bold">Row A (Facing Forward)</div>
               {[bayBerths[2], bayBerths[1], bayBerths[0]].map((b) => {
                 const booked = bookedBerths.find(bk => bk.berthNum === b.num);
                 return (
@@ -63,7 +63,7 @@ export default function BerthMap({ passengers = [], coach = 'B3' }) {
                     className={`p-2 rounded-md border text-xs font-mono flex items-center justify-between transition-all ${
                       booked
                         ? 'bg-station-yellow text-black border-yellow-500 font-black shadow-[0_0_12px_rgba(255,210,0,0.6)]'
-                        : 'bg-white dark:bg-zinc-950 text-slate-800 dark:text-zinc-200 border-slate-200 dark:border-zinc-800 shadow-sm'
+                        : 'bg-[var(--bg-surface)] text-[var(--text-main)] border-[var(--border-main)] shadow-sm'
                     }`}
                   >
                     <div className="flex items-center gap-1.5">
@@ -84,7 +84,7 @@ export default function BerthMap({ passengers = [], coach = 'B3' }) {
 
             {/* Right Bench (LB, MB, UB) */}
             <div className="space-y-2">
-              <div className="text-[10px] font-mono text-slate-500 dark:text-zinc-400 uppercase text-center font-bold">Row B (Facing Rear)</div>
+              <div className="text-[10px] font-mono text-[var(--text-muted)] uppercase text-center font-bold">Row B (Facing Rear)</div>
               {[bayBerths[5], bayBerths[4], bayBerths[3]].map((b) => {
                 const booked = bookedBerths.find(bk => bk.berthNum === b.num);
                 return (
@@ -93,7 +93,7 @@ export default function BerthMap({ passengers = [], coach = 'B3' }) {
                     className={`p-2 rounded-md border text-xs font-mono flex items-center justify-between transition-all ${
                       booked
                         ? 'bg-station-yellow text-black border-yellow-500 font-black shadow-[0_0_12px_rgba(255,210,0,0.6)]'
-                        : 'bg-white dark:bg-zinc-950 text-slate-800 dark:text-zinc-200 border-slate-200 dark:border-zinc-800 shadow-sm'
+                        : 'bg-[var(--bg-surface)] text-[var(--text-main)] border-[var(--border-main)] shadow-sm'
                     }`}
                   >
                     <div className="flex items-center gap-1.5">
@@ -115,17 +115,17 @@ export default function BerthMap({ passengers = [], coach = 'B3' }) {
         </div>
 
         {/* Central Aisle / Gangway */}
-        <div className="hidden md:flex md:col-span-1 flex-col items-center justify-center text-[10px] font-mono text-slate-400 dark:text-zinc-600 h-full py-6">
-          <div className="h-full border-r border-dashed border-slate-300 dark:border-zinc-700 w-0"></div>
+        <div className="hidden md:flex md:col-span-1 flex-col items-center justify-center text-[10px] font-mono text-[var(--text-dim)] h-full py-6">
+          <div className="h-full border-r border-dashed border-[var(--border-main)] w-0"></div>
           <span className="my-2 -rotate-90 whitespace-nowrap font-bold">AISLE</span>
-          <div className="h-full border-r border-dashed border-slate-300 dark:border-zinc-700 w-0"></div>
+          <div className="h-full border-r border-dashed border-[var(--border-main)] w-0"></div>
         </div>
 
         {/* Side Section (SL, SU) */}
-        <div className="md:col-span-3 bg-slate-50 dark:bg-zinc-900/90 p-3.5 rounded-lg border border-slate-200 dark:border-zinc-800 space-y-3 shadow-sm">
-          <div className="flex justify-between items-center text-xs font-mono text-amber-700 dark:text-station-yellow border-b border-slate-200 dark:border-zinc-800 pb-1.5 font-bold">
+        <div className="md:col-span-3 bg-[var(--bg-elevated)] p-3.5 rounded-lg border border-[var(--border-main)] space-y-3 shadow-sm">
+          <div className="flex justify-between items-center text-xs font-mono text-amber-700 dark:text-station-yellow border-b border-[var(--border-main)] pb-1.5 font-bold">
             <span>SIDE SECTION</span>
-            <span className="text-slate-500 dark:text-zinc-500 text-[11px]">2 BERTHS</span>
+            <span className="text-[var(--text-muted)] text-[11px]">2 BERTHS</span>
           </div>
 
           <div className="space-y-2 pt-1">
@@ -137,7 +137,7 @@ export default function BerthMap({ passengers = [], coach = 'B3' }) {
                   className={`p-2 rounded-md border text-xs font-mono flex items-center justify-between transition-all ${
                     booked
                       ? 'bg-station-yellow text-black border-yellow-500 font-black shadow-[0_0_12px_rgba(255,210,0,0.6)]'
-                      : 'bg-white dark:bg-zinc-950 text-slate-800 dark:text-zinc-200 border-slate-200 dark:border-zinc-800 shadow-sm'
+                      : 'bg-[var(--bg-surface)] text-[var(--text-main)] border-[var(--border-main)] shadow-sm'
                   }`}
                 >
                   <div className="flex items-center gap-1.5">
@@ -156,7 +156,7 @@ export default function BerthMap({ passengers = [], coach = 'B3' }) {
             })}
           </div>
 
-          <div className="text-[10px] font-mono text-slate-500 dark:text-zinc-500 text-center pt-2">
+          <div className="text-[10px] font-mono text-[var(--text-muted)] text-center pt-2">
             Side Window View
           </div>
         </div>

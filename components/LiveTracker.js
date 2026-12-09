@@ -12,7 +12,7 @@ import { useApp } from '@/context/AppContext';
 const TrackMap = dynamic(() => import('./TrackMap'), {
   ssr: false,
   loading: () => (
-    <div className="w-full h-[400px] lg:h-[540px] rounded-lg bg-slate-100 dark:bg-zinc-950 border-2 border-slate-200 dark:border-zinc-800 flex flex-col items-center justify-center text-amber-600 dark:text-station-yellow font-mono gap-3 shadow-inner">
+    <div className="w-full h-[400px] lg:h-[540px] rounded-lg bg-[var(--bg-elevated)] border-2 border-[var(--border-main)] flex flex-col items-center justify-center text-amber-600 dark:text-station-yellow font-mono gap-3 shadow-inner">
       <div className="w-8 h-8 border-4 border-station-yellow border-t-transparent rounded-full animate-spin"></div>
       <span className="font-bold tracking-wider">INITIALIZING GPS TRACK VIEW...</span>
     </div>
@@ -104,7 +104,7 @@ export default function LiveTracker({ initialTrainNumber = '12952', onSwitchToSe
           <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
             <div className="flex items-center gap-2">
               <span className="station-code-pill text-xs">CONTROL</span>
-              <span className="text-slate-900 dark:text-white font-mono font-bold text-sm">TRAIN NO:</span>
+              <span className="text-[var(--text-main)] font-mono font-bold text-sm">TRAIN NO:</span>
             </div>
 
             <input
@@ -137,7 +137,7 @@ export default function LiveTracker({ initialTrainNumber = '12952', onSwitchToSe
 
           <div className="flex items-center gap-4 w-full sm:w-auto justify-between sm:justify-end text-xs font-mono">
             {/* Auto refresh toggle */}
-            <label className="flex items-center gap-2 cursor-pointer text-slate-600 dark:text-zinc-400 hover:text-black dark:hover:text-white">
+            <label className="flex items-center gap-2 cursor-pointer text-[var(--text-muted)] hover:text-black dark:hover:text-white">
               <input
                 type="checkbox"
                 checked={autoRefresh}
@@ -153,13 +153,13 @@ export default function LiveTracker({ initialTrainNumber = '12952', onSwitchToSe
               onClick={() => fetchLiveTracking(trainNumber, dateSelection)}
               disabled={isLoading}
               title="Refresh Telemetry"
-              className="p-1.5 rounded-md bg-slate-100 dark:bg-zinc-900 hover:bg-amber-100 dark:hover:bg-zinc-800 border border-slate-300 dark:border-zinc-700 text-amber-700 dark:text-station-yellow transition-colors"
+              className="p-1.5 rounded-md bg-[var(--bg-elevated)] hover:bg-amber-100 dark:hover:bg-zinc-800 border border-[var(--border-main)] text-amber-700 dark:text-station-yellow transition-colors"
             >
               <RefreshCw size={14} className={isLoading ? 'animate-spin' : ''} />
             </button>
 
             {lastRefreshed && (
-              <span className="text-slate-500 dark:text-zinc-500 hidden md:inline">
+              <span className="text-[var(--text-muted)] hidden md:inline">
                 Synced at {lastRefreshed}
               </span>
             )}
@@ -167,8 +167,8 @@ export default function LiveTracker({ initialTrainNumber = '12952', onSwitchToSe
 
           {/* Quick-Access Strip: Starred Watchlist Trains */}
           {watchlist.length > 0 && (
-            <div className="mt-3 pt-3 border-t border-slate-200 dark:border-zinc-800 flex items-center gap-2 overflow-x-auto pb-1 text-xs font-mono scrollbar-thin">
-              <span className="font-bold text-slate-600 dark:text-zinc-400 flex items-center gap-1 shrink-0">
+            <div className="mt-3 pt-3 border-t border-[var(--border-main)] flex items-center gap-2 overflow-x-auto pb-1 text-xs font-mono scrollbar-thin">
+              <span className="font-bold text-[var(--text-muted)] flex items-center gap-1 shrink-0">
                 <Star size={12} className="text-amber-500 fill-amber-500" />
                 <span>SAVED:</span>
               </span>
@@ -183,13 +183,13 @@ export default function LiveTracker({ initialTrainNumber = '12952', onSwitchToSe
                   className={`px-2.5 py-1 rounded-lg border text-xs font-mono font-bold flex items-center gap-1.5 whitespace-nowrap transition-all shadow-sm ${
                     trainNumber === t.trainNumber
                       ? 'border-amber-500 bg-amber-500/15 text-amber-900 dark:text-station-yellow ring-1 ring-amber-500'
-                      : 'border-slate-300 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-300 hover:border-amber-400'
+                      : 'border-[var(--border-main)] bg-[var(--bg-surface)] text-[var(--text-main)] hover:border-amber-400'
                   }`}
                   title={`Track ${t.trainName || t.trainNumber}`}
                 >
                   <span className="text-amber-700 dark:text-station-yellow font-black">#{t.trainNumber}</span>
                   {t.origin && t.destination && (
-                    <span className="text-[10px] text-slate-500 dark:text-zinc-400">({t.origin}➔{t.destination})</span>
+                    <span className="text-[10px] text-[var(--text-muted)]">({t.origin}➔{t.destination})</span>
                   )}
                 </button>
               ))}
@@ -219,17 +219,17 @@ export default function LiveTracker({ initialTrainNumber = '12952', onSwitchToSe
       {trainData && (
         <div className="station-signboard p-4 sm:p-5 rounded-lg space-y-4">
           {/* Masthead Banner: Train Name & Status */}
-          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-zinc-800">
+          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-3 pb-4 border-b border-[var(--border-main)]">
             <div className="space-y-1">
               <div className="flex items-center gap-3 flex-wrap">
                 <span className="train-number-badge text-sm sm:text-base">
                   {trainData.trainNumber}
                 </span>
-                <h1 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white tracking-wider">
+                <h1 className="text-lg sm:text-xl font-black text-[var(--text-main)] tracking-wider">
                   {trainData.trainName}
                 </h1>
               </div>
-              <div className="flex items-center gap-2 text-xs font-mono text-slate-600 dark:text-zinc-400">
+              <div className="flex items-center gap-2 text-xs font-mono text-[var(--text-muted)]">
                 <span>CORRIDOR:</span>
                 <span className="text-amber-700 dark:text-station-yellow font-bold">{trainData.origin}</span>
                 <span>➔</span>
@@ -246,7 +246,7 @@ export default function LiveTracker({ initialTrainNumber = '12952', onSwitchToSe
                 className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border text-xs font-mono font-bold transition-colors ${
                   inWatchlist
                     ? 'border-amber-500 bg-amber-500/15 text-amber-800 dark:text-station-yellow font-black'
-                    : 'border-slate-300 dark:border-zinc-800 text-slate-600 dark:text-zinc-400 hover:border-amber-500'
+                    : 'border-[var(--border-main)] text-[var(--text-muted)] hover:border-amber-500'
                 }`}
                 title={inWatchlist ? 'Remove from Watchlist' : 'Add to Watchlist'}
               >
@@ -264,7 +264,7 @@ export default function LiveTracker({ initialTrainNumber = '12952', onSwitchToSe
                   destination: trainData.destination,
                   platform: '1',
                 })}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-slate-300 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:border-station-yellow text-xs font-mono text-slate-700 dark:text-zinc-300 transition-colors"
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-[var(--border-main)] bg-[var(--bg-surface)] hover:border-station-yellow text-xs font-mono text-[var(--text-main)] transition-colors"
                 title="Broadcast Audio Announcement"
               >
                 <Volume2 size={13} className="text-amber-500" />
@@ -280,18 +280,18 @@ export default function LiveTracker({ initialTrainNumber = '12952', onSwitchToSe
 
           {/* Real-time Telemetry Metrics Grid */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
-            <div className="bg-slate-50 dark:bg-zinc-900/90 p-3 rounded-md border border-slate-200 dark:border-zinc-800 shadow-sm">
-              <div className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-zinc-400 font-mono mb-1">
+            <div className="bg-[var(--bg-elevated)] p-3 rounded-md border border-[var(--border-main)] shadow-sm">
+              <div className="flex items-center gap-1.5 text-xs text-[var(--text-muted)] font-mono mb-1">
                 <Gauge size={14} className="text-amber-600 dark:text-station-yellow" />
                 <span>CURRENT SPEED</span>
               </div>
-              <div className="text-base sm:text-lg font-bold text-slate-900 dark:text-white font-mono">
+              <div className="text-base sm:text-lg font-bold text-[var(--text-main)] font-mono">
                 {trainData.speed || '112 km/h'}
               </div>
             </div>
 
-            <div className="bg-slate-50 dark:bg-zinc-900/90 p-3 rounded-md border border-slate-200 dark:border-zinc-800 shadow-sm">
-              <div className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-zinc-400 font-mono mb-1">
+            <div className="bg-[var(--bg-elevated)] p-3 rounded-md border border-[var(--border-main)] shadow-sm">
+              <div className="flex items-center gap-1.5 text-xs text-[var(--text-muted)] font-mono mb-1">
                 <MapPin size={14} className="text-emerald-600 dark:text-emerald-400" />
                 <span>LAST REPORTED</span>
               </div>
@@ -300,29 +300,29 @@ export default function LiveTracker({ initialTrainNumber = '12952', onSwitchToSe
               </div>
             </div>
 
-            <div className="bg-slate-50 dark:bg-zinc-900/90 p-3 rounded-md border border-slate-200 dark:border-zinc-800 shadow-sm">
-              <div className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-zinc-400 font-mono mb-1">
+            <div className="bg-[var(--bg-elevated)] p-3 rounded-md border border-[var(--border-main)] shadow-sm">
+              <div className="flex items-center gap-1.5 text-xs text-[var(--text-muted)] font-mono mb-1">
                 <Navigation size={14} className="text-sky-600 dark:text-sky-400" />
                 <span>NEXT STOP</span>
               </div>
-              <div className="text-base sm:text-lg font-bold text-slate-900 dark:text-white font-mono">
+              <div className="text-base sm:text-lg font-bold text-[var(--text-main)] font-mono">
                 {trainData.nextStation || '--'}
               </div>
             </div>
 
-            <div className="bg-slate-50 dark:bg-zinc-900/90 p-3 rounded-md border border-slate-200 dark:border-zinc-800 shadow-sm">
-              <div className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-zinc-400 font-mono mb-1">
+            <div className="bg-[var(--bg-elevated)] p-3 rounded-md border border-[var(--border-main)] shadow-sm">
+              <div className="flex items-center gap-1.5 text-xs text-[var(--text-muted)] font-mono mb-1">
                 <Clock size={14} className="text-amber-600 dark:text-amber-400" />
                 <span>PROGRESS</span>
               </div>
-              <div className="text-base sm:text-lg font-bold text-slate-900 dark:text-white font-mono">
+              <div className="text-base sm:text-lg font-bold text-[var(--text-main)] font-mono">
                 {trainData.distanceCovered || '380 km'} / {trainData.totalDistance || '1386 km'}
               </div>
             </div>
           </div>
 
           {/* Current Running Commentary */}
-          <div className="p-3 bg-amber-50/80 dark:bg-zinc-900 border-l-4 border-yellow-400 dark:border-station-yellow rounded-r text-xs sm:text-sm font-mono text-slate-800 dark:text-zinc-200 flex items-center justify-between shadow-sm">
+          <div className="p-3 bg-amber-50/80 dark:bg-zinc-900 border-l-4 border-yellow-400 dark:border-station-yellow rounded-r text-xs sm:text-sm font-mono text-[var(--text-main)] flex items-center justify-between shadow-sm">
             <div>
               <span className="text-amber-800 dark:text-station-yellow font-bold">STATUS BROADCAST: </span>
               {trainData.currentStatus}
