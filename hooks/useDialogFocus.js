@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { isTopLayer } from './dialogStack';
 
 const FOCUSABLE = [
   'a[href]',
@@ -13,9 +14,10 @@ const FOCUSABLE = [
 
 /**
  * Move focus into an open dialog, keep Tab inside it, and restore focus to the
- * trigger when it closes.
+ * trigger when it closes. Only the topmost layer traps Tab so stacked dialogs
+ * (e.g. a pass over the cart) do not fight over focus.
  */
-export function useDialogFocus(active, containerRef) {
+export function useDialogFocus(active, containerRef, layerId) {
   useEffect(() => {
     if (!active) return undefined;
 
@@ -30,6 +32,7 @@ export function useDialogFocus(active, containerRef) {
 
     const handleKeyDown = (event) => {
       if (event.key !== 'Tab') return;
+      if (layerId && !isTopLayer(layerId)) return;
 
       const items = focusables();
       if (items.length === 0) {
@@ -55,5 +58,5 @@ export function useDialogFocus(active, containerRef) {
       document.removeEventListener('keydown', handleKeyDown);
       if (previouslyFocused instanceof HTMLElement) previouslyFocused.focus();
     };
-  }, [active, containerRef]);
+  }, [active, containerRef, layerId]);
 }

@@ -66,17 +66,32 @@ export const useCartStore = create(
 
         let totalBase = 0;
         let totalPassengers = 0;
+        let superfastCharge = 0;
+        let reservationFee = 0;
+        let quotaCharge = 0;
+        let gst = 0;
 
         items.forEach((item) => {
           const passCount = (item.passengers && item.passengers.length) || 1;
           totalPassengers += passCount;
-          totalBase += (item.baseFare || 500) * passCount;
+
+          // baseFare is per passenger and must not already include fees.
+          const base = (item.baseFare || 500) * passCount;
+          const superfast = (item.superfastCharge ?? 45) * passCount;
+          const reservation = (item.reservationFee ?? 40) * passCount;
+          const quota = (item.quotaCharge || 0) * passCount;
+
+          totalBase += base;
+          superfastCharge += superfast;
+          reservationFee += reservation;
+          quotaCharge += quota;
+
+          const itemSubtotal = base + superfast + reservation + quota;
+          const gstRate = Number.isFinite(item.gstRate) ? item.gstRate : 0.05;
+          gst += Math.round(itemSubtotal * gstRate);
         });
 
-        const superfastCharge = items.length * 45;
-        const reservationFee = totalPassengers * 40;
-        const subtotal = totalBase + superfastCharge + reservationFee;
-        const gst = Math.round(subtotal * 0.05); // 5% GST on AC classes
+        const subtotal = totalBase + superfastCharge + reservationFee + quotaCharge;
         const discount = Math.round((subtotal * discountPercent) / 100);
         const grandTotal = Math.max(0, subtotal + gst - discount);
 
@@ -85,6 +100,7 @@ export const useCartStore = create(
           totalPassengers,
           superfastCharge,
           reservationFee,
+          quotaCharge,
           subtotal,
           gst,
           discount,

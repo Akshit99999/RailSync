@@ -4,12 +4,14 @@ import { useRef } from 'react';
 import { X, Printer, Train, Calendar, Clock } from 'lucide-react';
 import { useEscapeKey } from '@/hooks/useEscapeKey';
 import { useDialogFocus } from '@/hooks/useDialogFocus';
+import { useDialogLayer } from '@/hooks/useDialogLayer';
 
 export default function DigitalTicketModal({ ticket, isOpen, onClose }) {
   const dialogRef = useRef(null);
 
-  useEscapeKey(isOpen, onClose);
-  useDialogFocus(isOpen, dialogRef);
+  const dialogLayer = useDialogLayer(isOpen);
+  useEscapeKey(isOpen, onClose, dialogLayer);
+  useDialogFocus(isOpen, dialogRef, dialogLayer);
 
   if (!isOpen || !ticket) return null;
 

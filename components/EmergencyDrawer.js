@@ -15,6 +15,7 @@ import {
 import { useRef, useState } from 'react';
 import { useEscapeKey } from '@/hooks/useEscapeKey';
 import { useDialogFocus } from '@/hooks/useDialogFocus';
+import { useDialogLayer } from '@/hooks/useDialogLayer';
 
 const HELPLINES = [
   {
@@ -56,8 +57,9 @@ export default function EmergencyDrawer() {
   const [copiedNumber, setCopiedNumber] = useState(null);
   const dialogRef = useRef(null);
 
-  useEscapeKey(emergencyDrawerOpen, () => setEmergencyDrawerOpen(false));
-  useDialogFocus(emergencyDrawerOpen, dialogRef);
+  const dialogLayer = useDialogLayer(emergencyDrawerOpen);
+  useEscapeKey(emergencyDrawerOpen, () => setEmergencyDrawerOpen(false), dialogLayer);
+  useDialogFocus(emergencyDrawerOpen, dialogRef, dialogLayer);
 
   if (!emergencyDrawerOpen) return null;
 

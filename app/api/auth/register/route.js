@@ -6,7 +6,7 @@ import { hashPassword } from '@/lib/auth/password';
 import { createSession, setSessionCookie } from '@/lib/auth/session';
 import { createUser, findUserByEmail } from '@/lib/auth/user';
 import { writeAuditEvent } from '@/lib/auth/audit';
-import { checkAuthThrottle } from '@/lib/auth/throttle';
+import { checkAuthThrottle, clearAuthThrottle } from '@/lib/auth/throttle';
 import { getRequestIp, hashIp, isSameOrigin, readJson } from '@/lib/auth/request';
 import {
   normalizeEmail,
@@ -21,7 +21,8 @@ export async function POST(request) {
   }
 
   const ip = getRequestIp(request);
-  const throttle = await checkAuthThrottle(`register:${ip}`, 5, 10 * 60 * 1000);
+  const throttleKey = `register:${ip}`;
+  const throttle = await checkAuthThrottle(throttleKey, 5, 10 * 60 * 1000);
   if (!throttle.allowed) {
     return NextResponse.json(
       { success: false, error: 'Too many registration attempts. Try again shortly.', retryAfterSeconds: throttle.retryAfterSeconds },
@@ -70,6 +71,7 @@ export async function POST(request) {
       targetId: user.userId,
       ipHash: hashIp(ip),
     });
+    await clearAuthThrottle(throttleKey);
 
     return NextResponse.json({ success: true, user }, { status: 201 });
   } catch (errorResponse) {

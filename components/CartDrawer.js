@@ -18,6 +18,7 @@ import {
 import DigitalTicketModal from './DigitalTicketModal';
 import { useEscapeKey } from '@/hooks/useEscapeKey';
 import { useDialogFocus } from '@/hooks/useDialogFocus';
+import { useDialogLayer } from '@/hooks/useDialogLayer';
 
 export default function CartDrawer() {
   const { 
@@ -40,8 +41,9 @@ export default function CartDrawer() {
   const [isCheckingOut, setIsCheckingOut] = useState(false);
   const dialogRef = useRef(null);
 
-  useEscapeKey(isCartOpen, () => setCartOpen(false));
-  useDialogFocus(isCartOpen, dialogRef);
+  const dialogLayer = useDialogLayer(isCartOpen);
+  useEscapeKey(isCartOpen, () => setCartOpen(false), dialogLayer);
+  useDialogFocus(isCartOpen, dialogRef, dialogLayer);
 
   if (!isCartOpen) return null;
 
@@ -244,6 +246,12 @@ export default function CartDrawer() {
                 <span>Sample reservation fee:</span>
                 <span>₹{totals.reservationFee}</span>
               </div>
+              {totals.quotaCharge !== 0 && (
+                <div className="flex justify-between">
+                  <span>Sample quota surcharge:</span>
+                  <span>₹{totals.quotaCharge}</span>
+                </div>
+              )}
               <div className="flex justify-between">
                 <span>Sample GST:</span>
                 <span>₹{totals.gst}</span>

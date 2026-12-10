@@ -2761,9 +2761,10 @@ html[data-rail-3d='flat'] .rail-scene-3d {
   display: none;
 }
 
-.app-shell > *:not(.rail-scene-3d),
-.ps > *:not(.rail-scene-3d) {
-  position: relative;
+/* Lift page content above the fixed 3D scene without touching layout.
+   :where() keeps specificity at zero, so sticky headers and fixed drawers
+   keep their own positioning and z-index. */
+:where(.app-shell, .ps) > :where(:not(.rail-scene-3d)) {
   z-index: 1;
 }
 

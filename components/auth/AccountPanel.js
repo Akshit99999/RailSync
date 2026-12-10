@@ -33,8 +33,8 @@ export default function AccountPanel({ user, initialTrains, initialPnrs }) {
         const storedTrains = JSON.parse(localStorage.getItem('railsync_watchlist') || '[]');
         const storedPnrs = JSON.parse(localStorage.getItem('railsync_saved_pnrs') || '[]');
 
-        await Promise.all([
-          ...storedTrains.filter((item) => item?.trainNumber).map((item) =>
+        const saveResponses = await Promise.all([
+          ...storedTrains.filter((item) => /^\d{5}$/.test(String(item?.trainNumber || ''))).map((item) =>
             fetch('/api/account/saved-trains', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
@@ -46,7 +46,7 @@ export default function AccountPanel({ user, initialTrains, initialPnrs }) {
               }),
             })
           ),
-          ...storedPnrs.filter((item) => item?.pnrNumber).map((item) =>
+          ...storedPnrs.filter((item) => /^\d{10}$/.test(String(item?.pnrNumber || ''))).map((item) =>
             fetch('/api/account/saved-pnrs', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
@@ -63,7 +63,12 @@ export default function AccountPanel({ user, initialTrains, initialPnrs }) {
         const pnrsData = await pnrsResponse.json();
         if (trainsData.success) setTrains(trainsData.trains || []);
         if (pnrsData.success) setPnrs(pnrsData.pnrs || []);
-        localStorage.setItem(marker, '1');
+
+        // Keep the marker unset when any save failed so the import is retried
+        // on the next visit instead of silently dropping items.
+        if (saveResponses.every((response) => response.ok)) {
+          localStorage.setItem(marker, '1');
+        }
       } catch {
         // A failed device import must not block the account page.
       }

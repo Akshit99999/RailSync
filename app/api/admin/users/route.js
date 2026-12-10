@@ -17,7 +17,8 @@ export async function GET(request) {
 
   const { searchParams } = new URL(request.url);
   const search = String(searchParams.get('q') || '').slice(0, 100);
-  const page = Math.max(1, Number(searchParams.get('page') || 1));
+  const requestedPage = Number(searchParams.get('page'));
+  const page = Number.isFinite(requestedPage) && requestedPage >= 1 ? Math.floor(requestedPage) : 1;
   const limit = 25;
   const result = await listUsers({ search, limit, offset: (page - 1) * limit });
 

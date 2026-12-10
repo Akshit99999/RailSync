@@ -259,7 +259,9 @@ export default function OverviewPage({ onNavigate, onTrackTrain }) {
       setStopIdx(0);
       setPinned(false);
       pinnedRef.current = false;
-      setCoach('B2');
+      // Not every rake has a B2 coach (chair-car formations do not), so pick
+      // the first real coach of the loaded formation.
+      setCoach(TRAINS[value].formation[1] || TRAINS[value].formation[0]);
       setLookupLoading(false);
       setHint(`Loaded ${TRAINS[value].num} · ${TRAINS[value].name}.`);
     }, 500);

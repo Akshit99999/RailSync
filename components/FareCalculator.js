@@ -86,7 +86,13 @@ export default function FareCalculator({ onBookTicket }) {
       travelDate: new Date(Date.now() + 86400000 * 3).toISOString().split('T')[0],
       travelClass,
       quota,
-      baseFare: Math.round(totalFare / passengersCount),
+      // Base fare per passenger only — the cart adds reservation, superfast,
+      // quota and GST itself, so passing the all-in total here double-charges.
+      baseFare: singleBaseFare,
+      superfastCharge: selectedType.sfCharge,
+      reservationFee,
+      quotaCharge: selectedQuota.extra,
+      gstRate: isAcClass ? 0.05 : 0,
       demo: true,
       passengers: Array.from({ length: passengersCount }).map((_, i) => ({
         name: `Passenger ${i + 1}`,

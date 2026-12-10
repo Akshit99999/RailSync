@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { useApp } from '@/context/AppContext';
 import { useEscapeKey } from '@/hooks/useEscapeKey';
 import { useDialogFocus } from '@/hooks/useDialogFocus';
+import { useDialogLayer } from '@/hooks/useDialogLayer';
 import { 
   X, 
   Star, 
@@ -44,8 +45,9 @@ export default function WatchlistDrawer({ isOpen, onClose, onTrackTrain, onNavig
   const [copiedId, setCopiedId] = useState('');
   const dialogRef = useRef(null);
 
-  useEscapeKey(isOpen, onClose);
-  useDialogFocus(isOpen, dialogRef);
+  const dialogLayer = useDialogLayer(isOpen);
+  useEscapeKey(isOpen, onClose, dialogLayer);
+  useDialogFocus(isOpen, dialogRef, dialogLayer);
 
   // Filtered trains
   const filteredTrains = useMemo(() => {

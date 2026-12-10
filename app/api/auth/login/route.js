@@ -11,7 +11,7 @@ import {
 } from '@/lib/auth/session';
 import { findUserByEmail } from '@/lib/auth/user';
 import { writeAuditEvent } from '@/lib/auth/audit';
-import { checkAuthThrottle } from '@/lib/auth/throttle';
+import { checkAuthThrottle, clearAuthThrottle } from '@/lib/auth/throttle';
 import { getRequestIp, hashIp, isSameOrigin, readJson } from '@/lib/auth/request';
 import { normalizeEmail, validateEmail } from '@/lib/auth-validation';
 
@@ -25,7 +25,8 @@ export async function POST(request) {
   const email = normalizeEmail(body?.email);
   const password = String(body?.password || '');
   const emailKey = createHash('sha256').update(email).digest('hex').slice(0, 24);
-  const throttle = await checkAuthThrottle(`login:${ip}:${emailKey}`, 8, 5 * 60 * 1000);
+  const throttleKey = `login:${ip}:${emailKey}`;
+  const throttle = await checkAuthThrottle(throttleKey, 8, 5 * 60 * 1000);
 
   if (!throttle.allowed) {
     return NextResponse.json(
@@ -69,6 +70,8 @@ export async function POST(request) {
       action: 'auth.login',
       ipHash: hashIp(ip),
     });
+    // Successful sign-ins should not count toward the brute-force window.
+    await clearAuthThrottle(throttleKey);
 
     return NextResponse.json({
       success: true,

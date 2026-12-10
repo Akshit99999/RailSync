@@ -16,7 +16,8 @@ export async function GET(request) {
   }
 
   const { searchParams } = new URL(request.url);
-  const page = Math.max(1, Number(searchParams.get('page') || 1));
+  const requestedPage = Number(searchParams.get('page'));
+  const page = Number.isFinite(requestedPage) && requestedPage >= 1 ? Math.floor(requestedPage) : 1;
   const limit = 50;
   const events = await listAuditEvents({ limit, offset: (page - 1) * limit });
   return NextResponse.json(

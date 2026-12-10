@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AlertCircle, CheckCircle2, ExternalLink, Key, X } from 'lucide-react';
 import { useEscapeKey } from '@/hooks/useEscapeKey';
 import { useDialogFocus } from '@/hooks/useDialogFocus';
+import { useDialogLayer } from '@/hooks/useDialogLayer';
 
 export default function ApiKeyModal({ isOpen, onClose }) {
   const [status, setStatus] = useState({ configured: false, mode: 'TELEMETRY_SIMULATOR_MODE' });
@@ -26,8 +27,9 @@ export default function ApiKeyModal({ isOpen, onClose }) {
     return () => controller.abort();
   }, [isOpen]);
 
-  useEscapeKey(isOpen, onClose);
-  useDialogFocus(isOpen, dialogRef);
+  const dialogLayer = useDialogLayer(isOpen);
+  useEscapeKey(isOpen, onClose, dialogLayer);
+  useDialogFocus(isOpen, dialogRef, dialogLayer);
 
   if (!isOpen) return null;
 

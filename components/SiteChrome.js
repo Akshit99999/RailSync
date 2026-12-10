@@ -5,6 +5,7 @@ import { Gauge, LogIn, ShieldCheck, TrainFront, UserRound } from 'lucide-react';
 import { useAuth } from '@/components/AuthProvider';
 import RoleBadge from '@/components/auth/RoleBadge';
 import ThemeToggleButton from '@/components/ThemeToggleButton';
+import RailwayScene3D from '@/components/RailwayScene3D';
 
 export default function SiteChrome({ user: serverUser = null, children }) {
   const { user: clientUser } = useAuth();
@@ -14,6 +15,7 @@ export default function SiteChrome({ user: serverUser = null, children }) {
 
   return (
     <div className="app-shell min-h-screen flex flex-col">
+      <RailwayScene3D />
       <header className="app-header">
         <div className="app-header-inner">
           <Link className="brand-mark" href="/" aria-label="RailSync brand home">

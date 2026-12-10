@@ -63,4 +63,11 @@ describe('travel dates', () => {
     expect(isValidTravelDate('2026-09-14')).toBe(false);
     expect(isValidTravelDate('')).toBe(false);
   });
+
+  it('rejects dates that do not exist on the calendar', () => {
+    expect(isValidTravelDate('31-02-2026')).toBe(false);
+    expect(isValidTravelDate('14-13-2026')).toBe(false);
+    expect(isValidTravelDate('29-02-2025')).toBe(false);
+    expect(isValidTravelDate('29-02-2028')).toBe(true);
+  });
 });

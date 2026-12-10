@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef } from 'react';
 
 /**
  * Reusable Form Validation Hook
@@ -11,32 +11,26 @@ export function useFormValidation(initialValues, validate) {
   const [errors, setErrors] = useState({});
   const [touched, setTouched] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const valuesRef = useRef(values);
+
+  // Update values + validation together. Reading the latest values from a ref
+  // avoids calling setErrors inside a setValues updater (a render-phase update).
+  const applyValues = useCallback((nextValues) => {
+    valuesRef.current = nextValues;
+    setValues(nextValues);
+    if (validate) setErrors(validate(nextValues));
+  }, [validate]);
 
   const handleChange = useCallback((e) => {
     const { name, value, type, checked } = e.target;
     const val = type === 'checkbox' ? checked : value;
-
-    setValues((prev) => {
-      const nextValues = { ...prev, [name]: val };
-      if (validate) {
-        const validationErrors = validate(nextValues);
-        setErrors(validationErrors);
-      }
-      return nextValues;
-    });
-  }, [validate]);
+    applyValues({ ...valuesRef.current, [name]: val });
+  }, [applyValues]);
 
   const setFieldValue = useCallback((name, value) => {
-    setValues((prev) => {
-      const nextValues = { ...prev, [name]: value };
-      if (validate) {
-        const validationErrors = validate(nextValues);
-        setErrors(validationErrors);
-      }
-      return nextValues;
-    });
+    applyValues({ ...valuesRef.current, [name]: value });
     setTouched((prev) => ({ ...prev, [name]: true }));
-  }, [validate]);
+  }, [applyValues]);
 
   const handleBlur = useCallback((e) => {
     const { name } = e.target;
@@ -70,6 +64,7 @@ export function useFormValidation(initialValues, validate) {
   }, [validate, values]);
 
   const resetForm = useCallback(() => {
+    valuesRef.current = initialValues;
     setValues(initialValues);
     setErrors({});
     setTouched({});

@@ -2,7 +2,7 @@ export const dynamic = 'force-dynamic';
 
 import { NextResponse } from 'next/server';
 import { findTrainsBetween } from '@/lib/railkit';
-import { isStationCode, normalizeStationCode } from '@/lib/validation';
+import { isStationCode, isValidTravelDate, normalizeStationCode } from '@/lib/validation';
 import { checkRateLimit, getClientKey, rateLimitResponse } from '@/lib/rate-limit';
 
 export async function GET(request) {
@@ -30,6 +30,13 @@ export async function GET(request) {
     if (from === to) {
       return NextResponse.json(
         { success: false, error: 'Source and destination stations must be different.' },
+        { status: 400 }
+      );
+    }
+
+    if (date && !isValidTravelDate(date)) {
+      return NextResponse.json(
+        { success: false, error: 'Date must be "today", "yesterday", or a valid DD-MM-YYYY date.' },
         { status: 400 }
       );
     }
