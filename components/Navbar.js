@@ -32,6 +32,7 @@ const navItems = [
   { id: 'search', label: 'Find trains', icon: Search },
   { id: 'live', label: 'Running status', icon: Activity },
   { id: 'station-board', label: 'Station board', icon: LayoutGrid },
+  { id: 'railcare', label: 'RailCare', icon: Activity },
   { id: 'pnr', label: 'PNR status', icon: Ticket },
   { id: 'fare-calculator', label: 'Fares', icon: Calculator },
 ];

@@ -17,6 +17,7 @@ const ARROW = (
 const ENTRIES = [
   { label: 'Running status', href: '/overview?tab=live&train=12952' },
   { label: 'Station board', href: '/overview?tab=station-board' },
+  { label: 'RailCare', href: '/railcare' },
   { label: 'PNR status', href: '/overview?tab=pnr' },
   { label: 'Fares', href: '/overview?tab=fare-calculator' },
 ];

@@ -238,6 +238,50 @@
   position: relative;
 }
 
+/* RailCare passenger support desk */
+.railcare-page { padding-top: 34px; padding-bottom: 70px; }
+.railcare-head { margin-bottom: 34px; }
+.railcare-head h1 { margin: 8px 0; font-size: clamp(38px, 6vw, 68px); letter-spacing: -.055em; }
+.railcare-head p { margin: 0; color: var(--text-muted); }
+.railcare-route,.railcare-directory { border-top: 1px solid var(--border-main); border-bottom: 1px solid var(--border-main); background: var(--bg-elevated); }
+.railcare-route { padding: 22px 20px 20px; }
+.railcare-section-head,.railcare-directory-head { display:flex; justify-content:space-between; align-items:end; gap:24px; }
+.railcare-section-head h2,.railcare-directory-head h2,.railcare-help-card h2 { margin:7px 0 0; font-size:22px; letter-spacing:-.035em; }
+.railcare-badge,.railcare-source { display:flex; align-items:center; gap:8px; color:var(--text-dim); font:10px var(--font-mono); text-transform:uppercase; letter-spacing:.1em; }
+.railcare-stops { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); margin-top:26px; }
+.railcare-stop { position:relative; display:flex; flex-direction:column; align-items:flex-start; gap:6px; min-width:0; padding:24px 12px 0 0; text-align:left; color:var(--text-main); background:none; border:0; cursor:pointer; }
+.railcare-stop::before { content:''; position:absolute; top:8px; left:0; right:0; height:1px; background:var(--border-main); }
+.railcare-stop-node { position:absolute; top:3px; left:0; z-index:1; width:12px; height:12px; display:grid; place-items:center; border:1px solid var(--border-main); border-radius:50%; color:#17202a; background:var(--bg-surface); }
+.railcare-stop.is-selected .railcare-stop-node,.railcare-stop:hover .railcare-stop-node { background:var(--station-yellow); border-color:var(--station-yellow); }
+.railcare-stop strong { font-size:13px; }
+.railcare-stop small { color:var(--text-muted); font:12px var(--font-mono); }
+.railcare-stop em { color:var(--text-dim); font-size:11px; font-style:normal; }
+.railcare-directory { margin-top:28px; padding:24px 20px; }
+.railcare-directory-head p,.railcare-help-card p { color:var(--text-muted); font-size:13px; line-height:1.6; max-width:58ch; }
+.railcare-tools { display:flex; gap:8px; flex-wrap:wrap; }
+.railcare-search,.railcare-tools select { min-height:40px; display:flex; align-items:center; gap:8px; padding:0 11px; border:1px solid var(--border-main); background:var(--bg-surface); color:var(--text-main); font:12px var(--font-sans); }
+.railcare-search input { width:180px; border:0; outline:0; color:inherit; background:transparent; }
+.railcare-facilities { margin-top:20px; border-top:1px solid var(--border-main); }
+.railcare-facility { display:grid; grid-template-columns:34px minmax(0,1fr) minmax(150px,.35fr); gap:14px; align-items:center; padding:16px 8px; border-bottom:1px solid var(--border-main); }
+.railcare-facility-icon { color:var(--station-yellow-dim); }
+.railcare-facility-title { display:flex; align-items:center; gap:12px; }
+.railcare-facility-title h3 { margin:0; font-size:14px; }
+.railcare-status { padding:4px 7px; color:var(--signal-green); border:1px solid var(--border-main); font:9px var(--font-mono); text-transform:uppercase; }
+.railcare-facility-main p,.railcare-hours strong { display:flex; align-items:center; gap:6px; margin:6px 0 3px; font-size:12px; }
+.railcare-facility-main small,.railcare-report-note { color:var(--text-dim); font-size:11px; }
+.railcare-hours { display:grid; gap:6px; }
+.railcare-hours strong { margin:0; font-weight:500; }
+.railcare-source { margin-top:16px; text-transform:none; letter-spacing:0; }
+.railcare-help-grid { display:grid; grid-template-columns:1fr 1fr; margin-top:32px; border-top:1px solid var(--border-main); border-bottom:1px solid var(--border-main); }
+.railcare-help-card { padding:24px; }
+.railcare-help-card+ .railcare-help-card { border-left:1px solid var(--border-main); }
+.railcare-call,.railcare-report-button { min-height:40px; display:inline-flex; align-items:center; gap:10px; padding:0 14px; color:var(--text-main); background:var(--station-yellow); border:0; text-decoration:none; font-weight:700; cursor:pointer; }
+.railcare-call span { font-size:11px; font-weight:500; }
+.railcare-report-button { background:var(--bg-surface); border:1px solid var(--border-main); }
+.railcare-report-note { display:block; margin-top:10px; }
+.railcare-empty { display:flex; align-items:center; gap:10px; padding:24px 8px; color:var(--text-muted); font-size:13px; }
+@media(max-width:760px){ .railcare-section-head,.railcare-directory-head { align-items:flex-start; flex-direction:column; } .railcare-stops { grid-template-columns:repeat(5,150px); overflow-x:auto; padding-bottom:12px; } .railcare-facility { grid-template-columns:28px minmax(0,1fr); } .railcare-hours { grid-column:2; } .railcare-help-grid { grid-template-columns:1fr; } .railcare-help-card+.railcare-help-card { border-left:0; border-top:1px solid var(--border-main); } }
+
 .sr-mono {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
