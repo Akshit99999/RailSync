@@ -262,6 +262,27 @@ export default function BrandHome() {
           </div>
         </main>
 
+        <section className="ps-workspaces" aria-labelledby="ps-workspaces-title">
+          <div className="ps-workspaces-head">
+            <span className="ps-label">Choose your workspace</span>
+            <h2 id="ps-workspaces-title">One railway journey. Two ways to get support.</h2>
+          </div>
+          <div className="ps-workspace-grid">
+            <a className="ps-workspace" href="/overview">
+              <span className="ps-workspace-code">01 / RAILSYNC</span>
+              <strong>Plan and follow your journey</strong>
+              <span>Find trains, check running status, station boards, PNR and fares.</span>
+              <span className="ps-workspace-cta">Open RailSync {ARROW}</span>
+            </a>
+            <a className="ps-workspace ps-workspace-care" href="/railcare?train=12952">
+              <span className="ps-workspace-code">02 / RAILCARE</span>
+              <strong>Find support along the way</strong>
+              <span>Explore station health, accessibility and passenger assistance for your route.</span>
+              <span className="ps-workspace-cta">Open RailCare {ARROW}</span>
+            </a>
+          </div>
+        </section>
+
         <div className="ps-entries">
           <span className="ps-label">Straight to</span>
           {ENTRIES.map((entry) => (
