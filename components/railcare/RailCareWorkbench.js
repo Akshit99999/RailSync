@@ -8,6 +8,7 @@ import JourneyChecklist from './JourneyChecklist';
 import JourneyHeader from './JourneyHeader';
 import JourneySelector from './JourneySelector';
 import JourneySupportRibbon from './JourneySupportRibbon';
+import RailCareTabs from './RailCareTabs';
 import StationSupportPanel from './StationSupportPanel';
 
 export default function RailCareWorkbench({
@@ -58,11 +59,10 @@ export default function RailCareWorkbench({
           <Link className="sr-textbtn" href={`/railcare/reports/new?station=${stop.code}`}>
             <Flag size={13} aria-hidden="true" /> Report an issue at this stop
           </Link>
-          <Link className="sr-textbtn" href="/railcare/health">
-            Travel-health library
-          </Link>
         </div>
       </header>
+
+      <RailCareTabs />
 
       <JourneyHeader journey={journey} />
       <JourneySelector journey={journey} sampleTrains={sampleTrains} />
@@ -151,47 +151,6 @@ export default function RailCareWorkbench({
           <JourneyChecklist journey={journey} preferences={preferences} />
 
           <EmergencyContacts compact />
-
-          <section className="rc-side-panel rc-prefs-panel">
-            <span className="sr-label">Private preferences</span>
-            {preferences ? (
-              <>
-                <p>
-                  {preferences.saved
-                    ? 'Your accessibility preferences highlight matching facilities. Other listings stay visible.'
-                    : 'Save accessibility preferences to highlight matching facilities along this route.'}
-                </p>
-                <Link className="sr-textbtn" href="/railcare/preferences">
-                  Manage preferences
-                </Link>
-              </>
-            ) : (
-              <>
-                <p>
-                  Sign in to save accessibility preferences. They stay private and are
-                  never added to a public page.
-                </p>
-                <Link className="sr-textbtn" href="/login?next=/railcare/preferences">
-                  Sign in to save preferences
-                </Link>
-              </>
-            )}
-          </section>
-
-          <section className="rc-side-panel rc-source-panel">
-            <span className="sr-label">About this data</span>
-            <p>
-              Route: {sourceLabel}. Facility records are a separate source and are not
-              implied verified by the route feed.
-            </p>
-            <p>
-              Sample records stay labelled as sample and not verified until an operator
-              checks them.
-            </p>
-            <Link className="sr-textbtn" href="/railcare/directory">
-              <MapPin size={13} aria-hidden="true" /> Browse every station
-            </Link>
-          </section>
         </aside>
       </div>
 
@@ -202,6 +161,11 @@ export default function RailCareWorkbench({
           gap, not confirmation that the facility is absent.
         </p>
       ) : null}
+
+      <p className="rc-page-gap-note">
+        <MapPin size={13} aria-hidden="true" /> Route: {sourceLabel}. Facility records are
+        a separate source and are not implied verified by the route feed.
+      </p>
     </div>
   );
 }

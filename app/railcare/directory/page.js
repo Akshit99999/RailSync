@@ -3,6 +3,7 @@ import { Flag } from 'lucide-react';
 import PageShell from '@/components/PageShell';
 import FacilityDirectoryFilters from '@/components/railcare/FacilityDirectoryFilters';
 import FacilityDirectoryTable from '@/components/railcare/FacilityDirectoryTable';
+import RailCareTabs from '@/components/railcare/RailCareTabs';
 import StationDirectoryTable from '@/components/railcare/StationDirectoryTable';
 import { getCurrentUser } from '@/lib/auth/session';
 import { listFacilities, listStationsWithSupport } from '@/lib/railcare/facilities';
@@ -66,7 +67,9 @@ export default async function RailCareDirectoryPage({ searchParams }) {
           </div>
         </header>
 
-        <nav className="rc-tabs" aria-label="Directory view">
+        <RailCareTabs />
+
+        <nav className="rc-tabs rc-tabs-view" aria-label="Directory view">
           {tabs.map((tab) => (
             <Link
               key={tab.id}

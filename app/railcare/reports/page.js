@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { FilePlus2 } from 'lucide-react';
 import PageShell from '@/components/PageShell';
+import RailCareTabs from '@/components/railcare/RailCareTabs';
 import { getCurrentUser } from '@/lib/auth/session';
 import { formatDateTime } from '@/lib/railcare/format';
 import { REPORT_STATUS_LABELS, REPORT_TYPE_LABELS } from '@/lib/railcare/constants';
@@ -24,12 +25,6 @@ export default async function MyRailCareReportsPage() {
   return (
     <PageShell user={user}>
       <div className="site-page rc-page">
-        <nav className="rc-breadcrumb" aria-label="Breadcrumb">
-          <Link href="/railcare">RailCare</Link>
-          <span>/</span>
-          <span>My reports</span>
-        </nav>
-
         <header className="site-page-head rc-page-head">
           <span className="sr-label">RailCare · private account record</span>
           <h1>My reports</h1>
@@ -44,6 +39,8 @@ export default async function MyRailCareReportsPage() {
             </Link>
           </div>
         </header>
+
+        <RailCareTabs />
 
         {reports.length ? (
           <section className="rc-report-list" aria-label="Your reports">

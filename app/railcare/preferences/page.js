@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
 import PageShell from '@/components/PageShell';
 import PreferencesForm from '@/components/railcare/PreferencesForm';
+import RailCareTabs from '@/components/railcare/RailCareTabs';
 import { getCurrentUser } from '@/lib/auth/session';
 import { getPreferences } from '@/lib/railcare/preferences';
 
@@ -23,14 +23,6 @@ export default async function RailCarePreferencesPage() {
   return (
     <PageShell user={user}>
       <div className="site-page rc-page">
-        <nav className="rc-breadcrumb" aria-label="Breadcrumb">
-          <Link href="/railcare">
-            <ArrowLeft size={13} aria-hidden="true" /> RailCare
-          </Link>
-          <span>/</span>
-          <span>Preferences</span>
-        </nav>
-
         <header className="site-page-head rc-page-head">
           <span className="sr-label">RailCare · private account setting</span>
           <h1>Accessibility preferences</h1>
@@ -40,6 +32,8 @@ export default async function RailCarePreferencesPage() {
             facilities stay visible; nothing is hidden.
           </p>
         </header>
+
+        <RailCareTabs />
 
         <section className="rc-panel">
           <div className="rc-panel-head">

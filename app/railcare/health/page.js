@@ -1,6 +1,7 @@
 import Link from 'next/link';
-import { ArrowLeft, BookOpenCheck } from 'lucide-react';
+import { BookOpenCheck } from 'lucide-react';
 import PageShell from '@/components/PageShell';
+import RailCareTabs from '@/components/railcare/RailCareTabs';
 import { getCurrentUser } from '@/lib/auth/session';
 import { HEALTH_DISCLAIMER, listArticles } from '@/lib/railcare/articles';
 import { formatDate } from '@/lib/railcare/format';
@@ -26,14 +27,6 @@ export default async function RailCareHealthPage() {
   return (
     <PageShell user={user}>
       <div className="site-page rc-page">
-        <nav className="rc-breadcrumb" aria-label="Breadcrumb">
-          <Link href="/railcare">
-            <ArrowLeft size={13} aria-hidden="true" /> RailCare
-          </Link>
-          <span>/</span>
-          <span>Travel health</span>
-        </nav>
-
         <header className="site-page-head rc-page-head">
           <span className="sr-label">RailCare · reviewed information</span>
           <h1>Travel-health library</h1>
@@ -42,6 +35,8 @@ export default async function RailCareHealthPage() {
             date. This is general information, not a diagnosis or a treatment plan.
           </p>
         </header>
+
+        <RailCareTabs />
 
         <p className="rc-health-disclaimer" role="note">
           {HEALTH_DISCLAIMER}
