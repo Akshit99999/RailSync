@@ -30,7 +30,7 @@ export default function RailCareWorkbench({
       : 'Unverified records';
 
   return (
-    <div className="site-page rc-page">
+    <div className="site-page sr-shell rc-page rc-overview-layout">
       <header className="site-page-head rc-page-head">
         <span className="sr-label">Passenger support · public directory</span>
         <h1 className="rc-brand-title">
@@ -72,7 +72,7 @@ export default function RailCareWorkbench({
         preferences={preferences}
       />
 
-      <div className="rc-work">
+      <div className="rc-work rc-overview-work">
         <div className="rc-main">
           <StationSupportPanel
             station={{
