@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import mysql from 'mysql2/promise';
+import { POPULAR_STATIONS } from '../lib/stations-data.js';
 
 const root = process.cwd();
 const database = process.env.MYSQL_DATABASE || 'railsync';
@@ -42,17 +43,50 @@ try {
 
 try {
   await connection.query(readFileSync(resolve(root, 'db/schema.sql'), 'utf8'));
+
+  // RailCare facilities and boarding guides use foreign keys to the station
+  // and train masters. Seed those before the SQL files that reference them.
+  const stationRows = POPULAR_STATIONS.map((station) => [
+    station.code,
+    station.name,
+    station.state || 'Unknown',
+    station.zone || 'NR',
+    station.lat,
+    station.lng,
+    0,
+  ]);
+  for (let index = 0; index < stationRows.length; index += 100) {
+    await connection.query(
+      `INSERT INTO stations
+        (station_code, station_name, state, railway_zone, latitude, longitude, elevation_meters)
+       VALUES ?
+       ON DUPLICATE KEY UPDATE
+         station_name = VALUES(station_name),
+         state = VALUES(state),
+         railway_zone = VALUES(railway_zone),
+         latitude = VALUES(latitude),
+         longitude = VALUES(longitude)`,
+      [stationRows.slice(index, index + 100)]
+    );
+  }
+
   await connection.query(readFileSync(resolve(root, 'db/seed.sql'), 'utf8'));
-  await connection.execute(
-    'INSERT INTO schema_migrations (migration) VALUES (?) ON DUPLICATE KEY UPDATE migration = VALUES(migration)',
-    ['001_auth_rbac']
-  );
+  await connection.query(readFileSync(resolve(root, 'db/seed-railcare.sql'), 'utf8'));
+
+  for (const migration of ['001_auth_rbac', '002_railcare']) {
+    await connection.execute(
+      'INSERT INTO schema_migrations (migration) VALUES (?) ON DUPLICATE KEY UPDATE migration = VALUES(migration)',
+      [migration]
+    );
+  }
 
   const [roleRows] = await connection.query('SELECT slug, name FROM roles ORDER BY role_rank');
   const [permissionRows] = await connection.query('SELECT COUNT(*) AS total FROM permissions');
+  const [facilityRows] = await connection.query('SELECT COUNT(*) AS total FROM railcare_facilities');
   console.log(`RailSync database ready at ${baseConfig.host}:${baseConfig.port}/${database}`);
   console.log(`Roles: ${roleRows.map((row) => row.slug).join(', ')}`);
   console.log(`Permissions: ${permissionRows[0].total}`);
+  console.log(`RailCare facilities: ${facilityRows[0].total}`);
 } finally {
   await connection.end();
 }

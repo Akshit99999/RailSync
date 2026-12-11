@@ -1,3 +1,5 @@
+import Link from 'next/link';
+import { FileWarning } from 'lucide-react';
 import PageShell from '@/components/PageShell';
 import ControlDashboard from '@/components/ControlDashboard';
 import { requirePermission } from '@/lib/auth/authorize';
@@ -23,6 +25,11 @@ export default async function OperationsPage() {
           <span className="sr-label">Operations · restricted</span>
           <h1>Network operations desk</h1>
           <p>Sample telemetry for operators. This is not a live railway operations feed.</p>
+          <div className="rc-page-meta">
+            <Link className="sr-textbtn" href="/operations/railcare">
+              <FileWarning size={14} aria-hidden="true" /> RailCare report queue
+            </Link>
+          </div>
         </header>
         <ControlDashboard />
       </div>

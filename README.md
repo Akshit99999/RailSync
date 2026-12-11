@@ -24,9 +24,9 @@ RailSync uses MySQL as its only database and SQL dialect. Users register with em
 
 | Role | Access |
 |---|---|
-| `passenger` | Account, saved trains, saved PNRs, public tools |
-| `operator` | Passenger access plus `/operations` |
-| `admin` | Operator access plus `/admin/users` and `/admin/audit` |
+| `passenger` | Account, saved trains, saved PNRs, public tools, RailCare preferences and reports |
+| `operator` | Passenger access plus `/operations`, `/operations/railcare` review queue |
+| `admin` | Operator access plus `/admin/users`, `/admin/audit`, `/admin/railcare` |
 
 ### Local setup
 
@@ -46,6 +46,49 @@ npm run db:set-role -- you@example.com admin
 ```
 
 The schema is defined in [`db/schema.sql`](db/schema.sql) and seeded by [`db/seed.sql`](db/seed.sql). The database-first design keeps sessions, throttling, roles, permissions, saved items, and audit records in MySQL only.
+
+---
+
+## 🩺 RailCare — journey-aware passenger support
+
+RailCare connects health, accessibility, and station assistance to the train, route, and coach a passenger is using. Public browsing stays open; preferences and reports need an account; operators review reports; admins manage the directory.
+
+| Surface | Route | Access |
+|---|---|---|
+| Journey desk (route support, boarding guidance, checklist, quick-help card) | `/railcare` | Public (preferences add private `For you` markers) |
+| Station support | `/railcare/stations/[code]` | Public |
+| Facility directory | `/railcare/directory` | Public |
+| Travel-health library | `/railcare/health` | Public |
+| Accessibility preferences | `/railcare/preferences` | Signed in |
+| Report a facility issue / My reports | `/railcare/reports/new`, `/railcare/reports` | Signed in |
+| Operator review queue | `/operations/railcare` | `railcare.reports.review` |
+| Admin (facilities, sources, coverage, moderation, audit) | `/admin/railcare` | `railcare.facilities.manage` |
+
+### Demo accounts
+
+```bash
+DEMO_PASSWORD='choose-a-password' npm run db:demo
+```
+
+This creates or resets three accounts (all with the password you pass above):
+
+| Email | Role |
+|---|---|
+| `demo.passenger@railsync.dev` | passenger |
+| `demo.operator@railsync.dev` | operator |
+| `demo.admin@railsync.dev` | admin |
+
+### Demo flow
+
+1. Signed out, open `/railcare?train=12952&date=12-12-2026&coach=B2` and point out the sample route and unverified facility stamps.
+2. Open `/railcare/stations/BRC` to show directions, schematic, sources, and coverage gaps.
+3. Sign in as the demo passenger, save preferences, and return to the journey to see `For you` markers, the checklist, and the quick-help card (train, coach, next stop, date only).
+4. Submit a report from a facility row; the receipt shows `Unverified · RC-…`.
+5. Sign in as the demo operator, open `/operations/railcare`, start and resolve the report with a facility update.
+6. Return to the station page: the facility now shows `VERIFIED` with the operator timestamp.
+7. Sign in as the demo admin and open `/admin/railcare` to add a source or facility and review the audit tab.
+
+Seeded facilities are `is_sample = 1` and unverified. A report never changes a public record until an operator resolves it, and no RailCare action sends anything to railway staff.
 
 ---
 

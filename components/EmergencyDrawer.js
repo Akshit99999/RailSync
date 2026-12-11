@@ -16,41 +16,29 @@ import { useRef, useState } from 'react';
 import { useEscapeKey } from '@/hooks/useEscapeKey';
 import { useDialogFocus } from '@/hooks/useDialogFocus';
 import { useDialogLayer } from '@/hooks/useDialogLayer';
+import { drawerHelplines } from '@/lib/railcare/helplines';
 
-const HELPLINES = [
-  {
-    title: 'Indian Railways Unified Helpline',
-    number: '139',
-    desc: '24x7 all-in-one helpline for security, medical aid, accident info, complaints, and general inquiries.',
-    badge: 'NATIONAL 24X7',
-    icon: PhoneCall,
-    color: 'bg-rose-500/10 text-rose-500 border-rose-500/30',
-  },
-  {
-    title: 'Railway Protection Force (RPF)',
-    number: '139 (Option 1) / 182',
-    desc: 'Emergency security and passenger protection against harassment, theft, or track trespassing.',
-    badge: 'SECURITY',
-    icon: ShieldAlert,
-    color: 'bg-amber-500/10 text-amber-500 border-amber-500/30',
-  },
-  {
-    title: 'Women Passenger Safety Desk',
-    number: '139 (Option 1)',
-    desc: 'Dedicated assistance under Operation Meri Saheli for women traveling solo.',
-    badge: 'WOMEN SAFETY',
-    icon: Users,
-    color: 'bg-purple-500/10 text-purple-400 border-purple-500/30',
-  },
-  {
-    title: 'Medical Emergency on Train',
-    number: '139 (Option 2)',
-    desc: 'Alerts the Train Superintendent / Ticket Examiner to arrange doctor attendance at the next scheduled halt.',
-    badge: 'MEDICAL AID',
-    icon: HeartPulse,
-    color: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30',
-  },
-];
+const ICONS = {
+  phone: PhoneCall,
+  shield: ShieldAlert,
+  users: Users,
+  medical: HeartPulse,
+};
+
+const COLORS = {
+  railmadad: 'bg-rose-500/10 text-rose-500 border-rose-500/30',
+  rpf: 'bg-amber-500/10 text-amber-500 border-amber-500/30',
+  women_safety: 'bg-purple-500/10 text-purple-400 border-purple-500/30',
+  medical: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30',
+  national: 'bg-rose-500/10 text-rose-500 border-rose-500/30',
+};
+
+const HELPLINES = drawerHelplines().map((line) => ({
+  ...line,
+  desc: line.description,
+  icon: ICONS[line.icon] || PhoneCall,
+  color: COLORS[line.id] || COLORS.railmadad,
+}));
 
 export default function EmergencyDrawer() {
   const { emergencyDrawerOpen, setEmergencyDrawerOpen, addToast } = useApp();

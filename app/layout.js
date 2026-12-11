@@ -1,5 +1,6 @@
 import './globals.css';
 import './signal.css';
+import './railcare.css';
 import 'leaflet/dist/leaflet.css';
 import { Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google';
 

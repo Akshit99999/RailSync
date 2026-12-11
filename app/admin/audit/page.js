@@ -28,7 +28,14 @@ export default async function AdminAuditPage() {
             <h1>Audit log</h1>
             <p>Authentication and role changes recorded in MySQL.</p>
           </div>
-          <Link className="rail-btn-secondary text-xs" href="/admin/users">Back to users</Link>
+          <div className="rc-page-meta">
+            <Link className="sr-textbtn" href="/admin/railcare?tab=audit">
+              RailCare audit
+            </Link>
+            <Link className="rail-btn-secondary text-xs" href="/admin/users">
+              Back to users
+            </Link>
+          </div>
         </header>
 
         <div className="admin-table-wrap">

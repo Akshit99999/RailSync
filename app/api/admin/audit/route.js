@@ -5,6 +5,7 @@ import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth/session';
 import { hasPermission, PERMISSIONS } from '@/lib/auth/authorize';
 import { listAuditEvents } from '@/lib/auth/user';
+import { listRailCareAudit } from '@/lib/railcare/admin';
 
 export async function GET(request) {
   const user = await getCurrentUser();
@@ -16,6 +17,15 @@ export async function GET(request) {
   }
 
   const { searchParams } = new URL(request.url);
+  const scope = searchParams.get('scope');
+  if (scope === 'railcare') {
+    const events = await listRailCareAudit({ limit: 100 });
+    return NextResponse.json(
+      { success: true, events, scope: 'railcare' },
+      { headers: { 'Cache-Control': 'no-store' } }
+    );
+  }
+
   const requestedPage = Number(searchParams.get('page'));
   const page = Number.isFinite(requestedPage) && requestedPage >= 1 ? Math.floor(requestedPage) : 1;
   const limit = 50;

@@ -857,7 +857,7 @@ input, textarea, [contenteditable="true"] { caret-color: #294d68; }
 @media (max-width: 760px) {
   .app-header-inner { min-height: 60px; padding-inline: 14px; }
   .brand-mark { font-size: 18px; }
-  .source-button { min-width: 63px; width: auto; padding: 0 7px; font-size: 10px; }
+  .source-button { min-width: 0; width: auto; flex: none; padding: 0 8px; font-size: 10px; }
   .source-label-desktop { display: none; }
   .source-label-mobile { display: inline; }
   .header-icon-button { width: 34px; min-height: 34px; }

@@ -169,6 +169,10 @@
   border-color: var(--sr-line-3);
 }
 
+.source-button {
+  white-space: nowrap;
+}
+
 .emergency-button {
   color: var(--signal-red);
   border-color: color-mix(in srgb, var(--signal-red) 45%, transparent);

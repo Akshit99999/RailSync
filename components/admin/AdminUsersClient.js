@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Search, ShieldCheck } from 'lucide-react';
+import { HeartPulse, Search, ShieldCheck } from 'lucide-react';
 import RoleBadge from '@/components/auth/RoleBadge';
 
 const ROLES = ['passenger', 'operator', 'admin'];
@@ -76,6 +76,9 @@ export default function AdminUsersClient({ initialUsers, initialTotal, actorId }
         </form>
         <Link className="sr-textbtn" href="/admin/audit">
           <ShieldCheck size={14} aria-hidden="true" /> Audit log
+        </Link>
+        <Link className="sr-textbtn" href="/admin/railcare">
+          <HeartPulse size={14} aria-hidden="true" /> RailCare admin
         </Link>
       </div>
 

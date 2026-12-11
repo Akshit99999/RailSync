@@ -32,7 +32,6 @@ const navItems = [
   { id: 'search', label: 'Find trains', icon: Search },
   { id: 'live', label: 'Running status', icon: Activity },
   { id: 'station-board', label: 'Station board', icon: LayoutGrid },
-  { id: 'railcare', label: 'RailCare', icon: Activity },
   { id: 'pnr', label: 'PNR status', icon: Ticket },
   { id: 'fare-calculator', label: 'Fares', icon: Calculator },
 ];
@@ -98,6 +97,7 @@ export default function Navbar({ activeTab, setActiveTab, onOpenApiKeyModal, onT
               {label}
             </button>
           ))}
+          <Link className="nav-link" href="/railcare">RailCare</Link>
           {canOperate ? (
             <Link className="nav-link" href="/operations">Operations</Link>
           ) : null}
@@ -151,6 +151,9 @@ export default function Navbar({ activeTab, setActiveTab, onOpenApiKeyModal, onT
               <Icon size={16} />{label}
             </button>
           ))}
+          <Link className="nav-link" href="/railcare" onClick={() => setMobileMenuOpen(false)}>
+            <Activity size={16} />RailCare
+          </Link>
           {canOperate ? (
             <Link className="nav-link" href="/operations" onClick={() => setMobileMenuOpen(false)}>
               <Gauge size={16} />Operations

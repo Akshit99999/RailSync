@@ -10,7 +10,8 @@
     "test": "vitest run",
     "db:setup": "node --env-file=.env.local scripts/db-setup.mjs",
     "db:check": "node --env-file=.env.local scripts/db-check.mjs",
-    "db:set-role": "node --env-file=.env.local scripts/set-role.mjs"
+    "db:set-role": "node --env-file=.env.local scripts/set-role.mjs",
+    "db:demo": "node --env-file=.env.local scripts/demo-accounts.mjs"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

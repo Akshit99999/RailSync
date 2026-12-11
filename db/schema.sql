@@ -237,3 +237,182 @@ CREATE TABLE IF NOT EXISTS schema_migrations (
   migration VARCHAR(191) PRIMARY KEY,
   applied_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- 16. RAILCARE SOURCES
+CREATE TABLE IF NOT EXISTS railcare_sources (
+  source_id VARCHAR(32) PRIMARY KEY,
+  name VARCHAR(120) NOT NULL,
+  kind VARCHAR(24) NOT NULL,
+  reference_url VARCHAR(255) NULL,
+  note VARCHAR(255) NULL,
+  is_sample BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT chk_railcare_source_kind
+    CHECK (kind IN ('operator', 'station_notice', 'field_check', 'demo_seed', 'provider'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- 17. RAILCARE FACILITIES
+CREATE TABLE IF NOT EXISTS railcare_facilities (
+  facility_id VARCHAR(40) PRIMARY KEY,
+  station_code VARCHAR(10) NOT NULL,
+  facility_type VARCHAR(32) NOT NULL,
+  name VARCHAR(120) NOT NULL,
+  description VARCHAR(500) NULL,
+  platform_number VARCHAR(5) NULL,
+  zone VARCHAR(60) NULL,
+  directions VARCHAR(500) NULL,
+  status VARCHAR(16) NOT NULL DEFAULT 'unknown',
+  availability_note VARCHAR(255) NULL,
+  opening_hours VARCHAR(120) NULL,
+  location_confidence VARCHAR(12) NOT NULL DEFAULT 'text',
+  map_x DECIMAL(5, 2) NULL,
+  map_y DECIMAL(5, 2) NULL,
+  map_level VARCHAR(20) NULL,
+  source_id VARCHAR(32) NOT NULL,
+  verification_status VARCHAR(16) NOT NULL DEFAULT 'unverified',
+  last_verified_at DATETIME NULL,
+  verified_by CHAR(36) NULL,
+  is_sample BOOLEAN NOT NULL DEFAULT FALSE,
+  is_active BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_railcare_facility_station
+    FOREIGN KEY (station_code) REFERENCES stations(station_code) ON DELETE RESTRICT,
+  CONSTRAINT fk_railcare_facility_source
+    FOREIGN KEY (source_id) REFERENCES railcare_sources(source_id) ON DELETE RESTRICT,
+  CONSTRAINT fk_railcare_facility_verifier
+    FOREIGN KEY (verified_by) REFERENCES users(user_id) ON DELETE SET NULL,
+  CONSTRAINT chk_railcare_facility_type
+    CHECK (facility_type IN ('medical_room', 'first_aid', 'help_desk', 'lift', 'ramp',
+      'accessible_toilet', 'wheelchair_assistance', 'accessible_entrance',
+      'waiting_room', 'drinking_water', 'other')),
+  CONSTRAINT chk_railcare_facility_status
+    CHECK (status IN ('available', 'limited', 'unavailable', 'unknown')),
+  CONSTRAINT chk_railcare_facility_verification
+    CHECK (verification_status IN ('unverified', 'verified')),
+  CONSTRAINT chk_railcare_facility_location
+    CHECK (location_confidence IN ('mapped', 'text')),
+  CONSTRAINT chk_railcare_facility_map_x
+    CHECK (map_x IS NULL OR (map_x >= 0 AND map_x <= 100)),
+  CONSTRAINT chk_railcare_facility_map_y
+    CHECK (map_y IS NULL OR (map_y >= 0 AND map_y <= 100)),
+  CONSTRAINT chk_railcare_facility_map_pair
+    CHECK (location_confidence = 'text' OR (map_x IS NOT NULL AND map_y IS NOT NULL)),
+  INDEX idx_railcare_facility_station (station_code, facility_type),
+  INDEX idx_railcare_facility_status (status),
+  INDEX idx_railcare_facility_active (is_active)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- 18. RAILCARE FACILITY TAGS
+CREATE TABLE IF NOT EXISTS railcare_facility_tags (
+  facility_id VARCHAR(40) NOT NULL,
+  tag VARCHAR(32) NOT NULL,
+  PRIMARY KEY (facility_id, tag),
+  CONSTRAINT fk_railcare_tag_facility
+    FOREIGN KEY (facility_id) REFERENCES railcare_facilities(facility_id) ON DELETE CASCADE,
+  CONSTRAINT chk_railcare_tag
+    CHECK (tag IN ('step_free', 'lift', 'ramp', 'accessible_toilet', 'wheelchair_assistance',
+      'hearing_support', 'visual_support', 'staffed', 'medical', 'seating', 'water', 'baby_care')),
+  INDEX idx_railcare_tag (tag)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- 19. RAILCARE ACCESSIBILITY PREFERENCES
+CREATE TABLE IF NOT EXISTS railcare_preferences (
+  user_id CHAR(36) PRIMARY KEY,
+  step_free BOOLEAN NOT NULL DEFAULT FALSE,
+  lift_required BOOLEAN NOT NULL DEFAULT FALSE,
+  wheelchair_assistance BOOLEAN NOT NULL DEFAULT FALSE,
+  extra_boarding_minutes TINYINT UNSIGNED NOT NULL DEFAULT 0,
+  hearing_support BOOLEAN NOT NULL DEFAULT FALSE,
+  visual_support BOOLEAN NOT NULL DEFAULT FALSE,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_railcare_preferences_user
+    FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE,
+  CONSTRAINT chk_railcare_extra_boarding
+    CHECK (extra_boarding_minutes IN (0, 15, 30, 45))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- 20. RAILCARE FACILITY REPORTS
+CREATE TABLE IF NOT EXISTS railcare_reports (
+  report_id CHAR(36) PRIMARY KEY,
+  reference_code VARCHAR(12) NOT NULL UNIQUE,
+  facility_id VARCHAR(40) NULL,
+  station_code VARCHAR(10) NOT NULL,
+  facility_type VARCHAR(32) NULL,
+  report_type VARCHAR(16) NOT NULL,
+  details VARCHAR(1000) NOT NULL,
+  status VARCHAR(16) NOT NULL DEFAULT 'unverified',
+  submitted_by CHAR(36) NOT NULL,
+  share_preferences BOOLEAN NOT NULL DEFAULT FALSE,
+  shared_preferences JSON NULL,
+  reviewed_by CHAR(36) NULL,
+  reviewed_at DATETIME NULL,
+  review_note VARCHAR(500) NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_railcare_report_facility
+    FOREIGN KEY (facility_id) REFERENCES railcare_facilities(facility_id) ON DELETE SET NULL,
+  CONSTRAINT fk_railcare_report_station
+    FOREIGN KEY (station_code) REFERENCES stations(station_code) ON DELETE RESTRICT,
+  CONSTRAINT fk_railcare_report_submitter
+    FOREIGN KEY (submitted_by) REFERENCES users(user_id) ON DELETE RESTRICT,
+  CONSTRAINT fk_railcare_report_reviewer
+    FOREIGN KEY (reviewed_by) REFERENCES users(user_id) ON DELETE SET NULL,
+  CONSTRAINT chk_railcare_report_type
+    CHECK (report_type IN ('missing', 'unavailable', 'incorrect', 'other')),
+  CONSTRAINT chk_railcare_report_status
+    CHECK (status IN ('unverified', 'reviewing', 'resolved', 'rejected')),
+  INDEX idx_railcare_report_status (status, created_at),
+  INDEX idx_railcare_report_station (station_code),
+  INDEX idx_railcare_report_submitter (submitted_by)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- 21. RAILCARE STATION COVERAGE
+CREATE TABLE IF NOT EXISTS railcare_station_coverage (
+  station_code VARCHAR(10) PRIMARY KEY,
+  coverage_status VARCHAR(16) NOT NULL DEFAULT 'partial',
+  note VARCHAR(255) NULL,
+  updated_by CHAR(36) NULL,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_railcare_coverage_station
+    FOREIGN KEY (station_code) REFERENCES stations(station_code) ON DELETE CASCADE,
+  CONSTRAINT fk_railcare_coverage_user
+    FOREIGN KEY (updated_by) REFERENCES users(user_id) ON DELETE SET NULL,
+  CONSTRAINT chk_railcare_coverage_status
+    CHECK (coverage_status IN ('covered', 'partial', 'not_covered'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- 22. RAILCARE COACH BOARDING GUIDES
+CREATE TABLE IF NOT EXISTS railcare_boarding_guides (
+  guide_id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  train_number VARCHAR(5) NOT NULL,
+  station_code VARCHAR(10) NOT NULL,
+  coach_code VARCHAR(5) NOT NULL,
+  platform_number VARCHAR(5) NULL,
+  board_from VARCHAR(12) NOT NULL DEFAULT 'unknown',
+  walk_note VARCHAR(300) NULL,
+  accessible_entrance VARCHAR(200) NULL,
+  assistance_point VARCHAR(200) NULL,
+  source_id VARCHAR(32) NOT NULL,
+  is_sample BOOLEAN NOT NULL DEFAULT FALSE,
+  verification_status VARCHAR(16) NOT NULL DEFAULT 'unverified',
+  last_verified_at DATETIME NULL,
+  verified_by CHAR(36) NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_railcare_guide_train
+    FOREIGN KEY (train_number) REFERENCES trains(train_number) ON DELETE CASCADE,
+  CONSTRAINT fk_railcare_guide_station
+    FOREIGN KEY (station_code) REFERENCES stations(station_code) ON DELETE CASCADE,
+  CONSTRAINT fk_railcare_guide_source
+    FOREIGN KEY (source_id) REFERENCES railcare_sources(source_id) ON DELETE RESTRICT,
+  CONSTRAINT fk_railcare_guide_verifier
+    FOREIGN KEY (verified_by) REFERENCES users(user_id) ON DELETE SET NULL,
+  CONSTRAINT chk_railcare_guide_position
+    CHECK (board_from IN ('front', 'middle', 'rear', 'unknown')),
+  CONSTRAINT chk_railcare_guide_verification
+    CHECK (verification_status IN ('unverified', 'verified')),
+  UNIQUE KEY uq_railcare_guide_coach (train_number, station_code, coach_code),
+  INDEX idx_railcare_guide_station (station_code, train_number)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
