@@ -101,7 +101,7 @@ function createStore(key) {
   };
 }
 
-export default function JourneyChecklist({ journey, preferences }) {
+export default function JourneyChecklist({ journey, preferences, compact = false }) {
   const key = `railcare.checklist.v1.${journey.train.number}.${journey.date}`;
   const store = useMemo(() => createStore(key), [key]);
   const done = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getServerSnapshot);
@@ -137,9 +137,11 @@ export default function JourneyChecklist({ journey, preferences }) {
         })}
       </ul>
 
-      <p className="rc-field-note">
-        Saved on this device only. Nothing is booked by ticking these steps.
-      </p>
+      {!compact ? (
+        <p className="rc-field-note">
+          Saved on this device only. Nothing is booked by ticking these steps.
+        </p>
+      ) : null}
     </section>
   );
 }

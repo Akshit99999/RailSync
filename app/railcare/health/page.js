@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import { BookOpenCheck } from 'lucide-react';
 import PageShell from '@/components/PageShell';
-import RailCareTabs from '@/components/railcare/RailCareTabs';
 import { getCurrentUser } from '@/lib/auth/session';
 import { HEALTH_DISCLAIMER, listArticles } from '@/lib/railcare/articles';
 import { formatDate } from '@/lib/railcare/format';
@@ -35,8 +34,6 @@ export default async function RailCareHealthPage() {
             date. This is general information, not a diagnosis or a treatment plan.
           </p>
         </header>
-
-        <RailCareTabs />
 
         <p className="rc-health-disclaimer" role="note">
           {HEALTH_DISCLAIMER}

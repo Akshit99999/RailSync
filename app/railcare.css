@@ -3060,3 +3060,220 @@
     white-space: nowrap;
   }
 }
+
+/* ==========================================================================
+   RailCare Overview & Home Parity
+   ========================================================================== */
+
+.rc-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  gap: 38px;
+  align-items: center;
+  padding: 20px 0 32px;
+  border-bottom: 1px solid var(--border-main);
+}
+
+.rc-hero-copy {
+  min-width: 0;
+}
+
+.rc-hero-logo {
+  margin: 14px 0 18px;
+  font-size: clamp(50px, 7.8vw, 110px);
+}
+
+.rc-hero-desc {
+  margin: 0;
+  max-width: 44ch;
+}
+
+.rc-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  margin-top: 24px;
+}
+
+.rc-hero-card {
+  width: 100%;
+}
+
+.rc-hero-card .ps-card-actions {
+  gap: 18px;
+}
+
+.rc-hero-card .ps-card-actions span {
+  color: var(--text-dim);
+  font-size: 11px;
+}
+
+.rc-overview-layout .rc-selector-section {
+  padding: 20px 0 16px;
+}
+
+.rc-overview-layout .rc-selector {
+  grid-template-columns: minmax(140px, 1fr) minmax(140px, 0.9fr) minmax(110px, 0.7fr) auto;
+  padding: 12px;
+  gap: 10px;
+}
+
+.rc-quick-trains {
+  margin-top: 12px;
+}
+
+.rc-route-head-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.rc-gaps-compact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--border-main);
+  background: color-mix(in srgb, var(--signal-amber) 6%, var(--bg-elevated));
+}
+
+.rc-gaps-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rc-gap-pill {
+  padding: 2px 7px;
+  border: 1px solid color-mix(in srgb, var(--signal-amber) 45%, var(--border-main));
+  color: var(--signal-amber);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.03em;
+}
+
+.rc-gaps-compact .rc-report-link {
+  margin-top: 0;
+  margin-left: auto;
+}
+
+.rc-facility-compact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 13px 16px;
+}
+
+.rc-facility-compact .rc-facility-meta {
+  margin-top: 5px;
+}
+
+.rc-directions-compact {
+  margin-top: 5px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.rc-facility-actions {
+  flex: none;
+}
+
+.rc-facility-actions .rc-report-link {
+  margin-top: 0;
+  white-space: nowrap;
+}
+
+.rc-tools {
+  margin-top: 44px;
+  padding-top: 26px;
+  border-top: 1px solid var(--border-main);
+}
+
+.rc-caps {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.rc-caps .sr-cap {
+  text-decoration: none;
+}
+
+.rc-source-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  margin-top: 34px;
+  border-top: 1px solid var(--border-main);
+  border-bottom: 1px solid var(--border-main);
+}
+
+.rc-source-strip > div {
+  padding: 14px 16px;
+}
+
+.rc-source-strip > div + div {
+  border-left: 1px solid var(--border-main);
+}
+
+.rc-source-strip .k {
+  display: block;
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.rc-source-strip .v {
+  display: block;
+  margin-top: 5px;
+  color: var(--text-main);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+@media (max-width: 960px) {
+  .rc-hero {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .rc-caps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .rc-hero-logo {
+    font-size: clamp(44px, 14vw, 68px);
+  }
+
+  .rc-overview-layout .rc-selector {
+    grid-template-columns: 1fr;
+  }
+
+  .rc-facility-compact {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .rc-caps {
+    grid-template-columns: 1fr;
+  }
+
+  .rc-source-strip {
+    grid-template-columns: 1fr;
+  }
+
+  .rc-source-strip > div + div {
+    border-left: 0;
+    border-top: 1px solid var(--border-main);
+  }
+}

@@ -1,15 +1,61 @@
 import Link from 'next/link';
-import { ArrowUpRight, BadgeInfo, Clock3, Flag, HeartPulse, MapPin, Route } from 'lucide-react';
+import {
+  ArrowUpRight,
+  BookOpenCheck,
+  FileText,
+  Flag,
+  MapPin,
+  SlidersHorizontal,
+} from 'lucide-react';
 import { coverageLabel } from '@/lib/railcare/coverage';
 import { formatTime } from '@/lib/railcare/format';
+import LayeredLogo from '@/components/LayeredLogo';
 import BoardingGuidance from './BoardingGuidance';
 import EmergencyContacts from './EmergencyContacts';
 import JourneyChecklist from './JourneyChecklist';
-import JourneyHeader from './JourneyHeader';
 import JourneySelector from './JourneySelector';
 import JourneySupportRibbon from './JourneySupportRibbon';
-import RailCareTabs from './RailCareTabs';
+import QuickHelpCard from './QuickHelpCard';
 import StationSupportPanel from './StationSupportPanel';
+
+const CARE_DESTINATIONS = [
+  {
+    id: 'directory',
+    num: '01',
+    verb: 'Browse',
+    title: 'Stations',
+    line: 'Search facilities, lifts, and medical rooms across stations.',
+    href: '/railcare/directory',
+    Icon: MapPin,
+  },
+  {
+    id: 'health',
+    num: '02',
+    verb: 'Read',
+    title: 'Travel health',
+    line: 'Short reviewed notes for safer rail journeys.',
+    href: '/railcare/health',
+    Icon: BookOpenCheck,
+  },
+  {
+    id: 'reports',
+    num: '03',
+    verb: 'Track',
+    title: 'Reports',
+    line: 'Submit or follow missing and unavailable facility reports.',
+    href: '/railcare/reports',
+    Icon: FileText,
+  },
+  {
+    id: 'preferences',
+    num: '04',
+    verb: 'Tailor',
+    title: 'Preferences',
+    line: 'Highlight step-free, lift, or assistance facilities for you.',
+    href: '/railcare/preferences',
+    Icon: SlidersHorizontal,
+  },
+];
 
 export default function RailCareWorkbench({
   journey,
@@ -19,53 +65,112 @@ export default function RailCareWorkbench({
 }) {
   const stop = journey.selectedStop;
   const sourceLabel = journey.isSampleRoute
-    ? 'Sample simulator route'
-    : 'Configured provider route';
+    ? 'Built-in simulator'
+    : 'Configured provider';
   const facilities = journey.stops.flatMap((journeyStop) => journeyStop.facilities);
   const hasVerified = facilities.some((facility) => facility.verification.isVerified);
   const allSample = facilities.length > 0 && facilities.every((facility) => facility.isSample);
   const directoryLabel = hasVerified
-    ? 'Mixed verification states'
+    ? 'Mixed verification'
     : allSample
-      ? 'Sample records · not verified'
-      : 'Unverified records';
+      ? 'Sample · unverified'
+      : 'Unverified';
+
+  const queryParams = new URLSearchParams({
+    train: journey.train.number,
+    date: journey.date,
+  });
+  if (journey.coach) queryParams.set('coach', journey.coach);
+  if (stop?.code) queryParams.set('stop', stop.code);
+  const journeyQuery = queryParams.toString();
 
   return (
     <div className="site-page sr-shell rc-page rc-overview-layout">
-      <header className="site-page-head rc-page-head">
-        <span className="sr-label">Passenger support · public directory</span>
-        <h1 className="rc-brand-title">
-          <span className="rc-brand-badge" aria-hidden="true">
-            <HeartPulse strokeWidth={1.6} />
+      <section className="rc-hero" aria-labelledby="rc-hero-title">
+        <div className="rc-hero-copy">
+          <div className="sr-record">
+            <span className="num">{journey.train.number}</span>
+            <span className="dot" aria-hidden="true" />
+            <span className="sr-label">{journey.train.name}</span>
+            <span className="dot" aria-hidden="true" />
+            <span className="sr-label">
+              {journey.coach ? `Coach ${journey.coach}` : journey.dateLabel}
+            </span>
+          </div>
+
+          <LayeredLogo text="RailCare" as="h1" className="rc-hero-logo" />
+          <span id="rc-hero-title" className="sr-only">
+            RailCare passenger support for train {journey.train.number}
           </span>
-          <span className="rc-brand-word">RailCare</span>
-          <span className="rc-brand-meta">
-            <span>Passenger support</span>
-            <span>Health · accessibility · assistance</span>
-          </span>
-        </h1>
-        <p>
-          Health, accessibility, and station assistance connected to the train, route,
-          and coach you are using.
-        </p>
-        <div className="rc-page-meta">
-          <span>
-            <Route size={14} aria-hidden="true" /> {journey.stops.length} stops on this
-            journey
-          </span>
-          <span>
-            <BadgeInfo size={14} aria-hidden="true" /> Facility directory: {directoryLabel}
-          </span>
-          <Link className="sr-textbtn" href={`/railcare/reports/new?station=${stop.code}`}>
-            <Flag size={13} aria-hidden="true" /> Report an issue at this stop
-          </Link>
+
+          <p className="sr-desc rc-hero-desc">
+            Station medical, accessibility, and boarding support along your route.
+          </p>
+
+          <div className="rc-hero-actions">
+            <QuickHelpCard journey={journey} />
+            <Link
+              className="sr-textbtn"
+              href={`/railcare/stations/${stop.code}?train=${journey.train.number}&coach=${journey.coach}`}
+            >
+              Open {stop.code} details <ArrowUpRight size={13} aria-hidden="true" />
+            </Link>
+            <Link className="sr-textbtn" href={`/railcare/reports/new?station=${stop.code}`}>
+              <Flag size={13} aria-hidden="true" /> Report issue
+            </Link>
+          </div>
         </div>
-      </header>
 
-      <RailCareTabs />
+        <aside className="ps-card rc-hero-card" aria-label="Selected stop summary">
+          <div className="ps-card-label">
+            <span className="sr-label">Selected stop</span>
+            <span className="ps-card-num">{stop.code}</span>
+          </div>
+          <h2>{stop.name}</h2>
+          <div className="ps-card-route">
+            {stop.platform ? `PF ${stop.platform} · ` : ''}
+            {formatTime(stop.time)} · {journey.dateLabel}
+          </div>
+          <div className="ps-card-stats">
+            <div className="ps-stat">
+              <span className="v">{stop.support.medical}</span>
+              <span className="k">Medical</span>
+            </div>
+            <div className="ps-stat">
+              <span className="v">{stop.support.accessibility}</span>
+              <span className="k">Access</span>
+            </div>
+            <div className="ps-stat">
+              <span className="v">{stop.support.assistance}</span>
+              <span className="k">Assist</span>
+            </div>
+            <div className="ps-stat">
+              <span className="v">
+                {stop.coverage ? `${stop.coverage.met}/${stop.coverage.total}` : '—'}
+              </span>
+              <span className="k">Listed</span>
+            </div>
+          </div>
+          <div className="ps-card-actions">
+            <Link
+              href={`/railcare/stations/${stop.code}?train=${journey.train.number}&coach=${journey.coach}`}
+            >
+              Station page <ArrowUpRight size={13} aria-hidden="true" />
+            </Link>
+            {journey.nextStop ? (
+              <Link href={`/railcare/stations/${journey.nextStop.code}`}>
+                Next: {journey.nextStop.code} ({formatTime(journey.nextStop.time)}){' '}
+                <ArrowUpRight size={13} aria-hidden="true" />
+              </Link>
+            ) : (
+              <span>{coverageLabel(stop.coverage)}</span>
+            )}
+          </div>
+        </aside>
+      </section>
 
-      <JourneyHeader journey={journey} />
       <JourneySelector journey={journey} sampleTrains={sampleTrains} />
+
       <JourneySupportRibbon
         journey={journey}
         selectedStopCode={stop.code}
@@ -84,88 +189,69 @@ export default function RailCareWorkbench({
             coverage={stop.coverage}
             coverageRecord={null}
             preferences={preferences}
+            compact
           />
         </div>
 
-        <aside className="rc-side" aria-label="Journey tools and help">
-          <section className="rc-side-panel">
-            <div className="rc-side-head">
-              <span className="sr-label">Selected stop</span>
-              <Link
-                className="sr-textbtn"
-                href={`/railcare/stations/${stop.code}?train=${journey.train.number}&coach=${journey.coach}`}
-              >
-                Open station page <ArrowUpRight size={13} aria-hidden="true" />
-              </Link>
-            </div>
-            <h2>
-              {stop.name} <span className="rc-code">{stop.code}</span>
-            </h2>
-            <dl className="rc-side-facts">
-              <div>
-                <dt>Platform</dt>
-                <dd>{stop.platform || 'Not listed'}</dd>
-              </div>
-              <div>
-                <dt>Scheduled</dt>
-                <dd>{formatTime(stop.time)}</dd>
-              </div>
-              <div>
-                <dt>Support listed</dt>
-                <dd>{coverageLabel(stop.coverage)}</dd>
-              </div>
-              <div>
-                <dt>Journey date</dt>
-                <dd>{journey.dateLabel}</dd>
-              </div>
-            </dl>
-          </section>
-
-          <section className="rc-side-panel rc-side-next">
-            <span className="sr-label">Next stop on this journey</span>
-            {journey.nextStop ? (
-              <>
-                <h2>
-                  {journey.nextStop.name}{' '}
-                  <span className="rc-code">{journey.nextStop.code}</span>
-                </h2>
-                <p>
-                  <Clock3 size={14} aria-hidden="true" /> Scheduled{' '}
-                  {formatTime(journey.nextStop.time)}
-                </p>
-                <Link href={`/railcare/stations/${journey.nextStop.code}`}>
-                  View station support <ArrowUpRight size={13} aria-hidden="true" />
-                </Link>
-              </>
-            ) : (
-              <p>No next stop is listed for this journey.</p>
-            )}
-          </section>
-
+        <aside className="rc-side" aria-label="Journey tools and helplines">
           <BoardingGuidance
             guide={boardingGuide}
             coach={journey.coach}
             stationName={stop.name}
+            compact
           />
 
-          <JourneyChecklist journey={journey} preferences={preferences} />
+          <JourneyChecklist journey={journey} preferences={preferences} compact />
 
           <EmergencyContacts compact />
         </aside>
       </div>
 
-      {stop.coverage?.gaps?.length ? (
-        <p className="rc-page-gap-note">
-          {stop.name} has {stop.coverage.gaps.length} unlisted minimum support need
-          {stop.coverage.gaps.length === 1 ? '' : 's'}. A missing listing is a coverage
-          gap, not confirmation that the facility is absent.
-        </p>
-      ) : null}
+      <section className="sr-tools rc-tools" aria-labelledby="rc-tools-title">
+        <div className="sr-tools-head">
+          <h2 id="rc-tools-title">RailCare tools</h2>
+          <div className="meta">
+            <span className="sr-label">Four destinations</span>
+            <span className="sr-label" aria-hidden="true">/</span>
+            <span className="sr-label">Journey-linked</span>
+          </div>
+        </div>
+        <div className="sr-caps rc-caps">
+          {CARE_DESTINATIONS.map(({ id, num, verb, title, line, href, Icon }) => (
+            <Link className="sr-cap" key={id} href={`${href}?${journeyQuery}`}>
+              <span className="sr-cap-top">
+                <span className="sr-cap-num">{num}</span>
+                <Icon className="sr-cap-ico" size={19} strokeWidth={1.5} aria-hidden="true" />
+              </span>
+              <span className="sr-cap-verb">{verb}</span>
+              <span className="sr-cap-title">{title}</span>
+              <span className="sr-cap-line">{line}</span>
+              <span className="sr-cap-go">
+                Open <ArrowUpRight size={13} aria-hidden="true" />
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
 
-      <p className="rc-page-gap-note">
-        <MapPin size={13} aria-hidden="true" /> Route: {sourceLabel}. Facility records are
-        a separate source and are not implied verified by the route feed.
-      </p>
+      <section className="rc-source-strip" aria-label="Data sources">
+        <div>
+          <span className="k">Route</span>
+          <span className="v">{sourceLabel}</span>
+        </div>
+        <div>
+          <span className="k">Directory</span>
+          <span className="v">{directoryLabel}</span>
+        </div>
+        <div>
+          <span className="k">Emergency</span>
+          <span className="v">139 RailMadad · 108 Medical · 112 National</span>
+        </div>
+      </section>
+
+      <div className="sr-ghost" aria-hidden="true">
+        <span>RailCare</span>
+      </div>
     </div>
   );
 }

@@ -1,14 +1,20 @@
 'use client';
 
 import Link from 'next/link';
-import { useState, useSyncExternalStore } from 'react';
+import { Suspense, useState, useSyncExternalStore } from 'react';
+import { usePathname, useSearchParams } from 'next/navigation';
 import {
+  BookOpenCheck,
   Box,
+  Compass,
+  FileText,
   Gauge,
   HeartPulse,
   LogIn,
+  MapPin,
   Menu,
   ShieldCheck,
+  SlidersHorizontal,
   TrainFront,
   UserRound,
   X,
@@ -43,12 +49,110 @@ function subscribeDepth(listener) {
   };
 }
 
+const RAILCARE_LINKS = [
+  { href: '/railcare', label: 'Journey', Icon: Compass, exact: true },
+  { href: '/railcare/directory', label: 'Stations', Icon: MapPin },
+  { href: '/railcare/health', label: 'Travel health', Icon: BookOpenCheck },
+  { href: '/railcare/reports', label: 'Reports', Icon: FileText },
+  { href: '/railcare/preferences', label: 'Preferences', Icon: SlidersHorizontal },
+];
+
+function isNavActive(pathname, href, exact = false) {
+  if (exact) return pathname === href;
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+function RailCareNavLinks({
+  pathname,
+  canReviewCare,
+  canAdminCare,
+  mobile = false,
+  onNavigate,
+}) {
+  const params = useSearchParams();
+  const journeyParams = new URLSearchParams();
+  ['train', 'date', 'coach', 'stop'].forEach((key) => {
+    const value = params.get(key);
+    if (value) journeyParams.set(key, value);
+  });
+  const query = journeyParams.toString();
+  const iconSize = mobile ? 16 : 14;
+
+  return (
+    <>
+      <Link className="nav-link" href="/overview" onClick={onNavigate}>
+        {mobile ? <TrainFront size={iconSize} aria-hidden="true" /> : null}
+        RailSync
+      </Link>
+      {RAILCARE_LINKS.map(({ href, label, Icon, exact }) => {
+        const active = isNavActive(pathname, href, exact);
+        const target = query ? `${href}?${query}` : href;
+        return (
+          <Link
+            key={href}
+            className={`nav-link${active ? ' is-active' : ''}`}
+            href={target}
+            aria-current={active ? 'page' : undefined}
+            onClick={onNavigate}
+          >
+            {mobile ? <Icon size={iconSize} aria-hidden="true" /> : null}
+            {label}
+          </Link>
+        );
+      })}
+      {canReviewCare ? (
+        <Link
+          className={`nav-link${isNavActive(pathname, '/operations/railcare') ? ' is-active' : ''}`}
+          href="/operations/railcare"
+          onClick={onNavigate}
+        >
+          <Gauge size={iconSize} aria-hidden="true" /> Review
+        </Link>
+      ) : null}
+      {canAdminCare ? (
+        <Link
+          className={`nav-link${isNavActive(pathname, '/admin/railcare') ? ' is-active' : ''}`}
+          href="/admin/railcare"
+          onClick={onNavigate}
+        >
+          <ShieldCheck size={iconSize} aria-hidden="true" /> Care admin
+        </Link>
+      ) : null}
+    </>
+  );
+}
+
+function RailCareNavFallback({ mobile = false }) {
+  return (
+    <>
+      <Link className="nav-link" href="/overview">
+        RailSync
+      </Link>
+      {RAILCARE_LINKS.map(({ href, label, Icon }) => (
+        <Link key={href} className="nav-link" href={href}>
+          {mobile ? <Icon size={16} aria-hidden="true" /> : null}
+          {label}
+        </Link>
+      ))}
+    </>
+  );
+}
+
 export default function SiteChrome({ user: serverUser = null, children }) {
+  const pathname = usePathname() || '';
   const { user: clientUser } = useAuth();
   const { setEmergencyDrawerOpen } = useApp();
   const user = clientUser || serverUser;
   const canOperate = user?.permissions?.includes('operations.view');
   const canAdmin = user?.permissions?.includes('admin.users.read');
+  const canReviewCare = user?.permissions?.includes('railcare.reports.review');
+  const canAdminCare = user?.permissions?.includes('railcare.facilities.manage');
+  const isRailCare =
+    pathname === '/railcare' ||
+    pathname.startsWith('/railcare/') ||
+    pathname.startsWith('/operations/railcare') ||
+    pathname.startsWith('/admin/railcare');
+
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const depth = useSyncExternalStore(subscribeDepth, readDepthPreference, () => 'on');
   const depth3D = depth === 'on';
@@ -64,32 +168,83 @@ export default function SiteChrome({ user: serverUser = null, children }) {
     window.dispatchEvent(new Event('railsync-3d'));
   };
 
+  const renderStandardLinks = (mobile = false) => (
+    <>
+      <Link
+        className={`nav-link${isNavActive(pathname, '/overview') ? ' is-active' : ''}`}
+        href="/overview"
+        onClick={mobile ? closeMobileNav : undefined}
+      >
+        Overview
+      </Link>
+      <Link
+        className={`nav-link${isNavActive(pathname, '/welcome') ? ' is-active' : ''}`}
+        href="/welcome"
+        onClick={mobile ? closeMobileNav : undefined}
+      >
+        Welcome
+      </Link>
+      <Link
+        className={`nav-link${isRailCare ? ' is-active' : ''}`}
+        href="/railcare"
+        onClick={mobile ? closeMobileNav : undefined}
+      >
+        <HeartPulse size={mobile ? 16 : 14} aria-hidden="true" /> RailCare
+      </Link>
+      {canOperate ? (
+        <Link
+          className={`nav-link${isNavActive(pathname, '/operations') ? ' is-active' : ''}`}
+          href="/operations"
+          onClick={mobile ? closeMobileNav : undefined}
+        >
+          <Gauge size={mobile ? 16 : 14} aria-hidden="true" /> Operations
+        </Link>
+      ) : null}
+      {canAdmin ? (
+        <Link
+          className={`nav-link${isNavActive(pathname, '/admin') ? ' is-active' : ''}`}
+          href="/admin/users"
+          onClick={mobile ? closeMobileNav : undefined}
+        >
+          <ShieldCheck size={mobile ? 16 : 14} aria-hidden="true" /> Admin
+        </Link>
+      ) : null}
+    </>
+  );
+
   return (
     <div className="app-shell min-h-screen flex flex-col">
       <RailwayScene3D />
       <header className="app-header">
         <div className="app-header-inner">
-          <Link className="brand-mark" href="/" aria-label="RailSync brand home">
-            <TrainFront size={21} strokeWidth={1.8} />
-            <span>RailSync</span>
+          <Link
+            className="brand-mark"
+            href={isRailCare ? '/railcare' : '/'}
+            aria-label={isRailCare ? 'RailCare home' : 'RailSync brand home'}
+          >
+            {isRailCare ? (
+              <HeartPulse size={21} strokeWidth={1.8} />
+            ) : (
+              <TrainFront size={21} strokeWidth={1.8} />
+            )}
+            <span>{isRailCare ? 'RailCare' : 'RailSync'}</span>
           </Link>
 
-          <nav className="primary-nav site-nav" aria-label="Main navigation">
-            <Link className="nav-link" href="/overview">Overview</Link>
-            <Link className="nav-link" href="/welcome">Welcome</Link>
-            <Link className="nav-link" href="/railcare">
-              <HeartPulse size={14} aria-hidden="true" /> RailCare
-            </Link>
-            {canOperate ? (
-              <Link className="nav-link" href="/operations">
-                <Gauge size={14} aria-hidden="true" /> Operations
-              </Link>
-            ) : null}
-            {canAdmin ? (
-              <Link className="nav-link" href="/admin/users">
-                <ShieldCheck size={14} aria-hidden="true" /> Admin
-              </Link>
-            ) : null}
+          <nav
+            className="primary-nav site-nav"
+            aria-label={isRailCare ? 'RailCare navigation' : 'Main navigation'}
+          >
+            {isRailCare ? (
+              <Suspense fallback={<RailCareNavFallback />}>
+                <RailCareNavLinks
+                  pathname={pathname}
+                  canReviewCare={canReviewCare}
+                  canAdminCare={canAdminCare}
+                />
+              </Suspense>
+            ) : (
+              renderStandardLinks(false)
+            )}
           </nav>
 
           <div className="header-actions">
@@ -139,25 +294,19 @@ export default function SiteChrome({ user: serverUser = null, children }) {
 
         {mobileNavOpen ? (
           <div className="mobile-nav-panel">
-            <Link className="nav-link" href="/overview" onClick={closeMobileNav}>
-              Overview
-            </Link>
-            <Link className="nav-link" href="/welcome" onClick={closeMobileNav}>
-              Welcome
-            </Link>
-            <Link className="nav-link" href="/railcare" onClick={closeMobileNav}>
-              <HeartPulse size={16} aria-hidden="true" /> RailCare
-            </Link>
-            {canOperate ? (
-              <Link className="nav-link" href="/operations" onClick={closeMobileNav}>
-                <Gauge size={16} aria-hidden="true" /> Operations
-              </Link>
-            ) : null}
-            {canAdmin ? (
-              <Link className="nav-link" href="/admin/users" onClick={closeMobileNav}>
-                <ShieldCheck size={16} aria-hidden="true" /> Admin
-              </Link>
-            ) : null}
+            {isRailCare ? (
+              <Suspense fallback={<RailCareNavFallback mobile />}>
+                <RailCareNavLinks
+                  pathname={pathname}
+                  canReviewCare={canReviewCare}
+                  canAdminCare={canAdminCare}
+                  mobile
+                  onNavigate={closeMobileNav}
+                />
+              </Suspense>
+            ) : (
+              renderStandardLinks(true)
+            )}
             <button
               type="button"
               className="nav-link"
@@ -176,8 +325,12 @@ export default function SiteChrome({ user: serverUser = null, children }) {
 
       <footer className="app-footer">
         <div className="app-footer-inner">
-          <span>RailSync</span>
-          <span>Railway information and journey tools</span>
+          <span>{isRailCare ? 'RailCare' : 'RailSync'}</span>
+          <span>
+            {isRailCare
+              ? 'Journey-aware passenger support'
+              : 'Railway information and journey tools'}
+          </span>
           <span>Demonstration project · verify journey details with the official source</span>
           <Link href="/">Brand home</Link>
         </div>

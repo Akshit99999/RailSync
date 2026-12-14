@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Box, Moon, Sun } from 'lucide-react';
 import RailwayScene3D from '@/components/RailwayScene3D';
+import LayeredLogo from '@/components/LayeredLogo';
 import { useTheme } from '@/components/ThemeProvider';
 import { useAuth } from '@/components/AuthProvider';
 
@@ -26,9 +27,6 @@ export default function BrandHome() {
   const { theme, toggleTheme, mounted } = useTheme();
   const { user } = useAuth();
   const [depth3D, setDepth3D] = useState(true);
-  const l1Ref = useRef(null);
-  const l2Ref = useRef(null);
-  const logoRef = useRef(null);
 
   useEffect(() => {
     try {
@@ -44,81 +42,6 @@ export default function BrandHome() {
       localStorage.setItem('railsync_3d', next ? 'on' : 'flat');
     } catch {}
   };
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return undefined;
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce) return undefined;
-
-    let cleanup = () => {};
-    let cancelled = false;
-
-    (async () => {
-      const { gsap } = await import('gsap');
-      if (cancelled) return;
-
-      /* Only the decorative offset layers move. Text and card never start hidden. */
-      gsap.fromTo(
-        l1Ref.current,
-        { x: -18, y: 18, opacity: 0.35 },
-        { x: -7, y: 7, opacity: 0.85, duration: 0.8, ease: 'power3.out' }
-      );
-      gsap.fromTo(
-        l2Ref.current,
-        { x: 16, y: -16, opacity: 0.2 },
-        { x: 6, y: -6, opacity: 0.62, duration: 0.8, ease: 'power3.out', delay: 0.06 }
-      );
-
-      const spread = { value: 1 };
-      const pointer = { dx: 0, dy: 0 };
-
-      const paint = () => {
-        gsap.set(l1Ref.current, {
-          x: -7 * spread.value + pointer.dx * 6,
-          y: 7 * spread.value + pointer.dy * 5,
-        });
-        gsap.set(l2Ref.current, {
-          x: 6 * spread.value - pointer.dx * 5,
-          y: -6 * spread.value - pointer.dy * 4,
-        });
-      };
-
-      const onMove = (event) => {
-        const cx = window.innerWidth / 2;
-        const cy = window.innerHeight / 2;
-        pointer.dx = (event.clientX - cx) / cx;
-        pointer.dy = (event.clientY - cy) / cy;
-        paint();
-      };
-
-      const onEnter = () => {
-        gsap.to(spread, { value: 2.6, duration: 0.4, ease: 'power2.out', onUpdate: paint });
-      };
-      const onLeave = () => {
-        gsap.to(spread, { value: 1, duration: 0.5, ease: 'power2.out', onUpdate: paint });
-      };
-
-      const logo = logoRef.current;
-      window.addEventListener('pointermove', onMove);
-      if (logo) {
-        logo.addEventListener('pointerenter', onEnter);
-        logo.addEventListener('pointerleave', onLeave);
-      }
-
-      cleanup = () => {
-        window.removeEventListener('pointermove', onMove);
-        if (logo) {
-          logo.removeEventListener('pointerenter', onEnter);
-          logo.removeEventListener('pointerleave', onLeave);
-        }
-      };
-    })();
-
-    return () => {
-      cancelled = true;
-      cleanup();
-    };
-  }, []);
 
   return (
     <div className="ps">
@@ -145,6 +68,7 @@ export default function BrandHome() {
 
           <nav className="ps-nav-links" aria-label="Primary">
             <a href="/overview">Overview</a>
+            <a href="/railcare">RailCare</a>
             <a href="/overview?tab=live">Running status</a>
             <a href="/overview?tab=station-board">Station board</a>
             <a href="/overview?tab=pnr">PNR status</a>
@@ -195,18 +119,13 @@ export default function BrandHome() {
 
           <div className="ps-hero">
             <div>
-              <h1 className="ps-logo" ref={logoRef}>
-                <span className="ps-logo-layer l1" ref={l1Ref} aria-hidden="true">
-                  RailSync
-                </span>
-                <span className="ps-logo-layer l2" ref={l2Ref} aria-hidden="true">
-                  RailSync
-                </span>
-                <span className="ps-logo-face">RailSync</span>
-              </h1>
+              <LayeredLogo text="RailSync" />
               <div className="ps-actions" style={{ marginTop: 64 }}>
                 <a className="ps-btn" href="/overview">
                   Enter RailSync {ARROW}
+                </a>
+                <a className="ps-btn ps-btn-outline" href="/railcare?train=12952">
+                  Enter RailCare {ARROW}
                 </a>
                 <a className="sr-textbtn" href="/overview?tab=live&train=12952">
                   Check train 12952 {ARROW}
@@ -270,14 +189,16 @@ export default function BrandHome() {
           <div className="ps-workspace-grid">
             <a className="ps-workspace" href="/overview">
               <span className="ps-workspace-code">01 / RAILSYNC</span>
+              <LayeredLogo text="RailSync" as="span" className="ps-workspace-logo" />
               <strong>Plan and follow your journey</strong>
-              <span>Find trains, check running status, station boards, PNR and fares.</span>
+              <span>Find trains, running status, station boards, PNR and fares.</span>
               <span className="ps-workspace-cta">Open RailSync {ARROW}</span>
             </a>
             <a className="ps-workspace ps-workspace-care" href="/railcare?train=12952">
               <span className="ps-workspace-code">02 / RAILCARE</span>
-              <strong>Find support along the way</strong>
-              <span>Explore station health, accessibility and passenger assistance for your route.</span>
+              <LayeredLogo text="RailCare" as="span" className="ps-workspace-logo" />
+              <strong>Support along your route</strong>
+              <span>Station health, accessibility, boarding guidance and help desk.</span>
               <span className="ps-workspace-cta">Open RailCare {ARROW}</span>
             </a>
           </div>

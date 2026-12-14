@@ -8,18 +8,18 @@ const POSITION_LABELS = {
   unknown: 'Position not listed',
 };
 
-export default function BoardingGuidance({ guide, coach, stationName }) {
+export default function BoardingGuidance({ guide, coach, stationName, compact = false }) {
   if (!guide) {
     return (
       <section className="rc-board-guide rc-board-guide-empty">
         <div className="rc-board-guide-head">
-          <span className="sr-label">Coach and boarding</span>
+          <span className="sr-label">Boarding · {coach || 'Coach'}</span>
           <h2>Boarding guidance</h2>
         </div>
         <p>
-          No verified coach-position guidance is listed for {coach || 'this coach'} at{' '}
-          {stationName}. Ask station staff or the help desk for the current platform
-          position.
+          {compact
+            ? `No verified position listed for ${coach || 'this coach'} at ${stationName}.`
+            : `No verified coach-position guidance is listed for ${coach || 'this coach'} at ${stationName}. Ask station staff or the help desk for the current platform position.`}
         </p>
       </section>
     );
@@ -69,18 +69,22 @@ export default function BoardingGuidance({ guide, coach, stationName }) {
         </p>
       ) : null}
 
-      <p className="rc-board-source">
-        <Info size={13} aria-hidden="true" />
-        Source: {guide.source.name}
-        {guide.source.isSample ? ' · sample guidance' : ''}
-      </p>
+      {!compact ? (
+        <>
+          <p className="rc-board-source">
+            <Info size={13} aria-hidden="true" />
+            Source: {guide.source.name}
+            {guide.source.isSample ? ' · sample guidance' : ''}
+          </p>
 
-      <p className="rc-board-access">
-        <Accessibility size={14} aria-hidden="true" />
-        {verified
-          ? 'This guidance has been checked by an operator. Confirm the platform on the station board.'
-          : 'This guidance is illustrative. Confirm the platform and assistance point with station staff.'}
-      </p>
+          <p className="rc-board-access">
+            <Accessibility size={14} aria-hidden="true" />
+            {verified
+              ? 'This guidance has been checked by an operator. Confirm the platform on the station board.'
+              : 'This guidance is illustrative. Confirm the platform and assistance point with station staff.'}
+          </p>
+        </>
+      ) : null}
     </section>
   );
 }

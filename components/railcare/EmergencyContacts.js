@@ -18,13 +18,17 @@ export default function EmergencyContacts({ compact = false }) {
     >
       <div className="rc-emergency-head">
         <span className="sr-label">Urgent help</span>
-        <h2 id="rc-emergency-title">Contact railway staff or emergency services</h2>
+        <h2 id="rc-emergency-title">
+          {compact ? 'Helplines' : 'Contact railway staff or emergency services'}
+        </h2>
       </div>
-      <p className="rc-emergency-note">
-        For an in-train incident, tell the Train Ticket Examiner or coach attendant as
-        well as calling a helpline. Staff at the station help desk can confirm local
-        assistance.
-      </p>
+      {!compact ? (
+        <p className="rc-emergency-note">
+          For an in-train incident, tell the Train Ticket Examiner or coach attendant as
+          well as calling a helpline. Staff at the station help desk can confirm local
+          assistance.
+        </p>
+      ) : null}
       <ul className="rc-emergency-list">
         {contacts.filter(Boolean).map((contact) => {
           const Icon = ICONS[contact.icon] || ShieldAlert;
@@ -38,7 +42,7 @@ export default function EmergencyContacts({ compact = false }) {
               </span>
               <span className="rc-emergency-copy">
                 <strong>{contact.title}</strong>
-                <small>{contact.detail}</small>
+                {!compact ? <small>{contact.detail}</small> : null}
               </span>
               {contact.tel ? (
                 <a className="rc-emergency-call" href={`tel:${contact.tel}`}>
@@ -51,10 +55,12 @@ export default function EmergencyContacts({ compact = false }) {
           );
         })}
       </ul>
-      <p className="rc-emergency-foot">
-        Emergency contact guidance only. RailCare does not dispatch help or contact
-        emergency services on your behalf.
-      </p>
+      {!compact ? (
+        <p className="rc-emergency-foot">
+          Emergency contact guidance only. RailCare does not dispatch help or contact
+          emergency services on your behalf.
+        </p>
+      ) : null}
     </section>
   );
 }

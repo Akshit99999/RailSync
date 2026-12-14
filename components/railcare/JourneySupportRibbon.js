@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { matchPreferences } from '@/lib/railcare/access';
-import { coverageLabel, coverageTone } from '@/lib/railcare/coverage';
+import { coverageTone } from '@/lib/railcare/coverage';
 import { formatTime } from '@/lib/railcare/format';
 
 function stopHref(journey, stopCode) {
@@ -17,11 +17,14 @@ export default function JourneySupportRibbon({ journey, selectedStopCode, prefer
   return (
     <section className="rc-route-section" aria-labelledby="rc-route-title">
       <div className="rc-section-head">
-        <div>
-          <span className="sr-label">Journey support</span>
-          <h2 id="rc-route-title">Facilities at each stop</h2>
+        <div className="rc-route-head-meta">
+          <span className="sr-label" id="rc-route-title">
+            Route · {journey.train.number}
+          </span>
+          <span className="sr-signal" aria-hidden="true" />
+          <span className="sr-label">{journey.stops.length} halts</span>
         </div>
-        <span className="rc-section-note">Select a stop to inspect its support record</span>
+        <span className="rc-section-note">Select a stop</span>
       </div>
 
       <nav className="rc-ribbon" aria-label="Support along this journey">
@@ -32,6 +35,7 @@ export default function JourneySupportRibbon({ journey, selectedStopCode, prefer
             ? stop.facilities.filter((facility) => matchPreferences(facility, preferences).matched)
                 .length
             : 0;
+          const listed = stop.coverage ? `${stop.coverage.met}/${stop.coverage.total}` : '0/5';
           return (
             <Link
               key={stop.code}
@@ -47,16 +51,14 @@ export default function JourneySupportRibbon({ journey, selectedStopCode, prefer
                 {stop.platform ? <em> · PF {stop.platform}</em> : null}
               </span>
               <span className="rc-stop-support">
-                <span>{stop.support.medical} medical</span>
-                <span>{stop.support.accessibility} access</span>
-                <span>{stop.support.assistance} assistance</span>
+                <span>{stop.support.medical} med</span>
+                <span>{stop.support.accessibility} acc</span>
+                <span>{stop.support.assistance} help</span>
               </span>
               <span className={`rc-stop-coverage rc-stop-coverage-${tone}`}>
-                {coverageLabel(stop.coverage)}
+                {listed} listed
+                {matches ? ` · ${matches} match` : ''}
               </span>
-              {matches ? (
-                <span className="rc-stop-matches">{matches} for you</span>
-              ) : null}
             </Link>
           );
         })}

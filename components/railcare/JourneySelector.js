@@ -3,22 +3,12 @@ import { Search, TrainFront } from 'lucide-react';
 
 export default function JourneySelector({ journey, sampleTrains }) {
   return (
-    <section className="rc-selector-section" aria-labelledby="rc-selector-title">
-      <div className="rc-section-head">
-        <div>
-          <span className="sr-label">Journey lookup</span>
-          <h2 id="rc-selector-title">Choose a train and coach</h2>
-        </div>
-        <Link className="sr-textbtn" href="/railcare/directory">
-          Open the station directory
-        </Link>
-      </div>
-
+    <section className="rc-selector-section" aria-label="Journey lookup">
       <form className="rc-selector" action="/railcare" method="get">
         <label className="rc-field">
-          <span className="sr-label">Train number</span>
+          <span className="sr-label">Train</span>
           <span className="rc-field-input">
-            <TrainFront size={16} aria-hidden="true" />
+            <TrainFront size={15} aria-hidden="true" />
             <input
               name="train"
               defaultValue={journey.train.number}
@@ -26,16 +16,15 @@ export default function JourneySelector({ journey, sampleTrains }) {
               inputMode="numeric"
               maxLength={5}
               pattern="[0-9]{5}"
-              placeholder="e.g. 12952"
-              aria-describedby="rc-train-hint"
+              placeholder="12952"
+              aria-label="Five-digit train number"
               required
             />
           </span>
-          <small id="rc-train-hint">Five digits. Sample trains are listed below.</small>
         </label>
 
         <label className="rc-field">
-          <span className="sr-label">Journey date</span>
+          <span className="sr-label">Date</span>
           <input
             className="rc-text-input"
             name="date"
@@ -43,14 +32,14 @@ export default function JourneySelector({ journey, sampleTrains }) {
             placeholder="DD-MM-YYYY"
             inputMode="numeric"
             maxLength={10}
+            aria-label="Journey date DD-MM-YYYY"
             required
           />
-          <small>Use DD-MM-YYYY. The route itself is a sample timetable.</small>
         </label>
 
         <label className="rc-field">
           <span className="sr-label">Coach</span>
-          <select name="coach" defaultValue={journey.coach}>
+          <select name="coach" defaultValue={journey.coach} aria-label="Coach">
             {journey.coaches.length ? (
               journey.coaches.map((coach) => (
                 <option key={coach} value={coach}>
@@ -58,13 +47,12 @@ export default function JourneySelector({ journey, sampleTrains }) {
                 </option>
               ))
             ) : (
-              <option value="">No coach list</option>
+              <option value="">—</option>
             )}
           </select>
-          <small>Used for coach-aware boarding guidance where it exists.</small>
         </label>
 
-        <button className="rail-btn-primary rc-selector-submit" type="submit">
+        <button className="sr-btn sr-btn-primary rc-selector-submit" type="submit">
           <Search size={15} aria-hidden="true" />
           Show support
         </button>
@@ -78,15 +66,15 @@ export default function JourneySelector({ journey, sampleTrains }) {
         ))}
       </datalist>
 
-      <div className="rc-sample-trains">
-        <span className="sr-label">Sample trains</span>
+      <div className="sr-quick-trains rc-quick-trains" role="group" aria-label="Sample trains">
         {sampleTrains.map((train) => (
           <Link
             key={train.trainNumber}
             href={`/railcare?train=${train.trainNumber}&date=${journey.date}`}
+            className={`sr-quick-pill${journey.train.number === train.trainNumber ? ' is-active' : ''}`}
           >
-            <span className="rc-code">{train.trainNumber}</span>
-            {train.trainName}
+            <span className="num">{train.trainNumber}</span>
+            <span className="nm">{train.trainName.split(' ')[0]}</span>
           </Link>
         ))}
       </div>

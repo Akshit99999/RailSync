@@ -2,7 +2,6 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import PageShell from '@/components/PageShell';
 import PreferencesForm from '@/components/railcare/PreferencesForm';
-import RailCareTabs from '@/components/railcare/RailCareTabs';
 import { getCurrentUser } from '@/lib/auth/session';
 import { getPreferences } from '@/lib/railcare/preferences';
 
@@ -32,8 +31,6 @@ export default async function RailCarePreferencesPage() {
             facilities stay visible; nothing is hidden.
           </p>
         </header>
-
-        <RailCareTabs />
 
         <section className="rc-panel">
           <div className="rc-panel-head">

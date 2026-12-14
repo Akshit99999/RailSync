@@ -2,9 +2,10 @@ import { facilityState, facilityTypeLabel } from '@/lib/railcare/presentation';
 
 const PLATFORM_LABELS = ['1', '2', '3', '4', '5'];
 
-export default function FacilitySchematic({ facilities, stationName }) {
+export default function FacilitySchematic({ facilities, stationName, hideEmpty = false }) {
   const mapped = facilities.filter((facility) => facility.map);
   if (!mapped.length) {
+    if (hideEmpty) return null;
     return (
       <div className="rc-schematic-empty">
         <span className="sr-label">Station schematic</span>

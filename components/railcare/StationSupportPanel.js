@@ -12,6 +12,7 @@ export default function StationSupportPanel({
   showSchematic = true,
   showHeading = true,
   preferences = null,
+  compact = false,
 }) {
   const groups = groupFacilitiesByZone(facilities);
 
@@ -33,19 +34,26 @@ export default function StationSupportPanel({
         </div>
       ) : null}
 
-      <p className="rc-panel-sub">
-        Facilities are listed with their source and verification state. Confirm current
-        availability and location with station staff before relying on a listing.
-      </p>
+      {!compact ? (
+        <p className="rc-panel-sub">
+          Facilities are listed with their source and verification state. Confirm current
+          availability and location with station staff before relying on a listing.
+        </p>
+      ) : null}
 
       <CoverageGaps
         coverage={coverage}
         stationName={station.name}
         stationCode={station.code}
+        compact={compact}
       />
 
       {showSchematic ? (
-        <FacilitySchematic facilities={facilities} stationName={station.name} />
+        <FacilitySchematic
+          facilities={facilities}
+          stationName={station.name}
+          hideEmpty={compact}
+        />
       ) : null}
 
       {groups.length ? (
@@ -59,6 +67,7 @@ export default function StationSupportPanel({
               <FacilityRow
                 facility={facility}
                 preferences={preferences}
+                compact={compact}
                 key={facility.id}
               />
             ))}
@@ -66,22 +75,24 @@ export default function StationSupportPanel({
         ))
       ) : (
         <div className="rc-empty">
-          <strong>No RailCare facilities are listed for this station yet.</strong>
-          <span>This is a coverage gap, not confirmation that no facilities exist.</span>
+          <strong>No RailCare listings for {station.name} yet.</strong>
+          <span>This reflects RailCare records, not absence on site.</span>
         </div>
       )}
 
-      <div className="rc-panel-foot">
-        <span className="sr-label">Coverage note</span>
-        <p>
-          {coverageRecord?.note ||
-            'No coverage note is recorded for this station. Listed coverage is calculated only from active RailCare records.'}
-        </p>
-        <p className="rc-foot-note">
-          Coverage reflects RailCare listings, not an official station audit. Source and
-          verification state are shown on every facility row.
-        </p>
-      </div>
+      {!compact ? (
+        <div className="rc-panel-foot">
+          <span className="sr-label">Coverage note</span>
+          <p>
+            {coverageRecord?.note ||
+              'No coverage note is recorded for this station. Listed coverage is calculated only from active RailCare records.'}
+          </p>
+          <p className="rc-foot-note">
+            Coverage reflects RailCare listings, not an official station audit. Source and
+            verification state are shown on every facility row.
+          </p>
+        </div>
+      ) : null}
     </section>
   );
 }

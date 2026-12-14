@@ -9,9 +9,54 @@ import {
 import { matchPreferences } from '@/lib/railcare/access';
 import SourceStamp from './SourceStamp';
 
-export default function FacilityRow({ facility, preferences = null }) {
+export default function FacilityRow({ facility, preferences = null, compact = false }) {
   const state = facilityState(facility);
   const match = preferences ? matchPreferences(facility, preferences) : { matched: false, reasons: [] };
+
+  if (compact) {
+    return (
+      <article className="rc-facility rc-facility-compact" id={`facility-${facility.id}`}>
+        <div className="rc-facility-main">
+          <div className="rc-facility-title">
+            <h3>{facility.name}</h3>
+            {match.matched ? (
+              <span className="rc-for-you" title={match.reasons.join(' · ')}>
+                For you
+              </span>
+            ) : null}
+            <span className={`rc-status rc-status-${state.tone}`}>
+              <span className={`rc-dot rc-dot-${state.tone}`} aria-hidden="true" />
+              {state.label}
+            </span>
+          </div>
+
+          <p className="rc-facility-meta">
+            <span className="rc-code">{facilityTypeLabel(facility.type)}</span>
+            <span>
+              <MapPin size={12} aria-hidden="true" /> {facilityLocation(facility)}
+            </span>
+            <span>
+              <Clock3 size={12} aria-hidden="true" /> {facility.openingHours || 'Hours not listed'}
+            </span>
+          </p>
+
+          {facility.directions ? (
+            <p className="rc-directions rc-directions-compact">{facility.directions}</p>
+          ) : null}
+        </div>
+
+        <div className="rc-facility-actions">
+          <Link
+            className="rc-report-link"
+            href={`/railcare/reports/new?station=${facility.stationCode}&facility=${encodeURIComponent(facility.id)}`}
+            title="Report an issue with this facility"
+          >
+            <Flag size={11} aria-hidden="true" /> Report
+          </Link>
+        </div>
+      </article>
+    );
+  }
 
   return (
     <article className="rc-facility" id={`facility-${facility.id}`}>
