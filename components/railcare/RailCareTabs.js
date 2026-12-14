@@ -2,14 +2,13 @@
 
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { useApp } from '@/context/AppContext';
 
 const TABS = [
-  { href: '/railcare', labelKey: 'rc.tab.journey' },
-  { href: '/railcare/directory', labelKey: 'rc.tab.stations' },
-  { href: '/railcare/health', labelKey: 'rc.tab.health' },
-  { href: '/railcare/reports', labelKey: 'rc.tab.reports' },
-  { href: '/railcare/preferences', labelKey: 'rc.tab.preferences' },
+  { href: '/railcare', label: 'Journey' },
+  { href: '/railcare/directory', label: 'Stations' },
+  { href: '/railcare/health', label: 'Travel health' },
+  { href: '/railcare/reports', label: 'Reports' },
+  { href: '/railcare/preferences', label: 'Preferences' },
 ];
 
 function isActive(pathname, href) {
@@ -18,7 +17,6 @@ function isActive(pathname, href) {
 }
 
 export default function RailCareTabs() {
-  const { t } = useApp();
   const pathname = usePathname();
   const params = useSearchParams();
 
@@ -42,7 +40,7 @@ export default function RailCareTabs() {
             className={active ? 'is-active' : undefined}
             aria-current={active ? 'page' : undefined}
           >
-            {t(tab.labelKey)}
+            {tab.label}
           </Link>
         );
       })}

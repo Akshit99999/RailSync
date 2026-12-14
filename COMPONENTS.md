@@ -618,18 +618,3 @@ All RailCare pages are server components with `dynamic = 'force-dynamic'`. They 
 
 ### `hooks/useTiltCard.js`
 - Maps pointer offset to `rotateX` / `rotateY` and damps back to zero on leave.
-
----
-
-## 13. Interface Language
-
-### `lib/i18n.js`
-- **What it does**: Holds the English and Hindi strings for the shared chrome, brand home, navigation, and RailCare tab names. Exports `translate(lang, key, vars)`, `isUiLanguage()`, and `UI_LANGUAGES`.
-- **How it does it**: Looks up the key in the chosen table, falls back to English, then to the key itself. `{name}` placeholders are replaced from `vars`.
-
-### `components/UiLanguageButton.js`
-- **What it does**: One button that switches the interface between English and Hindi. The label shows the language you switch to (`हिं` or `EN`).
-- **State**: `uiLanguage`, `toggleUiLanguage`, and `t` come from `AppContext`. The choice is saved in `localStorage` (`railsync_ui_language`) and sets `<html lang>`. On change, the announcement language follows: Hindi UI sets `both` (Hindi then English), English UI sets `en`.
-- **Used in**: `app/page.js`, `components/Navbar.js`, and `components/SiteChrome.js`.
-
-Not translated yet: tool results, forms, RailCare records and articles, and admin screens.

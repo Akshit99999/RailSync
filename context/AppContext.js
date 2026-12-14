@@ -1,17 +1,13 @@
 'use client';
 
-import { createContext, useContext, useMemo, useState, useEffect } from 'react';
+import { createContext, useContext, useState, useEffect } from 'react';
 import { isAudioEnabled, toggleAudio as toggleAudioUtil, announceTrain } from '@/lib/audio-chime';
-import { isUiLanguage, translate } from '@/lib/i18n';
 
 const AppContext = createContext(null);
 
 export function AppProvider({ children }) {
   // Preferred announcement language: 'hi' | 'en' | 'both'
   const [language, setLanguage] = useState('both');
-
-  // Interface language: 'en' | 'hi'. Announcements follow it.
-  const [uiLanguage, setUiLanguage] = useState('en');
 
   // Audio mute/unmute state
   const [audioActive, setAudioActive] = useState(true);
@@ -40,12 +36,9 @@ export function AppProvider({ children }) {
       // 1. Audio
       setAudioActive(isAudioEnabled());
 
-      // 2. Language. If no announcement choice is stored, follow the interface language.
+      // 2. Language
       const storedLang = localStorage.getItem('railsync_language');
-      const storedUiLang = localStorage.getItem('railsync_ui_language');
-      const uiLang = isUiLanguage(storedUiLang) ? storedUiLang : 'en';
-      if (isUiLanguage(storedUiLang)) setUiLanguage(uiLang);
-      setLanguage(storedLang || (uiLang === 'hi' ? 'both' : 'en'));
+      if (storedLang) setLanguage(storedLang);
 
       // 3. Watchlist
       const storedWatchlist = localStorage.getItem('railsync_watchlist');
@@ -70,30 +63,6 @@ export function AppProvider({ children }) {
       console.warn('Storage initialization warning:', err);
     }
   }, []);
-
-  // Keep the document language and announcement language in step with the interface.
-  useEffect(() => {
-    document.documentElement.setAttribute('lang', uiLanguage);
-  }, [uiLanguage]);
-
-  const t = useMemo(() => (key, vars) => translate(uiLanguage, key, vars), [uiLanguage]);
-
-  const changeUiLanguage = (next) => {
-    if (!isUiLanguage(next) || next === uiLanguage) return;
-    setUiLanguage(next);
-    try {
-      localStorage.setItem('railsync_ui_language', next);
-    } catch {}
-    // Announcements follow the switch: Hindi UI speaks Hindi then English.
-    const nextAnnouncement = next === 'hi' ? 'both' : 'en';
-    setLanguage(nextAnnouncement);
-    try {
-      localStorage.setItem('railsync_language', nextAnnouncement);
-    } catch {}
-    addToast(translate(next, 'ui.setTo', { lang: next === 'hi' ? 'हिंदी' : 'English' }), 'info');
-  };
-
-  const toggleUiLanguage = () => changeUiLanguage(uiLanguage === 'hi' ? 'en' : 'hi');
 
   // Language toggle
   const cycleLanguage = () => {
@@ -200,10 +169,6 @@ export function AppProvider({ children }) {
         // Config
         language,
         cycleLanguage,
-        uiLanguage,
-        setUiLanguage: changeUiLanguage,
-        toggleUiLanguage,
-        t,
         audioActive,
         toggleAudio,
         // Drawer

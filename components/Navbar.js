@@ -26,22 +26,21 @@ import { useTheme } from './ThemeProvider';
 import { useCartStore } from '@/store/useCartStore';
 import { useApp } from '@/context/AppContext';
 import { useAuth } from '@/components/AuthProvider';
-import UiLanguageButton from '@/components/UiLanguageButton';
 import WatchlistDrawer from './WatchlistDrawer';
 
 const navItems = [
-  { id: 'search', labelKey: 'nav.findTrains', icon: Search },
-  { id: 'live', labelKey: 'nav.live', icon: Activity },
-  { id: 'station-board', labelKey: 'nav.stationBoard', icon: LayoutGrid },
-  { id: 'pnr', labelKey: 'nav.pnr', icon: Ticket },
-  { id: 'fare-calculator', labelKey: 'nav.fares', icon: Calculator },
+  { id: 'search', label: 'Find trains', icon: Search },
+  { id: 'live', label: 'Running status', icon: Activity },
+  { id: 'station-board', label: 'Station board', icon: LayoutGrid },
+  { id: 'pnr', label: 'PNR status', icon: Ticket },
+  { id: 'fare-calculator', label: 'Fares', icon: Calculator },
 ];
 
 export default function Navbar({ activeTab, setActiveTab, onOpenApiKeyModal, onTrackTrain }) {
   const { theme, toggleTheme, mounted } = useTheme();
   const { user } = useAuth();
   const canOperate = user?.permissions?.includes('operations.view');
-  const { setEmergencyDrawerOpen, watchlist, savedPnrs, language, cycleLanguage, t } = useApp();
+  const { setEmergencyDrawerOpen, watchlist, savedPnrs, language, cycleLanguage } = useApp();
   const { items: cartItems, setCartOpen } = useCartStore();
   const [apiConfigured, setApiConfigured] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -92,30 +91,29 @@ export default function Navbar({ activeTab, setActiveTab, onOpenApiKeyModal, onT
         </Link>
 
         <nav className="primary-nav" aria-label="Main navigation">
-          <button type="button" className={`nav-link ${activeTab === 'home' ? 'is-active' : ''}`} aria-current={activeTab === 'home' ? 'page' : undefined} onClick={() => navigate('home')}>{t('nav.overview')}</button>
-          <Link className="nav-link landing-nav-link" href="/">{t('nav.brandHome')}</Link>
-          {navItems.map(({ id, labelKey }) => (
+          <button type="button" className={`nav-link ${activeTab === 'home' ? 'is-active' : ''}`} aria-current={activeTab === 'home' ? 'page' : undefined} onClick={() => navigate('home')}>Overview</button>
+          <Link className="nav-link landing-nav-link" href="/">Brand home</Link>
+          {navItems.map(({ id, label }) => (
             <button type="button" key={id} className={`nav-link ${activeTab === id ? 'is-active' : ''}`} aria-current={activeTab === id ? 'page' : undefined} onClick={() => navigate(id)}>
-              {t(labelKey)}
+              {label}
             </button>
           ))}
-          <Link className="nav-link" href="/railcare">{t('nav.railcare')}</Link>
+          <Link className="nav-link" href="/railcare">RailCare</Link>
           {canOperate ? (
-            <Link className="nav-link" href="/operations">{t('nav.operations')}</Link>
+            <Link className="nav-link" href="/operations">Operations</Link>
           ) : null}
         </nav>
 
         <div className="header-actions">
           <button type="button" className="source-button" onClick={onOpenApiKeyModal} aria-label={apiConfigured ? 'RailKit provider key is configured. Open data settings.' : 'Sample data is active. Open data settings.'} title="Configure the RailKit data provider">
             <span className={`source-dot ${apiConfigured ? 'is-configured' : ''}`} />
-            <span className="source-label-desktop">{apiConfigured ? t('header.providerKeySet') : t('header.sampleData')}</span>
-            <span className="source-label-mobile">{apiConfigured ? t('header.keySet') : t('header.sample')}</span>
+            <span className="source-label-desktop">{apiConfigured ? 'Provider key set' : 'Sample data'}</span>
+            <span className="source-label-mobile">{apiConfigured ? 'Key set' : 'Sample'}</span>
           </button>
-          <UiLanguageButton />
-          <button type="button" className="header-icon-button audio-button" onClick={handleAudioToggle} aria-label={audioActive ? t('header.muteAnnouncements') : t('header.enableAnnouncements')} title={audioActive ? t('header.muteAnnouncements') : t('header.enableAnnouncements')}>
+          <button type="button" className="header-icon-button audio-button" onClick={handleAudioToggle} aria-label={audioActive ? 'Mute railway announcements' : 'Enable railway announcements'} title={audioActive ? 'Mute railway announcements' : 'Enable railway announcements'}>
             {audioActive ? <Volume2 size={17} /> : <VolumeX size={17} />}
           </button>
-          <button type="button" className="language-button" onClick={cycleLanguage} aria-label={`${t('header.announcements')}: ${language}`} title="Change announcement language">
+          <button type="button" className="language-button" onClick={cycleLanguage} aria-label={`Announcement language: ${language}`} title="Change announcement language">
             {language}
           </button>
           <button type="button" className="header-icon-button" onClick={() => setIsWatchlistOpen(true)} aria-label={`Saved items: ${watchlist.length + savedPnrs.length}`} title="Saved trains and PNRs">
@@ -136,7 +134,7 @@ export default function Navbar({ activeTab, setActiveTab, onOpenApiKeyModal, onT
           <button type="button" className="emergency-button" onClick={() => setEmergencyDrawerOpen(true)} title="RailMadad emergency helpline">
             139 <span>Help</span>
           </button>
-          <Link className="header-icon-button account-button" href={user ? '/account' : '/login'} aria-label={user ? `${t('nav.account')}: ${user.fullName}` : t('nav.signIn')} title={user ? t('nav.account') : t('nav.signIn')}>
+          <Link className="header-icon-button account-button" href={user ? '/account' : '/login'} aria-label={user ? `Account for ${user.fullName}` : 'Sign in'} title={user ? 'Your account' : 'Sign in'}>
             <UserRound size={17} />
           </Link>
           <button type="button" className="mobile-menu-button" onClick={() => setMobileMenuOpen((open) => !open)} aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={mobileMenuOpen}>
@@ -147,33 +145,32 @@ export default function Navbar({ activeTab, setActiveTab, onOpenApiKeyModal, onT
 
       {mobileMenuOpen && (
         <div className="mobile-nav-panel">
-          <button type="button" className={`nav-link ${activeTab === 'home' ? 'is-active' : ''}`} aria-current={activeTab === 'home' ? 'page' : undefined} onClick={() => navigate('home')}>{t('nav.overview')}</button>
-          <a className="nav-link landing-nav-link" href="/welcome" onClick={() => setMobileMenuOpen(false)}>{t('nav.welcome')}</a>
-          {navItems.map(({ id, labelKey, icon: Icon }) => (
+          <button type="button" className={`nav-link ${activeTab === 'home' ? 'is-active' : ''}`} aria-current={activeTab === 'home' ? 'page' : undefined} onClick={() => navigate('home')}>Overview</button>
+          <a className="nav-link landing-nav-link" href="/welcome" onClick={() => setMobileMenuOpen(false)}>Welcome</a>
+          {navItems.map(({ id, label, icon: Icon }) => (
             <button type="button" key={id} className={`nav-link ${activeTab === id ? 'is-active' : ''}`} aria-current={activeTab === id ? 'page' : undefined} onClick={() => navigate(id)}>
-              <Icon size={16} />{t(labelKey)}
+              <Icon size={16} />{label}
             </button>
           ))}
           <Link className="nav-link" href="/railcare" onClick={() => setMobileMenuOpen(false)}>
-            <Activity size={16} />{t('nav.railcare')}
+            <Activity size={16} />RailCare
           </Link>
           {canOperate ? (
             <Link className="nav-link" href="/operations" onClick={() => setMobileMenuOpen(false)}>
-              <Gauge size={16} />{t('nav.operations')}
+              <Gauge size={16} />Operations
             </Link>
           ) : null}
           <Link className="nav-link" href={user ? '/account' : '/login'} onClick={() => setMobileMenuOpen(false)}>
-            <UserRound size={16} />{user ? t('nav.account') : t('nav.signIn')}
+            <UserRound size={16} />{user ? 'Account' : 'Sign in'}
           </Link>
           <button type="button" className="mobile-control-button" onClick={handleAudioToggle}>
             {audioActive ? <Volume2 size={16} /> : <VolumeX size={16} />}
-            {audioActive ? t('header.muteShort') : t('header.enableShort')}
+            {audioActive ? 'Mute announcements' : 'Enable announcements'}
           </button>
           <button type="button" className="mobile-control-button" onClick={() => setEmergencyDrawerOpen(true)}>
-            139 · {t('header.help')}
+            139 · RailMadad help
           </button>
-          <button type="button" className="mobile-language-button" onClick={cycleLanguage}>{t('header.announcements')}: {language}</button>
-          <UiLanguageButton className="mobile-control-button" showFull />
+          <button type="button" className="mobile-language-button" onClick={cycleLanguage}>Announcements: {language}</button>
         </div>
       )}
 

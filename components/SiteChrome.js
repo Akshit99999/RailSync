@@ -22,7 +22,6 @@ import {
 import { useAuth } from '@/components/AuthProvider';
 import { useApp } from '@/context/AppContext';
 import RoleBadge from '@/components/auth/RoleBadge';
-import UiLanguageButton from '@/components/UiLanguageButton';
 import ThemeToggleButton from '@/components/ThemeToggleButton';
 import RailwayScene3D from '@/components/RailwayScene3D';
 import EmergencyDrawer from '@/components/EmergencyDrawer';
@@ -51,11 +50,11 @@ function subscribeDepth(listener) {
 }
 
 const RAILCARE_LINKS = [
-  { href: '/railcare', labelKey: 'rc.tab.journey', Icon: Compass, exact: true },
-  { href: '/railcare/directory', labelKey: 'rc.tab.stations', Icon: MapPin },
-  { href: '/railcare/health', labelKey: 'rc.tab.health', Icon: BookOpenCheck },
-  { href: '/railcare/reports', labelKey: 'rc.tab.reports', Icon: FileText },
-  { href: '/railcare/preferences', labelKey: 'rc.tab.preferences', Icon: SlidersHorizontal },
+  { href: '/railcare', label: 'Journey', Icon: Compass, exact: true },
+  { href: '/railcare/directory', label: 'Stations', Icon: MapPin },
+  { href: '/railcare/health', label: 'Travel health', Icon: BookOpenCheck },
+  { href: '/railcare/reports', label: 'Reports', Icon: FileText },
+  { href: '/railcare/preferences', label: 'Preferences', Icon: SlidersHorizontal },
 ];
 
 function isNavActive(pathname, href, exact = false) {
@@ -70,7 +69,6 @@ function RailCareNavLinks({
   mobile = false,
   onNavigate,
 }) {
-  const { t } = useApp();
   const params = useSearchParams();
   const journeyParams = new URLSearchParams();
   ['train', 'date', 'coach', 'stop'].forEach((key) => {
@@ -86,7 +84,7 @@ function RailCareNavLinks({
         {mobile ? <TrainFront size={iconSize} aria-hidden="true" /> : null}
         RailSync
       </Link>
-      {RAILCARE_LINKS.map(({ href, labelKey, Icon, exact }) => {
+      {RAILCARE_LINKS.map(({ href, label, Icon, exact }) => {
         const active = isNavActive(pathname, href, exact);
         const target = query ? `${href}?${query}` : href;
         return (
@@ -98,7 +96,7 @@ function RailCareNavLinks({
             onClick={onNavigate}
           >
             {mobile ? <Icon size={iconSize} aria-hidden="true" /> : null}
-            {t(labelKey)}
+            {label}
           </Link>
         );
       })}
@@ -108,7 +106,7 @@ function RailCareNavLinks({
           href="/operations/railcare"
           onClick={onNavigate}
         >
-          <Gauge size={iconSize} aria-hidden="true" /> {t('nav.review')}
+          <Gauge size={iconSize} aria-hidden="true" /> Review
         </Link>
       ) : null}
       {canAdminCare ? (
@@ -117,7 +115,7 @@ function RailCareNavLinks({
           href="/admin/railcare"
           onClick={onNavigate}
         >
-          <ShieldCheck size={iconSize} aria-hidden="true" /> {t('nav.careAdmin')}
+          <ShieldCheck size={iconSize} aria-hidden="true" /> Care admin
         </Link>
       ) : null}
     </>
@@ -125,16 +123,15 @@ function RailCareNavLinks({
 }
 
 function RailCareNavFallback({ mobile = false }) {
-  const { t } = useApp();
   return (
     <>
       <Link className="nav-link" href="/overview">
         RailSync
       </Link>
-      {RAILCARE_LINKS.map(({ href, labelKey, Icon }) => (
+      {RAILCARE_LINKS.map(({ href, label, Icon }) => (
         <Link key={href} className="nav-link" href={href}>
           {mobile ? <Icon size={16} aria-hidden="true" /> : null}
-          {t(labelKey)}
+          {label}
         </Link>
       ))}
     </>
@@ -144,7 +141,7 @@ function RailCareNavFallback({ mobile = false }) {
 export default function SiteChrome({ user: serverUser = null, children }) {
   const pathname = usePathname() || '';
   const { user: clientUser } = useAuth();
-  const { setEmergencyDrawerOpen, t } = useApp();
+  const { setEmergencyDrawerOpen } = useApp();
   const user = clientUser || serverUser;
   const canOperate = user?.permissions?.includes('operations.view');
   const canAdmin = user?.permissions?.includes('admin.users.read');
@@ -178,21 +175,21 @@ export default function SiteChrome({ user: serverUser = null, children }) {
         href="/overview"
         onClick={mobile ? closeMobileNav : undefined}
       >
-        {t('nav.overview')}
+        Overview
       </Link>
       <Link
         className={`nav-link${isNavActive(pathname, '/welcome') ? ' is-active' : ''}`}
         href="/welcome"
         onClick={mobile ? closeMobileNav : undefined}
       >
-        {t('nav.welcome')}
+        Welcome
       </Link>
       <Link
         className={`nav-link${isRailCare ? ' is-active' : ''}`}
         href="/railcare"
         onClick={mobile ? closeMobileNav : undefined}
       >
-        <HeartPulse size={mobile ? 16 : 14} aria-hidden="true" /> {t('nav.railcare')}
+        <HeartPulse size={mobile ? 16 : 14} aria-hidden="true" /> RailCare
       </Link>
       {canOperate ? (
         <Link
@@ -200,7 +197,7 @@ export default function SiteChrome({ user: serverUser = null, children }) {
           href="/operations"
           onClick={mobile ? closeMobileNav : undefined}
         >
-          <Gauge size={mobile ? 16 : 14} aria-hidden="true" /> {t('nav.operations')}
+          <Gauge size={mobile ? 16 : 14} aria-hidden="true" /> Operations
         </Link>
       ) : null}
       {canAdmin ? (
@@ -209,7 +206,7 @@ export default function SiteChrome({ user: serverUser = null, children }) {
           href="/admin/users"
           onClick={mobile ? closeMobileNav : undefined}
         >
-          <ShieldCheck size={mobile ? 16 : 14} aria-hidden="true" /> {t('nav.admin')}
+          <ShieldCheck size={mobile ? 16 : 14} aria-hidden="true" /> Admin
         </Link>
       ) : null}
     </>
@@ -262,7 +259,6 @@ export default function SiteChrome({ user: serverUser = null, children }) {
               <Box size={16} />
               <span className="depth-3d-tag">3D</span>
             </button>
-            <UiLanguageButton />
             <ThemeToggleButton />
             <button
               type="button"
@@ -279,9 +275,9 @@ export default function SiteChrome({ user: serverUser = null, children }) {
                 <RoleBadge role={user.role} className="account-chip-role" />
               </Link>
             ) : (
-              <Link className="source-button" href="/login" aria-label={t('nav.signIn')}>
+              <Link className="source-button" href="/login" aria-label="Sign in">
                 <LogIn size={15} aria-hidden="true" />
-                <span className="source-label-desktop">{t('nav.signIn')}</span>
+                <span className="source-label-desktop">Sign in</span>
               </Link>
             )}
             <button
@@ -319,7 +315,7 @@ export default function SiteChrome({ user: serverUser = null, children }) {
                 setEmergencyDrawerOpen(true);
               }}
             >
-              139 {t('header.help')}
+              139 Help
             </button>
           </div>
         ) : null}
@@ -331,10 +327,12 @@ export default function SiteChrome({ user: serverUser = null, children }) {
         <div className="app-footer-inner">
           <span>{isRailCare ? 'RailCare' : 'RailSync'}</span>
           <span>
-            {isRailCare ? t('site.taglineRailCare') : t('site.taglineRailSync')}
+            {isRailCare
+              ? 'Journey-aware passenger support'
+              : 'Railway information and journey tools'}
           </span>
-          <span>{t('site.demoNote')}</span>
-          <Link href="/">{t('nav.brandHome')}</Link>
+          <span>Demonstration project · verify journey details with the official source</span>
+          <Link href="/">Brand home</Link>
         </div>
       </footer>
 

@@ -199,13 +199,7 @@ Seeded facilities are `is_sample = 1` and unverified. A report never changes a p
 - Admin pages for users and role changes (`/admin/users`), the audit log (`/admin/audit`), and RailCare administration (`/admin/railcare`).
 - Login throttling is stored in MySQL. Role changes and moderation actions write to `audit_log`.
 
-### 13. 🌐 Bilingual Interface and Announcements
-- One control switches the interface between **English** and **हिंदी** in the brand home, RailSync header, and RailCare chrome. The choice is saved in `localStorage` (`railsync_ui_language`) and sets `<html lang>`.
-- Announced messages follow the switch: Hindi UI speaks **Hindi then English**; English UI speaks English.
-- The dictionary is `lib/i18n.js`. It covers the shared chrome, brand home, navigation, and RailCare tab names. Tool results, forms, RailCare records, articles, and admin screens stay in English for now.
-- The existing `hi` / `en` / `both` control stays as a manual override for announcements.
-
-### 14. ⚡ Retained Motion Components (`components/StereoscopicTitle.js`, `components/RandomLogoArrival.js`)
+### 13. ⚡ Retained Motion Components (`components/StereoscopicTitle.js`, `components/RandomLogoArrival.js`)
 - Dual-layer editorial typography with an offset overprint shadow, GSAP spring pop, pointer parallax, and trajectory entry for the locomotive brandmark.
 - These components are not mounted by any current route. The layered wordmark (`components/LayeredLogo.js`) is the current brand treatment.
 
