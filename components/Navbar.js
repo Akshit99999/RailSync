@@ -21,7 +21,7 @@ import {
   VolumeX,
   X,
 } from 'lucide-react';
-import { isAudioEnabled, playRailwayChime, toggleAudio } from '@/lib/audio-chime';
+import { isAudioEnabled, playTrainHorn, toggleAudio } from '@/lib/audio-chime';
 import { useTheme } from './ThemeProvider';
 import { useCartStore } from '@/store/useCartStore';
 import { useApp } from '@/context/AppContext';
@@ -65,7 +65,8 @@ export default function Navbar({ activeTab, setActiveTab, onOpenApiKeyModal, onT
   const handleAudioToggle = () => {
     const enabled = toggleAudio();
     setAudioActive(enabled);
-    if (enabled) playRailwayChime();
+    // Turning sound on greets you with the classic twin-tone horn.
+    if (enabled) playTrainHorn();
   };
 
   const handle3DToggle = () => {

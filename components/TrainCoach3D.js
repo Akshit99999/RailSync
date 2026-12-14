@@ -15,7 +15,7 @@ import {
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
-import { playRailwayChime } from '@/lib/audio-chime';
+import { playTrainHorn } from '@/lib/audio-chime';
 
 const CAMERA_PRESETS = [
   {
@@ -750,9 +750,9 @@ export default function TrainCoach3D({ className = 'sr-orb', trainNumber = '1295
           </button>
           <button
             type="button"
-            onClick={() => playRailwayChime()}
-            title="Play railway guard chime"
-            aria-label="Play railway guard chime"
+            onClick={() => playTrainHorn()}
+            title="Play train horn"
+            aria-label="Play train horn"
           >
             <Volume2 size={13} />
           </button>

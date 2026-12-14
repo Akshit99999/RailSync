@@ -178,6 +178,7 @@ Seeded facilities are `is_sample = 1` and unverified. A report never changes a p
   - Tone 3: **D5** (587.33 Hz)
   - Tone 4: **G5** (783.99 Hz, sustained bell decay)
 - **Bilingual Text-to-Speech Voice Engine**: Browser-native Web Speech API (`window.speechSynthesis`) speaking authentic Indian Railway announcements in Hindi and English.
+- **Classic Train Horn**: `playTrainHorn()` synthesizes a twin-tone electric horn with two blasts. The header sound button and the 3D coach panel button play it. No audio files are used.
 
 ### 10. 🆘 RailMadad 139 Emergency Helpline Desk (`components/EmergencyDrawer.js`)
 - Slide-over drawer with one-click copy and quick dial for emergency numbers:
