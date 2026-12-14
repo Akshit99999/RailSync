@@ -189,16 +189,14 @@ export default function BrandHome() {
           <div className="ps-workspace-grid">
             <a className="ps-workspace" href="/overview">
               <span className="ps-workspace-code">01 / RAILSYNC</span>
-              <LayeredLogo text="RailSync" as="span" className="ps-workspace-logo" />
               <strong>Plan and follow your journey</strong>
-              <span>Find trains, running status, station boards, PNR and fares.</span>
+              <span>Find trains, check running status, station boards, PNR and fares.</span>
               <span className="ps-workspace-cta">Open RailSync {ARROW}</span>
             </a>
             <a className="ps-workspace ps-workspace-care" href="/railcare?train=12952">
               <span className="ps-workspace-code">02 / RAILCARE</span>
-              <LayeredLogo text="RailCare" as="span" className="ps-workspace-logo" />
-              <strong>Support along your route</strong>
-              <span>Station health, accessibility, boarding guidance and help desk.</span>
+              <strong>Find support along the way</strong>
+              <span>Explore station health, accessibility and passenger assistance for your route.</span>
               <span className="ps-workspace-cta">Open RailCare {ARROW}</span>
             </a>
           </div>
