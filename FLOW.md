@@ -24,7 +24,9 @@ This document is the master operational flow manual for **RailSync**. It maps ev
     - [Scroll Progress & Scroll-to-Top Flow](#scroll-progress--scroll-to-top-flow)
 12. [Hardware Audio & Bilingual Speech Synthesis Flow](#12-hardware-audio--bilingual-speech-synthesis-flow)
 13. [Resilience & Fallback Simulation Decision Flow](#13-resilience--fallback-simulation-decision-flow)
-14. [DBMS Relational Transaction & Query Pipeline](#14-dbms-relational-transaction--query-pipeline)
+14. [MySQL Transaction & Query Pipeline](#14-mysql-transaction--query-pipeline)
+15. [Sign-in, Session & Permission Flow](#15-sign-in-session--permission-flow)
+16. [RailCare Journey, Report & Review Flow](#16-railcare-journey-report--review-flow)
 
 ---
 
@@ -34,45 +36,46 @@ When a user visits RailSync, the browser executes the following boot sequence:
 
 ```mermaid
 flowchart TD
-    A["User requests URL (e.g., /?tab=live&train=12952)"] --> B["HTML Head parses inline Theme Script"]
-    B --> C{"Check URL query or localStorage"}
-    C -->|"theme === 'light'"| D["Remove .dark, Add .light to documentElement"]
-    C -->|"theme === 'dark' (Default)"| E["Add .dark to documentElement"]
+    A["User requests a URL (e.g., /overview?tab=live&train=12952)"] --> B["HTML head runs the inline theme script"]
+    B --> C{"Check ?theme= or localStorage"}
+    C -->|"light (default)"| D["Add .light to documentElement"]
+    C -->|"dark"| E["Add .dark to documentElement"]
     D --> F["Render RootLayout (app/layout.js)"]
     E --> F
-    F --> G["Mount CustomCursor (components/CustomCursor.js)"]
-    F --> H["Mount ThemeProvider (components/ThemeProvider.js)"]
-    H --> I["Mount AppProvider (context/AppContext.js)"]
-    I --> J["Render Page Shell (app/page.js)"]
-    J --> K["Hydrate URL query params (?tab, ?train)"]
-    J --> L["Start SignalField Canvas Loop (components/SignalField.js)"]
-    J --> M["Mount Top Scroll Progress Bar & Floating Top Button"]
+    F --> G["Mount ThemeProvider"]
+    G --> H["Mount AuthProvider, then fetch /api/auth/session"]
+    H --> I["Mount AppProvider"]
+    I --> J["Mount Spatial3DEngine (Three.js scene)"]
+    J --> K{"Which route?"}
+    K -->|"/"| L["Brand home: two workspace entries"]
+    K -->|"/overview"| M["RailSync workspace: hydrate ?tab and ?train"]
+    K -->|"/railcare/*"| N["RailCare server component: read session, query MySQL"]
 ```
 
 ### Step-by-Step Execution:
-1. **Zero-FOUC Theme Resolution**: The inline `<script>` in `app/layout.js` executes synchronously before HTML body rendering. It inspects `?theme=` query parameters, falls back to `localStorage.getItem('railsync_theme')`, and immediately applies `.dark` or `.light` to `<html>`.
-2. **Global Wrappers**: `ThemeProvider` and `AppProvider` wrap the application, initializing global toast arrays, saved train watchlists, language state, and audio chimes.
-3. **SPA State Hydration**: `app/page.js` runs `useEffect` on mount to extract `tab` and `train` query parameters and set the active view accordingly.
+1. **Zero-FOUC Theme Resolution**: The inline `<script>` in `app/layout.js` runs before paint. It reads `?theme=` or `localStorage.getItem('railsync_theme')` and applies `.light` or `.dark` to `<html>`. The default is light.
+2. **Global Wrappers**: `ThemeProvider` → `AuthProvider` → `AppProvider`. `AuthProvider` loads the session from `/api/auth/session` on mount. `AppProvider` initializes toasts, the watchlist, saved PNRs, language, and audio.
+3. **Route Split**: `/` is the brand home. `/overview` is the RailSync workspace and hydrates `?tab` and `?train` on mount. RailCare, operations, admin, and account pages are server components that read the session and query MySQL before render, so a signed-out or denied user is redirected on the server.
 
 ---
 
 ## 2. SPA Navigation & URL State Synchronization Flow
 
-RailSync functions as a client-side Single Page Application with deep-linked state synchronization.
+The RailSync workspace (`/overview`) is a client-side SPA shell with deep-linked state. The RailCare, operations, admin, and account workspaces use separate routes with server components.
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor User
-    participant Nav as Navbar / HomePage Button
-    participant Page as app/page.js (State Orchestrator)
+    participant Nav as Navbar / Workspace Link
+    participant Page as app/overview/page.js (State Orchestrator)
     participant History as window.history / URL bar
     participant View as Active Tab Component
 
     User->>Nav: Click Navigation Tab (e.g. "Station Board")
     Nav->>Page: handleTabChange('station-board')
     Page->>Page: setActiveTab('station-board')
-    Page->>History: window.history.pushState({}, '', '/?tab=station-board')
+    Page->>History: window.history.pushState({}, '', '/overview?tab=station-board')
     Page->>View: Mount <StationBoard />
     Note over User,History: Browser Back/Forward Navigation
     User->>History: Click Browser "Back" Button
@@ -388,25 +391,84 @@ flowchart TD
 
 ---
 
-## 14. DBMS Relational Transaction & Query Pipeline
+## 14. MySQL Transaction & Query Pipeline
 
-How the relational schema in [`db/schema.sql`](file:///Users/akshit/Desktop/coding/fee%20and%20dbms%20project/db/schema.sql) coordinates data across 3NF tables:
+The schema in [`db/schema.sql`](db/schema.sql) is MySQL 8 only. Connections come from the pool in `lib/mysql.js` (`query()` and `withTransaction()`).
 
 ```mermaid
 sequenceDiagram
     autonumber
-    participant App as RailSync Engine
-    participant Stations as stations (Table)
-    participant Trains as trains (Table)
-    participant Halts as train_schedules (Table)
-    participant Bookings as bookings (Table)
-    participant Passengers as passengers (Table)
+    participant App as Server Page / Route Handler
+    participant Pool as lib/mysql.js
+    participant Users as users / roles / permissions
+    participant RailCare as railcare_* tables
+    participant Audit as audit_log
 
-    App->>Stations: SELECT * FROM stations WHERE station_code IN ('NDLS', 'MMCT')
-    App->>Trains: SELECT * FROM trains WHERE train_number = '12952'
-    App->>Halts: SELECT * FROM train_schedules WHERE train_number = '12952' ORDER BY stop_number ASC
-    Note over App,Halts: Resolves full permanent way route corridor
-    App->>Bookings: INSERT INTO bookings (pnr_number, train_number, from_station, to_station, fare)
-    App->>Passengers: INSERT INTO passengers (pnr_number, name, coach, berth, status)
-    Note over Bookings,Passengers: Foreign Key constraint enforces referential integrity
+    App->>Pool: query() or withTransaction()
+    Pool->>Users: Read the signed-in user, role, and permissions
+    Note over Pool,Users: Session lookup by token hash, then permission check
+    App->>RailCare: SELECT facility, tags, source, coverage, guide
+    Note over App,RailCare: RailCare pages read on the server; failures show a retry panel
+    App->>RailCare: UPDATE facility status and verification in a transaction
+    App->>Audit: INSERT audit_log row in the same transaction
+    Note over RailCare,Audit: A resolution never changes public data without an audit row
 ```
+
+---
+
+## 15. Sign-in, Session & Permission Flow
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor User
+    participant Form as LoginForm / RegisterForm
+    participant API as /api/auth/*
+    participant Lib as lib/auth/*
+    participant DB as MySQL
+
+    User->>Form: Submit credentials
+    Form->>API: POST /api/auth/login or /api/auth/register
+    API->>Lib: Check throttle bucket and validate input
+    Lib->>DB: SELECT user, role, permissions, throttle row
+    API->>Lib: Hash or verify the password (bcrypt)
+    alt Success
+        Lib->>DB: INSERT auth_sessions (token hash, 7-day expiry)
+        API-->>Form: Set railsync_session cookie, 200 OK
+        Form->>Form: refresh() then follow ?next=
+    else Bad credentials or throttled
+        Lib->>DB: Increment bucket, write audit event
+        API-->>Form: 401 or 429 with a message
+    end
+    Note over User,DB: Protected pages use requirePermission() and redirect to /login or /access-denied
+```
+
+---
+
+## 16. RailCare Journey, Report & Review Flow
+
+```mermaid
+flowchart TD
+    A["Open /railcare?train=12952&date=...&coach=B2"] --> B["Server: getJourney() builds the route from lib/railkit.js"]
+    B --> C["Read facilities and boarding guide from MySQL"]
+    C --> D{"Signed in?"}
+    D -->|Yes| E["Read the owner's preferences and match facility tags"]
+    D -->|No| F["Show public facilities only"]
+    E --> G["Render For you markers, checklist and quick-help card"]
+    F --> G
+    G --> H["Passenger submits a report"]
+    H --> I["INSERT railcare_reports with status = unverified"]
+    I --> J["Operator opens /operations/railcare"]
+    J --> K{"Review decision"}
+    K -->|Resolve| L["Update facility status and verified_by in a transaction"]
+    K -->|Reject| M["Set status = rejected with a note"]
+    L --> N["Write audit_log event"]
+    M --> N
+    N --> O["Public station page now shows the new state"]
+```
+
+Key rules:
+- Seeded rows are `is_sample = TRUE` and unverified. The UI says so until an operator verifies the record.
+- A report never changes a public record on its own.
+- Preferences are read only for the owner. They never enter public API responses, URLs, or share cards.
+- The quick-help card has exactly four facts: train, coach, next stop, and journey date. No copy is stored.

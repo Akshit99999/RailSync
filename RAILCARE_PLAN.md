@@ -1,7 +1,21 @@
 # RailCare — Implementation Plan
 
-**Status:** proposed, ready to build
+**Status:** implemented. This page is kept as the build record.
 **Product line:** a journey-aware passenger-support hub connecting health, accessibility, and station assistance to the route and coach a passenger is using.
+
+## Delivered outcome
+
+The plan was built. Current state of the codebase:
+
+- `/railcare` is a server-rendered journey desk with route support, stop support, a checklist, boarding guidance, a quick-help card, and report entry points.
+- The seven `railcare_*` tables exist in `db/schema.sql` and are seeded by `db/seed-railcare.sql`. Every seeded row is `is_sample = TRUE` and unverified.
+- Access is enforced on the server with `lib/auth/authorize.js`: public browsing, `railcare.preferences.manage` for preferences, `railcare.reports.review` for the operator queue, and `railcare.facilities.manage` for administration.
+- The operator queue is `/operations/railcare`; administration is `/admin/railcare` with Overview, Facilities, Sources, Coverage, Moderation, and Audit tabs.
+- The demo account script is `scripts/demo-accounts.mjs` (`npm run db:demo`), not `scripts/db-demo.mjs`.
+- The travel-health library ships with reviewed static articles in `lib/railcare/articles.js`.
+- RailCare is its own workspace with five tabs (Journey, Stations, Travel health, Reports, Preferences) and shared chrome in `components/SiteChrome.js`.
+
+Differences from the plan below: the operator queue is a single page with a report detail panel rather than a separate detail route, and RailCare administration lives in tabs on one page instead of separate admin routes.
 
 ---
 

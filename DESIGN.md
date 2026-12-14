@@ -2,27 +2,28 @@
 name: RailSync
 description: A clear, paper-grounded railway timetable for finding and following Indian train services.
 colors:
-  railway-blue: "#203b53"
-  railway-blue-dark: "#203b53"
-  canvas-paper: "#f3f1eb"
-  canvas-night: "#172331"
-  surface-paper: "#fffefa"
-  surface-night: "#202e3d"
-  surface-raised-night: "#2a3948"
-  ink-primary: "#1d2935"
-  ink-muted: "#4e5964"
-  ink-dim: "#68727b"
-  ink-primary-night: "#f3f2ed"
-  ink-muted-night: "#c2c7ca"
-  rule-paper: "#d8d5cc"
-  rule-night: "#40505e"
-  route-saffron: "#eab638"
-  route-saffron-night: "#f1c45b"
-  provider-green: "#10b981"
-  signal-amber: "#f59e0b"
-  signal-red: "#ef4444"
-  glass-paper: "rgba(255, 254, 250, 0.58)"
-  glass-night: "rgba(31, 47, 62, 0.64)"
+  icf-cobalt: "#174578"
+  icf-cobalt-night: "#235a96"
+  icf-ice: "#8cc9e4"
+  canvas-paper: "#f2f5f8"
+  canvas-night: "#070d16"
+  surface-paper: "#ffffff"
+  surface-night: "#0c1624"
+  surface-raised-night: "#112034"
+  ink-primary: "#0c1928"
+  ink-muted: "#40536a"
+  ink-dim: "#61748a"
+  ink-primary-night: "#f0f5fa"
+  ink-muted-night: "#9eb3ca"
+  rule-paper: "rgba(16, 40, 68, 0.13)"
+  rule-night: "rgba(140, 201, 228, 0.14)"
+  route-saffron: "#eab308"
+  route-saffron-night: "#f5c518"
+  provider-green: "#0e9f6e"
+  signal-amber: "#c2760b"
+  signal-red: "#d13f51"
+  glass-paper: "rgba(248, 251, 255, 0.82)"
+  glass-night: "rgba(10, 20, 34, 0.76)"
   glass-edge: "rgba(255, 255, 255, 0.82)"
 typography:
   display:
@@ -78,8 +79,8 @@ spacing:
   lg: "32px"
 components:
   button-primary:
-    backgroundColor: "#e8b54a"
-    textColor: "#1e2d39"
+    backgroundColor: "#eab308"
+    textColor: "#0c1928"
     typography: "{typography.action}"
     padding: "0 15px"
     height: "54px"
@@ -96,7 +97,7 @@ components:
     height: "54px"
   navigation-link:
     backgroundColor: "transparent"
-    textColor: "#d4dce1"
+    textColor: "#cfdde8"
     typography: "{typography.nav}"
     height: "68px"
 ---
@@ -107,7 +108,7 @@ components:
 
 **Creative North Star: "The Glass Timetable"**
 
-RailSync treats the timetable as an instrument for finding one service among many, set inside a layered glass interface. A deep railway-blue glass navigation bar and softly frosted work surfaces add depth while warm paper and fine rules keep the routes readable. The central route is read as a sequence of stations, codes, and times; tabular numerals make the information line up at a glance.
+RailSync treats the timetable as an instrument for finding one service among many, set inside a layered glass interface. A deep ICF-cobalt glass navigation bar and softly frosted work surfaces add depth while cool paper and fine rules keep the routes readable. Live tokens come from the Signal Room layer in `app/signal.css`, which loads after `globals.css` and overrides its values. The central route is read as a sequence of stations, codes, and times; tabular numerals make the information line up at a glance.
 
 The selected route receives a restrained saffron highlight, while green, amber, and red are reserved for actual provider or railway status. The light and night themes keep the same hierarchy and route order across translucent paper and blue-grey glass. Blur is reserved for navigation, the primary work surface, and task panels; route rows stay crisp. Data-source labels remain close to railway results so sample information cannot be mistaken for verified live updates.
 
@@ -119,24 +120,24 @@ The selected route receives a restrained saffron highlight, while green, amber, 
 
 ## Colors
 
-The palette pairs warm off-white paper and muted railway blue with one saffron route accent; the night theme shifts surfaces to blue-grey while retaining the same roles.
+The palette pairs cool light blue-grey paper with ICF-cobalt blue and one saffron route accent; the night theme shifts surfaces to deep navy while retaining the same roles.
 
 ### Primary
-- **Railway Blue**: the wordmark shell, page headings, navigation emphasis, and key actions use a dark, legible blue. The header remains a continuous blue band in both themes.
-- **Route Saffron**: the selected route, origin and destination markers, and the principal lookup action use saffron. It draws attention to the journey without becoming a general decoration color.
+- **ICF Cobalt**: the wordmark shell, page headings, navigation emphasis, and model accents use the ICF-24 coach blue (`#174578`, `#235a96` at night). Ice blue (`#8cc9e4`) is its light partner for line work and highlights.
+- **Route Saffron**: the selected route, origin and destination markers, and the principal lookup action use saffron (`#eab308`, `#f5c518` at night). It draws attention to the journey without becoming a general decoration color.
 
 ### Secondary
-- **Provider Green**: the configured-provider indicator communicates data-source state.
-- **Signal Amber**: use for an actual caution or delayed aspect.
-- **Signal Red**: use for an actual stop, error, or critical status.
+- **Provider Green** (`#0e9f6e`): the configured-provider indicator and a verified status.
+- **Signal Amber** (`#c2760b`): use for an actual caution or delayed aspect, and for a coverage gap.
+- **Signal Red** (`#d13f51`): use for an actual stop, error, or critical status.
 
 ### Neutral
-- **Canvas Paper**: the light theme's warm page ground keeps the interface softer than stark white.
+- **Canvas Paper**: the light theme's cool blue-grey page ground (`#f2f5f8`) keeps the interface softer than stark white.
 - **Surface Paper**: inputs and raised paper surfaces sit slightly brighter than the page ground.
 - **Ink Primary**: titles and essential row values use the darkest readable ink.
 - **Ink Muted**: descriptions and supporting details remain clearly secondary.
 - **Rule Paper**: thin separators organize lists and timetable rows.
-- **Canvas Night / Surface Night**: blue-grey backgrounds provide the night theme's layered ground and working surfaces.
+- **Canvas Night / Surface Night**: deep navy backgrounds (`#070d16`, `#0c1624`) provide the night theme's layered ground and working surfaces.
 - **Ink Primary Night / Ink Muted Night**: light text supports clear hierarchy on dark surfaces.
 - **Rule Night**: restrained blue-grey rules preserve row structure without harsh contrast.
 
@@ -208,8 +209,14 @@ The interface uses mostly square corners with a small, practical radius on contr
 ### Navigation
 - **Style:** the desktop header is a deep blue band with compact labels and utility controls. The current section is marked by a saffron bottom rule; inactive links use softened light text. Below 1120px, links move into a dark header panel and the current item receives a restrained tonal fill.
 
+### Workspaces
+The brand home presents two equal workspaces: **RailSync** (`/overview`) for planning and following a journey, and **RailCare** (`/railcare`) for support along the route. Each workspace has its own code label (`01 / RAILSYNC`, `02 / RAILCARE`), layered wordmark, one-line purpose, and a single call to action. Keep them visually equal; RailCare is a peer, not a sub-tab. Below the pair, a thin-rule `Straight to` row lists the direct tasks.
+
 ### Landing Page
-The welcome surface pairs a short train-number form with an illustrative glass route board. The direct search action is primary; route search, PNR, and station-board tasks sit in a thin-rule directory below. Keep the route board's glass surface crisp with a 6px corner radius, and keep task rows sharp. The list and route arrive in a restrained stagger; reduced-motion preferences remove the animation. Keep this page distinct from the operational workspace, and make the sample status visible beside the route it qualifies. The hero speaks directly without an eyebrow label.
+The welcome surface is a short hero with the layered wordmark, the two entry actions, a featured service card (train number, name, route, distance, journey time, halts), and a thin meta strip that names the corridor, rake, and data source. Keep the featured card's glass surface crisp with a 6px radius and keep the meta strip sharp. Make the sample-data state visible in the header and in the meta strip. The hero speaks directly without an eyebrow label.
+
+### RailCare Surface
+RailCare uses the shared `SiteChrome` shell and its own five tabs: Journey, Stations, Travel health, Reports, Preferences. The journey desk leads with the selected train, date, and coach. Support rows stay tabular and rule-separated. Verification states are shown as compact stamps beside the facility name: `Sample`, `Unverified`, or `VERIFIED` with the operator timestamp. Coverage gaps use signal amber; do not use green for an unverified facility. Preferences and report forms use the same inputs and buttons as the rest of the app. The travel-health library is long-form reading: measure body text near 68ch and keep the disclaimer above the article body.
 
 ### Route Timetable
 The route is a four-column reading pattern: station marker, code, name, and right-aligned time. A thin vertical line connects the stops; saffron marks the endpoints and muted steel marks intermediate stops. Keep the “Illustrative” stamp and non-live note visible with sample routes.

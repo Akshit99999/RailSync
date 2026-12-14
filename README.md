@@ -1,6 +1,6 @@
 # RailSync 🚂 — Indian Railways Live Telemetry, PRS & GIS Engine
 
-An interactive, high-fidelity Indian Railways telemetry, route intelligence, and passenger reservation tracking web application. Built with **Next.js 16 (App Router)**, **React 19**, **Tailwind CSS**, **Leaflet GIS**, **Zustand**, **React Context API**, **MySQL 8**, **Web Audio API**, and **Web Speech API**.
+An interactive, high-fidelity Indian Railways telemetry, route intelligence, and passenger reservation tracking web application, with **RailCare** for journey-aware passenger support. Built with **Next.js 16 (App Router)**, **React 19**, **Tailwind CSS**, **Leaflet GIS**, **Zustand**, **React Context API**, **MySQL 8**, **Web Audio API**, and **Web Speech API**.
 
 Compliant with full-stack **Front-End Engineering (FEE)** and **Relational Database Management Systems (DBMS)** curriculum specifications.
 
@@ -8,13 +8,16 @@ Compliant with full-stack **Front-End Engineering (FEE)** and **Relational Datab
 
 ## 📚 Technical Documentation & System Blueprints
 
-| Guide | Description | Target Link |
+| Guide | Description | Link |
 |---|---|---|
-| **System Flow & Workflows** | Master end-to-end operational flow: boot lifecycle, 8 feature workflows, motion physics, audio synthesis, and resilience decision trees. | [`FLOW.md`](file:///Users/akshit/Desktop/coding/fee%20and%20dbms%20project/FLOW.md) |
-| **System Architecture** | Multi-tier topology, layer breakdown, sequence diagrams, data flow pipelines, and DBMS 3NF schema. | [`ARCHITECTURE.md`](file:///Users/akshit/Desktop/coding/fee%20and%20dbms%20project/ARCHITECTURE.md) |
-| **Architecture Decisions** | 10 formal Architecture Decision Records (ADRs) explaining technical trade-offs and rationale. | [`DECISIONS.md`](file:///Users/akshit/Desktop/coding/fee%20and%20dbms%20project/DECISIONS.md) |
-| **Component Reference** | Deep dive into every component, hook, store, and utility: what it does, how it works, functions called, and terminology glossary. | [`COMPONENTS.md`](file:///Users/akshit/Desktop/coding/fee%20and%20dbms%20project/COMPONENTS.md) |
-| **Database Schema** | Relational 3NF SQL schema with stations, trains, schedules, bookings, passengers, and reviews. | [`db/schema.sql`](file:///Users/akshit/Desktop/coding/fee%20and%20dbms%20project/db/schema.sql) |
+| **System Flow & Workflows** | Master end-to-end operational flow: boot lifecycle, feature workflows, auth, RailCare, motion physics, audio synthesis, and resilience decision trees. | [`FLOW.md`](FLOW.md) |
+| **System Architecture** | Multi-tier topology, layer breakdown, sequence diagrams, data flow pipelines, and the MySQL schema. | [`ARCHITECTURE.md`](ARCHITECTURE.md) |
+| **Architecture Decisions** | Architecture Decision Records (ADRs) explaining technical trade-offs and rationale. | [`DECISIONS.md`](DECISIONS.md) |
+| **Component Reference** | Deep dive into every component, hook, store, and utility: what it does, how it works, functions called, and terminology glossary. | [`COMPONENTS.md`](COMPONENTS.md) |
+| **Design System** | Colors, typography, layout, components, and the design rules. | [`DESIGN.md`](DESIGN.md) |
+| **Product Brief** | Users, purpose, positioning, and constraints. | [`PRODUCT.md`](PRODUCT.md) |
+| **RailCare Plan** | The build plan for RailCare and how the delivered build differs from it. | [`RAILCARE_PLAN.md`](RAILCARE_PLAN.md) |
+| **Database Schema** | MySQL 8 schema: roles, permissions, users, sessions, audit, saved items, railway tables, and RailCare tables. | [`db/schema.sql`](db/schema.sql) |
 
 ---
 
@@ -29,6 +32,8 @@ RailSync uses MySQL as its only database and SQL dialect. Users register with em
 | `admin` | Operator access plus `/admin/users`, `/admin/audit`, `/admin/railcare` |
 
 ### Local setup
+
+MySQL 8 must be running before the app can serve accounts, saved items, or RailCare pages.
 
 ```bash
 cp .env.example .env.local
@@ -45,7 +50,14 @@ Register normally, then promote the first local account:
 npm run db:set-role -- you@example.com admin
 ```
 
-The schema is defined in [`db/schema.sql`](db/schema.sql) and seeded by [`db/seed.sql`](db/seed.sql). The database-first design keeps sessions, throttling, roles, permissions, saved items, and audit records in MySQL only.
+The schema is defined in [`db/schema.sql`](db/schema.sql). It is seeded by [`db/seed.sql`](db/seed.sql) (railway data) and [`db/seed-railcare.sql`](db/seed-railcare.sql) (sample RailCare records). The database-first design keeps sessions, throttling, roles, permissions, saved items, audit records, and RailCare records in MySQL only.
+
+| Script | Purpose |
+|---|---|
+| `npm run db:setup` | Create the database, apply the schema, and run the seeds |
+| `npm run db:check` | Report connection, table, and seed status |
+| `npm run db:set-role -- <email> <role>` | Change a user's role |
+| `npm run db:demo` | Create or reset the demo accounts |
 
 ---
 
@@ -94,16 +106,15 @@ Seeded facilities are `is_sample = 1` and unverified. A report never changes a p
 
 ## 🌟 Key Features Overview
 
-### 1. 🌐 Landing Page & Art-Directed Operational Hub (`components/HomePage.js`)
-- **Kinetic Split-Letter Display Headline**: Built with GSAP physics (`components/KineticHeadline.js`) where letters split into interactive elements with randomized rotational bounce ($\pm 14^\circ$) and elastic snap-back on hover.
-- **Magnetic Buttons & Dual-Layer Cyber-Cursor**: Primary action buttons physically gravitate toward the pointer (`components/MagneticButton.js`) while the GSAP cursor expands, morphs into contextual pills (`EXPLORE`, `TRACK`, `INSPECT`), and produces click ripple bursts.
-- **Interactive 3D Perspective Card Tilt**: Cards calculate relative bounding rect offsets and tilt dynamically in 3D (`perspective: 1000px`) via `hooks/useTiltCard.js`.
-- **Quick-Track Hero Terminal**: 5-digit train number search with instant audio chime feedback and sample shortcuts for flagship express trains (Tejas Rajdhani `12952`, Vande Bharat `22436`, Bhopal Shatabdi `12002`).
-- **Operational Capabilities Bento Grid**: High-contrast multi-column grid with live hover lighting, ticket notches, rivets, and signal lamps.
-- **Quota Matrix Value Grid**: Bento breakdown comparing General Quota (GN), Tatkal Emergency (CK), Premium Tatkal (PT), and Senior/Ladies Concession (SS).
-- **Stepped Corridor Process Timeline**: Visual stepped cards tracing the GPS telemetry pipeline from RTIS locomotive handshake to terminal platform allocation.
-- **Express Multi-Step Booking Wizard (`components/BookingWizard.js`)**: Interactive 3-step conversion wizard with live step indicators, mobile input hints (`inputMode`), and security PIN / password visibility toggles.
-- **Accessible Fluid-Height Accordion FAQ (`components/AccordionFAQ.js`)**: CSS Grid `grid-template-rows: 0fr -> 1fr` smooth expansion with rotating status glyphs.
+### 1. 🌐 Brand Home & Two Workspaces (`app/page.js`)
+- **Layered Wordmark**: `components/LayeredLogo.js` renders the RailSync and RailCare names as layered brandmarks.
+- **Two Equal Workspaces**: The home page presents RailSync (`/overview`) and RailCare (`/railcare`) as peers, each with a code label, purpose line, and one action.
+- **Featured Service Card**: Train `12952` with route, distance, journey time, halts, and runs-per-week, plus a direct link to running status and the station board.
+- **Display Controls**: A `3D` toggle (`railsync_3d` local storage key, `data-rail-3d` attribute) and a light/dark theme toggle.
+- **Direct Entries**: A thin-rule row links to running status, station board, RailCare, PNR status, and fares.
+- **Sample-Data Label**: The header states `Sample data` so simulated values are not mistaken for live data.
+
+> The older art-directed components (`HomePage.js`, `StereoscopicTitle.js`, `MagneticButton.js`, `CustomCursor.js`, `SignalField.js`, `ScrollFeatures.js`, `WatchlistDrawer.js`) are still in the repository but are not mounted by any route. Treat their descriptions as reference, not as current behavior.
 
 ### 2. 🛰️ Live GPS Telemetry & GIS Route Corridor (`components/LiveTracker.js` & `TrackMap.js`)
 - **Leaflet GIS Map**: Renders full railway corridor track polylines with CSS filter inversion for dark-mode mapping without paid map API keys.
@@ -175,15 +186,27 @@ Seeded facilities are `is_sample = 1` and unverified. A report never changes a p
   - Women Passenger Safety Desk (Operation Meri Saheli)
   - Medical Emergency onboard train
 
-### 11. ⭐ Saved Watchlist & PNR Tracker (`components/WatchlistDrawer.js`)
-- Slide-over drawer accessible from Navbar displaying starred trains and saved PNR reservations with 1-click deep-link chart verification, in-drawer search filter, clipboard copy, and premier train presets.
-- Persistent cross-session synchronization via `localStorage` and `AppContext`.
-- Quick-access interactive chips mounted across `PnrSection`, `LiveTracker`, and `SearchSection`.
+### 11. ⭐ Saved Trains & PNR Tracker (`/account`, `components/WatchlistDrawer.js`)
+- Saved trains and saved PNRs are stored per account in MySQL (`user_saved_trains`, `user_saved_pnrs`) and shown on `/account`.
+- The client calls `/api/account/saved-trains` and `/api/account/saved-pnrs` to add, list, and remove saved items.
+- Quick-access chips remain in `PnrSection`, `LiveTracker`, and `SearchSection`. The `WatchlistDrawer` component is retained but not mounted.
 
-### 12. ⚡ Kinetic Stereoscopic Title & Warp Arrival (`components/StereoscopicTitle.js`, `components/RandomLogoArrival.js`)
-- Dual-layer editorial typography utilizing `Abril Fatface` with offset overprint shadow and neon bloom.
-- GSAP spring physics pop on hover, interactive pointer parallax, and randomized trajectory warp arrival for the locomotive brandmark.
-- Dual-theme tuned for high-contrast accessibility (deep ink slate in light mode, pure crisp white in dark mode).
+### 12. 🔐 Accounts, Roles & Audit (`app/login`, `app/account`, `app/admin`)
+- Register, sign in, and sign out with an `httpOnly` session cookie. Sessions are hashed in MySQL.
+- Three roles: `passenger`, `operator`, and `admin`. Permissions are checked on the server.
+- Account page for saved trains and saved PNRs.
+- Admin pages for users and role changes (`/admin/users`), the audit log (`/admin/audit`), and RailCare administration (`/admin/railcare`).
+- Login throttling is stored in MySQL. Role changes and moderation actions write to `audit_log`.
+
+### 13. 🌐 Bilingual Interface and Announcements
+- One control switches the interface between **English** and **हिंदी** in the brand home, RailSync header, and RailCare chrome. The choice is saved in `localStorage` (`railsync_ui_language`) and sets `<html lang>`.
+- Announced messages follow the switch: Hindi UI speaks **Hindi then English**; English UI speaks English.
+- The dictionary is `lib/i18n.js`. It covers the shared chrome, brand home, navigation, and RailCare tab names. Tool results, forms, RailCare records, articles, and admin screens stay in English for now.
+- The existing `hi` / `en` / `both` control stays as a manual override for announcements.
+
+### 14. ⚡ Retained Motion Components (`components/StereoscopicTitle.js`, `components/RandomLogoArrival.js`)
+- Dual-layer editorial typography with an offset overprint shadow, GSAP spring pop, pointer parallax, and trajectory entry for the locomotive brandmark.
+- These components are not mounted by any current route. The layered wordmark (`components/LayeredLogo.js`) is the current brand treatment.
 
 ---
 
@@ -209,30 +232,22 @@ This project maps directly against the standard computer science curriculum requ
 
 ## 🗄️ Relational Database Management System (DBMS) Schema
 
-The database layer (`db/schema.sql`) implements a fully normalized 3rd Normal Form (3NF) relational model:
+The database layer (`db/schema.sql`) is MySQL 8 (InnoDB, `utf8mb4`) with 23 tables in three groups. See [`ARCHITECTURE.md`](ARCHITECTURE.md#4-database-architecture-mysql-8) for the full table list.
 
 ```
-  ┌──────────────┐          ┌───────────────────┐          ┌──────────────┐
-  │   STATIONS   │◀───┐      │      TRAINS       │◀───┐      │    USERS     │
-  ├──────────────┤    │      ├───────────────────┤    │      ├──────────────┤
-  │ station_code │    │      │ train_number (PK) │    │      │ user_id (PK) │
-  │ station_name │    │      │ train_name        │    │      │ email        │
-  │ state, zone  │    │      │ train_type        │    │      │ full_name    │
-  │ lat, lng     │    │      │ origin_code (FK)  │    │      └──────┬───────┘
-  └──────┬───────┘    │      │ dest_code (FK)    │    │             │
-         │            │      └─────────┬─────────┘    │      1:N    │
-         │ 1:N        │                │              └────────┐    │
-         ▼            │ 1:N            ▼ 1:N                   │    ▼
-  ┌──────────────┐    │      ┌───────────────────┐      ┌──────────────┐
-  │TRAIN_SCHEDULE│────┘      │     BOOKINGS      │◀─────┤  PASSENGERS  │
-  ├──────────────┤           ├───────────────────┤      ├──────────────┤
-  │ schedule_id  │           │ pnr_number (PK)   │      │ passenger_id │
-  │ train_number │           │ user_id (FK)      │      │ pnr_no (FK)  │
-  │ station_code │           │ train_number (FK) │      │ berth_number │
-  │ stop_number  │           │ travel_class      │      │ coach_number │
-  │ arrival/dept │           │ total_fare, status│      │ berth_type   │
-  └──────────────┘           └───────────────────┘      └──────────────┘
+Access and accounts          Railway data                 RailCare
+───────────────────          ────────────                 ────────
+roles                        stations                     railcare_sources
+permissions                  trains                       railcare_facilities
+role_permissions             train_schedules              railcare_facility_tags
+users ──┬── auth_sessions    bookings ── passengers       railcare_preferences
+auth_throttle                train_reviews                railcare_reports
+audit_log                    schema_migrations            railcare_station_coverage
+user_saved_trains                                         railcare_boarding_guides
+user_saved_pnrs
 ```
+
+Relationships: `users` → `auth_sessions`, `user_saved_trains`, `user_saved_pnrs`, `railcare_preferences`; `bookings` → `passengers`; `trains` and `stations` → `train_schedules`; `railcare_facilities` → `railcare_facility_tags`; `railcare_facilities` and `users` → `railcare_reports`. Every RailCare row carries a `source_id`, a `verification_status`, and an `is_sample` flag.
 
 ---
 
@@ -241,62 +256,54 @@ The database layer (`db/schema.sql`) implements a fully normalized 3rd Normal Fo
 ```
 RailSync/
 ├── app/
-│   ├── api/                          # Serverless backend API route handlers
+│   ├── api/                          # Server route handlers
+│   │   ├── auth/                     # login, register, logout, session
+│   │   ├── account/                  # saved trains and saved PNRs
+│   │   ├── admin/                    # users, role changes, audit, RailCare admin
+│   │   ├── operations/railcare/      # operator report review
+│   │   ├── railcare/                 # journeys, stations, facilities, preferences, reports
 │   │   ├── config/route.js           # Read-only RailKit provider status
-│   │   ├── live/route.js             # Live GPS telemetry & train running status
-│   │   ├── pnr/route.js              # 10-digit PNR ticket inquiry proxy
+│   │   ├── live/route.js             # Running status
+│   │   ├── pnr/route.js              # 10-digit PNR inquiry
 │   │   ├── search/route.js           # Train search between stations / by number
-│   │   ├── station-board/route.js    # Station platform arrival/departure board
+│   │   ├── station-board/route.js    # Station arrival/departure board
 │   │   └── stations/route.js         # 7,300+ stations autocomplete search
-│   ├── globals.css                   # Custom design tokens, signal lamps, animations
-│   ├── layout.js                     # Root layout with ThemeProvider & AppProvider
-│   └── page.js                       # SPA orchestrator (URL routing, breadcrumbs, tabs)
+│   ├── overview/                     # RailSync workspace (search, live, board, PNR, fares)
+│   ├── railcare/                     # RailCare workspace (journey, directory, health, reports, preferences)
+│   ├── operations/                   # Control desk and RailCare review queue
+│   ├── admin/                        # Users, audit, and RailCare administration
+│   ├── account/ login/ register/ welcome/ access-denied/
+│   ├── globals.css signal.css railcare.css   # Design tokens and component styles
+│   ├── layout.js                     # Root layout: fonts, theme, auth and app providers
+│   └── page.js                       # Brand home with the two workspace entries
 ├── components/
-│   ├── forms/                        # Reusable Form Input Suite
-│   │   ├── FormInput.js              # Controlled input with validation & touched state
-│   │   ├── SelectDropdown.js         # Reusable dropdown for Class, Quota & Preferences
-│   │   ├── StationSelect.js          # Fuzzy debounced station autocomplete & keyboard nav
-│   │   └── useFormValidation.js      # Custom form validation hook
-│   ├── ApiKeyModal.js                # Modal drawer for custom API key configuration
-│   ├── BerthMap.js                   # 8-berth compartment cutaway bay diagram
-│   ├── CartDrawer.js                 # Shopping Cart Mini-Project: Journey Booking Drawer
-│   ├── CoachLayout.js                # Full train rake coach diagram with highlighted coach
-│   ├── ControlDashboard.js           # Dashboard Mini-Project: Executive Operations Center
-│   ├── DigitalTicketModal.js         # Printable IRCTC E-Ticket Boarding Pass with QR code
-│   ├── EmergencyDrawer.js            # RailMadad 139 Emergency Helpline Desk
-│   ├── FareCalculator.js             # Dynamic Telescopic Fare Matrix & Distance Estimator
-│   ├── HomePage.js                   # Interactive landing page (hero, quick pills, capabilities)
-│   ├── LiveTracker.js                # Live telemetry dashboard (speed, delay, HUD, voice)
-│   ├── MagneticButton.js             # Magnetic attraction pointer physics button wrapper
-│   ├── Navbar.js                     # Nav header, clock, cart badge, saved count, 139 SOS
-│   ├── PlatformCoachVisualizer.js     # Platform coach halting layout & pillar alignment
-│   ├── PnrSection.js                 # PNR inquiry, dot-matrix chart & boarding pass trigger
-│   ├── RandomLogoArrival.js          # Randomized trajectory warp arrival for locomotive logo
-│   ├── RouteRibbon.js                # Vertical permanent way track ribbon
-│   ├── ScrollFeatures.js             # Fixed top laser scroll progress bar & scroll-to-top
-│   ├── SearchSection.js              # Dual-mode station & train search with Cart booking
-│   ├── SignalField.js                # Fullscreen dynamic HTML5 canvas particle mesh
-│   ├── StationBoard.js               # Platform split-flap board with voice broadcast
-│   ├── StereoscopicTitle.js          # Kinetic Abril Fatface headline with dual-layer overprint
-│   ├── ThemeProvider.js              # Light/Dark mode context with URL param support
-│   ├── ToastContainer.js             # Floating railway notification toasts
-│   ├── TrackMap.js                   # Leaflet GIS corridor map with train markers
-│   └── WatchlistDrawer.js            # Saved Watchlist Trains & PNRs slide-over drawer
+│   ├── railcare/                     # RailCare workbench, station support, admin panels
+│   ├── auth/                         # Login, register, account, role badge
+│   ├── forms/                        # Reusable form input suite
+│   ├── admin/                        # Admin users client
+│   └── *.js                          # Feature views, drawers, modals, 3D scenes
 ├── context/
-│   └── AppContext.js                 # Global Context API: Watchlist, Toasts, Lang, Audio
+│   └── AppContext.js                 # Global Context API: watchlist, toasts, lang, audio
 ├── db/
-│   └── schema.sql                    # Relational DBMS 3NF SQL schema & sample queries
+│   ├── schema.sql                    # MySQL 8 schema (23 tables)
+│   ├── seed.sql                      # Railway seed data
+│   └── seed-railcare.sql             # Sample RailCare facilities, coverage, boarding guides
+├── hooks/                            # Dialog stack, focus trap, escape key, tilt card
 ├── lib/
+│   ├── auth/                         # Sessions, passwords, permissions, throttling, audit
+│   ├── railcare/                     # Journey, facilities, coverage, reports, admin, articles
 │   ├── audio-chime.js                # Web Audio API 4-tone chime + Web Speech API voice
-│   ├── db.js                         # Relational query execution engine & joins
+│   ├── mysql.js                      # MySQL connection pool, query, and transaction helpers
 │   ├── railkit.js                    # RailKit SDK adapter & mock data fallbacks
-│   └── stations-data.js              # 7,300+ station database & geospatial coordinates
+│   └── stations-data.js              # Station database & geospatial coordinates
+├── scripts/                          # db-setup, db-check, set-role, demo-accounts
 ├── store/
-│   ├── useCartStore.js               # Zustand store for Journey Shopping Cart
-│   └── useDashboardStore.js          # Zustand store for Operational Control Desk
-├── .eslintrc.json                    # Next.js ESLint configuration
-├── package.json                      # Dependencies (Next.js, React, Zustand, Leaflet)
-├── tailwind.config.js                # Tailwind color & font configuration
+│   ├── useCartStore.js               # Zustand store for the journey shopping cart
+│   └── useDashboardStore.js          # Zustand store for the operational control desk
+├── tests/                            # Vitest suites
+├── eslint.config.mjs                 # ESLint configuration
+├── next.config.js                    # Security headers and build configuration
+├── package.json                      # Scripts and dependencies
 └── README.md                         # Project documentation
 ```
 
@@ -311,18 +318,24 @@ cd RailSync
 npm install
 ```
 
-### 2. Configure Environment (Optional)
-RailSync runs **out-of-the-box with built-in realistic mock data** for offline demonstration. For live RapidAPI Indian Railways data, create `.env.local`:
+### 2. Configure Environment
+RailSync needs MySQL for accounts and RailCare. Train data falls back to the built-in simulator, so it works without a RailKit key.
 ```env
-RAILKIT_API_KEY=your_railkit_api_key_here
+MYSQL_HOST=127.0.0.1
+MYSQL_PORT=3306
+MYSQL_DATABASE=railsync
+MYSQL_USER=railsync_app
+MYSQL_PASSWORD=
 ```
-*(Provider status is shown read-only under **Sample data / Provider key set** in the navigation header. Keys are configured only on the server and are never stored in the browser).*
+For live RapidAPI Indian Railways data, also set `RAILKIT_API_KEY`. Provider status is shown read-only under **Sample data / Provider key set** in the navigation header. Keys are configured only on the server and are never stored in the browser.
 
 ### 3. Run Development Server
 ```bash
+npm run db:setup
+npm run db:check
 npm run dev
 ```
-Open **[http://localhost:3000](http://localhost:3000)** in your browser.
+Open **[http://localhost:3000](http://localhost:3000)** in your browser. The home page offers two workspaces: RailSync (`/overview`) and RailCare (`/railcare`).
 
 ### 4. Build for Production
 ```bash

@@ -1,6 +1,6 @@
 # RailSync 🚂 — System Architecture & Engineering Blueprint
 
-RailSync is a modern, full-stack Indian Railways telemetry, PRS passenger reservation, and route intelligence platform. This document outlines the end-to-end architecture, component hierarchy, data pipelines, state topology, and relational database schema.
+RailSync is a full-stack Indian Railways telemetry, PRS passenger reservation, and route intelligence platform, with the RailCare passenger-support workspace. This document outlines the architecture, component hierarchy, data pipelines, state topology, authentication model, and the MySQL schema.
 
 ---
 
@@ -8,13 +8,14 @@ RailSync is a modern, full-stack Indian Railways telemetry, PRS passenger reserv
 
 ```mermaid
 flowchart TD
-    subgraph Client["Client Browser (React 18 / Next.js 14)"]
+    subgraph Client["Client Browser (React 19 / Next.js 16)"]
         UI["UI Layer (Tailwind CSS + CSS Design Tokens)"]
         Physics["Motion & Physics (GSAP Ticker + quickTo + 3D Tilt)"]
         Audio["Hardware APIs (Web Audio Oscillator + Web Speech)"]
-        
+
         subgraph StateManagement["State Orchestration"]
-            URL["URL Query State (?tab, ?train)"]
+            URL["URL Query State (?tab, ?train, ?date, ?coach)"]
+            Auth["AuthProvider (session user, permissions)"]
             Ctx["AppContext (Watchlist, Toasts, Drawer, Language)"]
             ZusCart["Zustand useCartStore (Cart, Fare Engine, Coupons)"]
             ZusDash["Zustand useDashboardStore (Zonal KPIs, Caution Orders)"]
@@ -22,33 +23,41 @@ flowchart TD
         end
     end
 
-    subgraph Serverless["Next.js App Router (Serverless Route Handlers)"]
-        APILive["/api/live — Live Telemetry Engine"]
-        APIPnr["/api/pnr — PRS PNR Verification"]
-        APISearch["/api/search — Train & Route Finder"]
-        APIBoard["/api/station-board — Platform Displays"]
-        APIStations["/api/stations — 7,300+ Station Autocomplete"]
-        APIConfig["/api/config — Runtime Key Status"]
+    subgraph Server["Next.js App Router (Route Handlers and Server Components)"]
+        APIProviders["/api/live, /api/pnr, /api/search, /api/station-board, /api/stations, /api/config"]
+        APIAuth["/api/auth/*, /api/account/*"]
+        APIRailCare["/api/railcare/*, /api/operations/railcare/*"]
+        APIAdmin["/api/admin/*"]
+        SSR["Server Components (/railcare, /operations, /admin, /account)"]
     end
 
-    subgraph DataLayer["Telemetry & Storage Engine"]
+    subgraph Domain["Domain Layer"]
+        AuthLib["lib/auth/* (passwords, sessions, permissions, throttle, audit)"]
+        RailCareLib["lib/railcare/* (journey, facilities, coverage, reports, admin, articles)"]
         RailKit["lib/railkit.js (Hybrid Data Provider)"]
         Sim["Built-In Realistic Corridor Simulator"]
         ExtAPI["Live RapidAPI / RailKit IRCTC Feeds"]
         StationDB["lib/stations-data.js (Station Master Index)"]
-        SQLDB[("MySQL 8 (db/schema.sql - 3NF relational DBMS)")]
     end
+
+    SQLDB[("MySQL 8 (db/schema.sql — 23 tables)")]
 
     UI --> StateManagement
     UI --> Physics
     UI --> Audio
-    StateManagement --> Serverless
-    Serverless --> RailKit
+    StateManagement --> Server
+    Server --> AuthLib
+    Server --> RailCareLib
+    Server --> RailKit
     RailKit -->|API Key Present| ExtAPI
     RailKit -->|Fallback / No Key| Sim
-    Serverless --> StationDB
-    Serverless -.-> SQLDB
+    Server --> StationDB
+    AuthLib --> SQLDB
+    RailCareLib --> SQLDB
+    Server -.->|Passenger data tables only| SQLDB
 ```
+
+Railway train data (running status, search, PNR, station board) comes from `lib/railkit.js` and the built-in simulator. Accounts, sessions, saved items, audit records, and every RailCare record come from MySQL with no in-memory fallback.
 
 ---
 
@@ -56,79 +65,65 @@ flowchart TD
 
 ### Layer 1: Presentation & Design System
 - **Framework**: React 19 with Next.js 16 App Router.
-- **Styling**: Tailwind CSS utility classes augmented with custom railway CSS design tokens in `app/globals.css`.
-- **Theme Tokens**: Dynamic dual-mode tokens via CSS variables:
-  - `--station-yellow` (`#FFD200`): Primary accent, station signage yellow.
-  - `--signal-green` (`#10B981`): Right Time / Line Clear ($0\text{--}5\text{ mins}$ delay).
-  - `--signal-amber` (`#F59E0B`): Caution ($5\text{--}25\text{ mins}$ delay).
-  - `--signal-red` (`#EF4444`): Danger / Significant delay ($> 25\text{ mins}$).
-  - `--bg-canvas`, `--bg-surface`, `--border-main`: Contrast tokens for dark and light palettes.
-- **Typography**: 
-  - `JetBrains Mono` for telemetry HUDs, train numbers, station codes, and PRS chart text.
-  - `Plus Jakarta Sans` for body copy, modal interfaces, and editorial cards.
+- **Styling**: Tailwind CSS utility classes plus custom railway CSS design tokens in `app/globals.css`, `app/signal.css`, and `app/railcare.css`.
+- **Theme Tokens**: dual-mode tokens via CSS variables (`--station-yellow`, `--signal-green`, `--signal-amber`, `--signal-red`, `--bg-canvas`, `--bg-surface`, `--border-main`).
+- **Typography**: `Plus Jakarta Sans` for headings and body copy; `JetBrains Mono` for telemetry HUDs, train numbers, station codes, and PRS chart text. Both are loaded through `next/font/google` in `app/layout.js`.
+- **Workspaces**: the brand home (`app/page.js`) presents RailSync (`/overview`) and RailCare (`/railcare`) as equal workspaces. `components/SiteChrome.js` provides the shared chrome for the RailCare, operations, admin, and account routes; `components/Navbar.js` serves the `/overview` workspace.
 
 ### Layer 2: Interactive Motion & Physics Layer
-- **`CustomCursor.js`**:
-  - Dual-layer pointer: instant 6px dot + smooth trailing 36px ring via `gsap.quickTo`.
-  - Magnetic snapping to interactive elements.
-  - Morphing into elongated contextual pills (`data-cursor="EXPLORE"`, `data-cursor="TRACK"`).
-  - Hardware safe: automatically deactivates on touch screens via `(pointer: fine)` media query.
-- **`SignalField.js`**:
-  - HTML5 Canvas background running on `gsap.ticker`.
-  - Simulates 40 particles bouncing off viewport boundaries.
-  - 130px glowing connective lines between adjacent nodes.
-  - 165px pointer magnetism force field.
-  - Automatically suspends animation loop when tab is hidden via `document.addEventListener('visibilitychange')`.
-- **`useTiltCard.js`**:
-  - React hook calculating cursor position relative to card bounding rect.
-  - Smoothly maps offset to $\pm 10^\circ$ `rotateX` / `rotateY` with `perspective: 1000px`.
-  - Dampens back to zero on mouse leave.
-- **`StereoscopicTitle.js` & `RandomLogoArrival.js`**:
-  - High-contrast display typography utilizing `Abril Fatface` with offset overprint shadow layer, pointer parallax, and GSAP spring pop on hover.
-  - Dual-theme color grading: deep ink slate (`#0f172a`) in light mode, crisp pure white in dark mode.
-  - Randomized vector trajectory entry with elastic landing dampening for the locomotive logo.
+- **`CustomCursor.js`**: dual-layer pointer (instant dot + trailing ring) via `gsap.quickTo`, magnetic snapping, and contextual cursor pills; disabled on touch screens.
+- **`SignalField.js`**: HTML5 canvas particle mesh on `gsap.ticker` that suspends when the tab is hidden.
+- **`useTiltCard.js`**: maps cursor offsets to `rotateX` / `rotateY` under `perspective: 1000px`.
+- **`StereoscopicTitle.js`, `LayeredLogo.js`, `RandomLogoArrival.js`**: kinetic display typography, layered brandmarks, and trajectory entry for the locomotive logo.
+- **`RailwayScene3D.js`, `Spatial3DEngine.js`, `TrainCoach3D.js`, `GuardTailboard3D.js`**: Three.js scenes. The `data-rail-3d` attribute and the `railsync_3d` local storage key switch between 3D and flat modes.
+- **Reduced motion**: entrance and route animations are removed when the user prefers reduced motion.
 
 ### Layer 3: Application State Management Topology
-The state is partitioned into 4 distinct tiers to ensure optimal rendering performance and separation of concerns:
+State has five tiers:
 
-1. **URL State Synchronization (`window.history.pushState`)**:
-   - Handles tab navigation (`?tab=live`) and train deep-linking (`?train=12952`).
-   - Listens to `popstate` to support browser back and forward history buttons seamlessly.
-2. **Global Context API (`context/AppContext.js`)**:
-   - Manages application-wide session state:
-     - `watchlist`: Saved trains for live tracking.
-     - `savedPnrs`: Bookmarked passenger tickets.
-     - `activePnrQuery`: Deep-link PNR identifier for automated status verification.
-     - `toasts`: Dynamic notification stack with auto-dismiss timers.
-     - `emergencyDrawerOpen`: SOS emergency support drawer toggle.
-     - `language`: Cycle through English, Hindi, and Regional options.
-3. **Zustand Domain Stores (`store/`)**:
-   - `useCartStore.js`: Journey booking cart with item management, telescopic fare calculations, discount coupon application (`RAIL10`, `STUDENT20`), and `persist` middleware saving to `localStorage`.
-   - `useDashboardStore.js`: Operational Control Desk state tracking 13,000+ rakes, network punctuality ratings (91.4%), zonal filters, active caution orders, and simulated background polling.
-4. **Local Component State (`useState`, `useRef`)**:
-   - Transient state such as form inputs, active dropdowns, and animation references.
+1. **URL State**: query parameters drive navigation and deep links (`?tab=live&train=12952`, `/railcare?train=12952&date=12-12-2026&coach=B2`). `popstate` listeners restore browser back and forward.
+2. **Auth Context (`components/AuthProvider.js`)**: loads the session from `/api/auth/session`, exposes `user`, `loading`, `refresh`, and `signOut`. The server `user` object carries `userId`, `role`, and `permissions`.
+3. **Global App Context (`context/AppContext.js`)**: watchlist, saved PNRs, active PNR query, toasts, emergency drawer, and language.
+4. **Zustand Domain Stores (`store/`)**: `useCartStore.js` (cart, fare calculations, coupons, `persist` to `localStorage`) and `useDashboardStore.js` (operational KPIs, zonal filters, caution orders).
+5. **Local Component State**: form inputs, open dropdowns, and animation references.
 
 ### Layer 4: Client-Side Native Hardware Web APIs
-- **Web Audio API (`lib/audio-chime.js`)**:
-  - Mathematical oscillator synthesis of the authentic Indian Railways 4-tone station chime:
-    $$\text{Tones: } G_4 (392.00\text{ Hz}) \longrightarrow C_5 (523.25\text{ Hz}) \longrightarrow D_5 (587.33\text{ Hz}) \longrightarrow G_5 (783.99\text{ Hz})$$
-  - Each note uses exponential gain ramping for acoustic decay without audio distortion.
-- **Web Speech API**:
-  - Synthesizes dynamic public address voice announcements in Hindi (*"यात्री कृपया ध्यान दें..."*) and English (*"May I have your attention please..."*).
+- **Web Audio API (`lib/audio-chime.js`)**: oscillator synthesis of the 4-tone station chime (G4 → C5 → D5 → G5) with exponential gain decay.
+- **Web Speech API**: Hindi and English public-address announcements through `window.speechSynthesis`.
 
-### Layer 5: Backend Serverless Route Handlers (`app/api/*`)
-- `GET /api/live`: Ingests train number and date; returns telemetry, speed, coordinates, halt schedules, and signal aspect.
-- `GET /api/pnr`: Validates 10-digit PNR; returns charting status, train name, passenger berth allocations, and confirmation probability.
-- `GET /api/search`: Looks up trains running between any two station codes with departure/arrival timings and classes.
-- `GET /api/station-board`: Fetches live station platform arrivals and departures with 2h, 4h, and 8h lookahead windows.
-- `GET /api/stations`: Delivers instant prefix search and autocomplete across 7,300+ stations.
-- `GET /api/config`: Reports read-only provider status. Keys are supplied via the server-only `RAILKIT_API_KEY` environment variable; there is no public key-update endpoint.
+### Layer 5: Server Route Handlers and Server Components (`app/`)
+All RailCare, operations, admin, and account pages are server components (`export const dynamic = 'force-dynamic'`) that read the session and query MySQL directly. The client only calls route handlers for mutations and for passenger tools.
 
-### Layer 6: Data Provider & Telemetry Engine (`lib/railkit.js`)
-- **Two-tier hybrid bridge**:
-  - If a valid `RAILKIT_API_KEY` is present, passes requests to upstream RapidAPI / RailKit endpoints.
-  - If no key is set or upstream network fails, seamlessly falls back to the internal realistic corridor simulator.
-  - Implements circuit breaker behavior preventing unhandled exceptions and infinite loading spinners.
+| Group | Routes |
+|---|---|
+| Railway tools | `GET /api/live`, `GET /api/pnr`, `GET /api/search`, `GET /api/station-board`, `GET /api/stations`, `GET /api/config` |
+| Auth | `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/session` |
+| Account | `GET/POST/DELETE /api/account/saved-trains`, `GET/POST/DELETE /api/account/saved-pnrs` |
+| RailCare public | `GET /api/railcare/journeys`, `GET /api/railcare/stations`, `GET /api/railcare/stations/[code]`, `GET /api/railcare/facilities` |
+| RailCare signed in | `GET/PUT /api/railcare/preferences`, `POST /api/railcare/reports`, `GET /api/railcare/reports/mine` |
+| Operator | `GET /api/operations/railcare/reports`, `GET/PATCH /api/operations/railcare/reports/[id]` |
+| Admin | `/api/admin/users`, `/api/admin/users/[id]/role`, `/api/admin/audit`, `/api/admin/railcare/facilities[/id]`, `/api/admin/railcare/sources[/id]`, `/api/admin/railcare/coverage[/station]`, `/api/admin/railcare/reports` |
+
+### Layer 6: Authentication and Authorization (`lib/auth/*`)
+- **Passwords**: `lib/auth/password.js` hashes with bcrypt (`bcryptjs`).
+- **Sessions**: `lib/auth/session.js` creates a 32-byte random token, stores its SHA-256 hash in `auth_sessions`, and sets an `httpOnly`, `sameSite=lax` cookie named `railsync_session`. The cookie is `secure` when `AUTH_COOKIE_SECURE=true`. Sessions expire after 7 days; expired rows are deleted on each new session.
+- **Permissions**: `lib/auth/authorize.js` defines `PERMISSIONS` and exposes `hasPermission(user, permission)` and `requirePermission(user, permission, nextPath)`. Denied users go to `/access-denied`. Roles are `passenger`, `operator`, and `admin`; each role maps to permissions in `role_permissions`.
+- **Throttling**: `lib/auth/throttle.js` and `lib/rate-limit.js` count attempts in `auth_throttle` and the in-process limiter. No Redis is used.
+- **Audit**: `lib/auth/audit.js` writes append-only rows to `audit_log` for role changes, RailCare admin changes, and report reviews.
+
+### Layer 7: RailCare Domain (`lib/railcare/*`)
+- `journey.js` builds the journey from `lib/railkit.js` train data: route stops, coach, next stop, and date.
+- `facilities.js` reads facilities, tags, boarding guides, and station coverage; `getStationSupport()` assembles one station page.
+- `coverage.js` maps facilities to needs (`medical`, `help`, `step_free`, `accessible_toilet`, `wheelchair`) and reports gaps.
+- `access.js` matches a signed-in user's preferences against public facility tags. The match runs on the server for the owner only.
+- `reports.js` creates reports, lists a user's reports, and runs the operator queue (`unverified → reviewing → resolved / rejected`).
+- `admin.js` manages facilities, sources, coverage, moderation, and RailCare audit.
+- `articles.js` holds the reviewed travel-health library. Articles are static editorial content, not database rows.
+- `share-card.js` builds the quick-help card from exactly four journey facts: train, coach, next stop, and journey date.
+
+### Layer 8: Data Provider & Telemetry Engine (`lib/railkit.js`)
+- **Two-tier hybrid bridge**: a valid `RAILKIT_API_KEY` routes requests to the upstream provider; no key or an upstream failure falls back to the internal corridor simulator.
+- **Circuit breaker**: upstream failures produce simulated responses instead of unhandled exceptions or endless loading.
 
 ---
 
@@ -145,157 +140,136 @@ sequenceDiagram
     participant Engine as lib/railkit.js
     participant Leaflet as TrackMap.js (GIS)
 
-    User->>UI: Enter 5-digit Train # (e.g. 12952)
+    User->>UI: Enter 5-digit train number (e.g. 12952)
     UI->>Route: GET /api/live?train=12952&date=today
     Route->>Engine: trackTrainLive("12952", "today")
-    alt Upstream API Key Available
-        Engine->>Engine: Query RapidAPI / RailKit Live Endpoint
-    else Fallback Simulation Mode
-        Engine->>Engine: Generate Realistic Corridor Telemetry
+    alt Upstream API key available
+        Engine->>Engine: Query RapidAPI / RailKit live endpoint
+    else Fallback simulation mode
+        Engine->>Engine: Generate corridor telemetry
     end
-    Engine-->>Route: JSON (Train metadata, Lat/Lng, Halts, Speed, Delay)
-    Route-->>UI: 200 OK Response
-    UI->>Leaflet: Update Locomotive Marker & Polyline Coordinates
-    UI->>UI: Evaluate 3-Aspect Signal (Green / Amber / Red)
-    UI->>UI: Render Speedometer, Next Station Countdown & Rake
+    Engine-->>Route: JSON (train metadata, lat/lng, halts, speed, delay)
+    Route-->>UI: 200 OK
+    UI->>Leaflet: Update locomotive marker and polyline
+    UI->>UI: Evaluate 3-aspect signal and render the HUD
 ```
 
-### 3.2 PNR Verification & 8-Berth Schematics Sequence
+### 3.2 Sign-in and Session Sequence
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor User as Passenger
-    participant UI as PnrSection.js
-    participant Route as Next.js API (/api/pnr)
-    participant Berth as BerthMap.js
-    participant Pass as Digital Boarding Pass
+    actor User
+    participant Form as LoginForm.js
+    participant Auth as /api/auth/login
+    participant Lib as lib/auth/*
+    participant DB as MySQL
 
-    User->>UI: Submit 10-Digit PNR (e.g. 2458963147)
-    UI->>UI: Validate Modulus-11 / 10-digit regex
-    UI->>Route: GET /api/pnr?pnr=2458963147
-    Route-->>UI: Return Booking Status, Coach (B2), Berth (27), Chart Prepared
-    UI->>Berth: Compute Berth Bay Position (27 mod 8 = 3 -> Upper Berth)
-    Berth-->>UI: Render Interactive 8-Berth Cutaway Bay with highlighted seat
-    User->>Pass: Click "Print Digital Pass"
-    Pass-->>User: Open Dot-Matrix Monospace Boarding Pass Modal
+    User->>Form: Submit email and password
+    Form->>Auth: POST /api/auth/login
+    Auth->>Lib: Check throttle bucket
+    Lib->>DB: Read auth_throttle row
+    Auth->>DB: SELECT user, role, permissions by email
+    Auth->>Lib: Compare password hash (bcrypt)
+    alt Valid credentials
+        Auth->>Lib: createSession(userId)
+        Lib->>DB: INSERT auth_sessions (token hash, expiry)
+        Auth-->>Form: Set railsync_session cookie, 200 OK
+        Form->>Form: refresh() then redirect to ?next
+    else Invalid credentials or throttled
+        Auth->>DB: Increment throttle count, write audit event
+        Auth-->>Form: 401 / 429 with a message
+    end
+```
+
+### 3.3 RailCare Report Sequence
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Passenger
+    actor Operator
+    participant UI as /railcare/reports/new
+    participant API as /api/railcare/reports
+    participant DB as MySQL
+    participant Queue as /operations/railcare
+
+    Passenger->>UI: Submit a facility report
+    UI->>API: POST (facility id or type, station, details)
+    API->>DB: INSERT railcare_reports (status = unverified)
+    API-->>UI: 201 with receipt (Unverified · RC-...)
+    Operator->>Queue: Open the review queue
+    Queue->>DB: SELECT reports WHERE status = unverified
+    Operator->>Queue: Start review, then resolve with a facility update
+    Queue->>DB: UPDATE report status, UPDATE facility status and verified_by
+    Queue->>DB: INSERT audit_log event
+    Note over DB: The public station page shows VERIFIED only after this step
 ```
 
 ---
 
-## 4. Relational Database Architecture (DBMS)
+## 4. Database Architecture (MySQL 8)
 
-The database schema defined in [`db/schema.sql`](file:///Users/akshit/Desktop/coding/fee%20and%20dbms%20project/db/schema.sql) is designed in **3rd Normal Form (3NF)** with strict referential integrity, foreign key cascades, and performance indexes.
+The schema in [`db/schema.sql`](db/schema.sql) is MySQL 8 only and uses InnoDB with `utf8mb4`. It has 23 tables in three groups.
 
-### 4.1 Entity-Relationship (ER) Diagram
+### 4.1 Access and account tables
 
-```mermaid
-erDiagram
-    STATIONS ||--o{ TRAINS : "origin/destination"
-    STATIONS ||--o{ TRAIN_SCHEDULES : "intermediate halt"
-    STATIONS ||--o{ BOOKINGS : "from/to station"
-    TRAINS ||--o{ TRAIN_SCHEDULES : "has halts"
-    TRAINS ||--o{ BOOKINGS : "booked on"
-    TRAINS ||--o{ DELAY_REVIEWS : "reviewed for"
-    USERS ||--o{ BOOKINGS : "makes booking"
-    USERS ||--o{ DELAY_REVIEWS : "submits review"
-    BOOKINGS ||--o{ PASSENGERS : "contains passengers"
+| Table | Purpose |
+|---|---|
+| `roles` | `passenger`, `operator`, `admin` with a rank |
+| `permissions` | Permission slugs such as `railcare.reports.review` |
+| `role_permissions` | Join table between roles and permissions |
+| `users` | Account, bcrypt password hash, role |
+| `auth_sessions` | Hashed session tokens with expiry, IP hash, user agent |
+| `auth_throttle` | Login attempt buckets (MySQL-backed, no Redis) |
+| `audit_log` | Append-only admin and moderation events |
+| `user_saved_trains`, `user_saved_pnrs` | Saved items per user |
 
-    STATIONS {
-        varchar station_code PK
-        varchar station_name
-        varchar state
-        varchar railway_zone
-        decimal latitude
-        decimal longitude
-        int elevation_meters
-    }
+### 4.2 Railway tables
 
-    TRAINS {
-        varchar train_number PK
-        varchar train_name
-        varchar train_type
-        varchar origin_station_code FK
-        varchar destination_station_code FK
-        int total_distance_km
-        boolean has_pantry
-    }
+| Table | Purpose |
+|---|---|
+| `stations` | Station code, name, state, zone, coordinates |
+| `trains` | Train number, name, type, endpoints, distance, days of run |
+| `train_schedules` | Ordered stops, times, distance, platform |
+| `bookings` | PNR, journey date, class, quota, fare breakdown, status |
+| `passengers` | Passenger rows per PNR with coach and berth |
+| `train_reviews` | Delay, cleanliness, punctuality, and food ratings |
+| `schema_migrations` | Applied migration ledger |
 
-    TRAIN_SCHEDULES {
-        serial schedule_id PK
-        varchar train_number FK
-        varchar station_code FK
-        int stop_number
-        time scheduled_arrival
-        time scheduled_departure
-        int distance_from_origin_km
-        int day_count
-    }
+### 4.3 RailCare tables
 
-    USERS {
-        varchar user_id PK
-        varchar email
-        varchar full_name
-        varchar phone_number
-        varchar irctc_username
-    }
+| Table | Purpose |
+|---|---|
+| `railcare_sources` | Source record per facility and guide, with `is_sample` |
+| `railcare_facilities` | Facility type, status, directions, hours, map position, verification |
+| `railcare_facility_tags` | Access tags such as `step_free` or `hearing_support` |
+| `railcare_preferences` | One accessibility preference row per user |
+| `railcare_reports` | Passenger reports with status and review fields |
+| `railcare_station_coverage` | Coverage status per station |
+| `railcare_boarding_guides` | Coach boarding position per train and station |
 
-    BOOKINGS {
-        varchar pnr_number PK
-        varchar user_id FK
-        varchar train_number FK
-        varchar from_station_code FK
-        varchar to_station_code FK
-        date journey_date
-        varchar travel_class
-        varchar booking_status
-        decimal total_fare
-    }
+### 4.4 Normalization Notes
 
-    PASSENGERS {
-        serial passenger_id PK
-        varchar pnr_number FK
-        varchar passenger_name
-        int age
-        varchar gender
-        varchar coach_number
-        int berth_number
-        varchar berth_type
-        varchar current_status
-    }
+- Repeating groups are separated into child tables: `passengers` (per PNR), `train_schedules` (per stop), `railcare_facility_tags` (per tag), and `role_permissions`.
+- Non-key attributes depend only on their table key. For example, `station_name` and `railway_zone` live in `stations` only.
+- Foreign keys use `ON DELETE RESTRICT` for railway reference data, `CASCADE` for owned children such as tags, and `SET NULL` for optional actors such as `verified_by` and `reviewed_by`.
+- `CHECK` constraints limit facility types, statuses, verification states, coverage states, report types, and map coordinates.
 
-    DELAY_REVIEWS {
-        serial review_id PK
-        varchar train_number FK
-        varchar user_id FK
-        date journey_date
-        int delay_minutes
-        int punctuality_rating
-        text comments
-    }
-```
+### 4.5 Data Honesty Rules
 
-### 4.2 Relational Normalization Analysis (3NF Compliance)
-
-1. **First Normal Form (1NF)**:
-   - All columns contain atomic, indivisible values.
-   - Each table possesses a designated primary key (`station_code`, `train_number`, `pnr_number`, `user_id`).
-   - Repeating groups (e.g. passengers per booking, halts per train) are normalized into independent child tables (`passengers`, `train_schedules`).
-2. **Second Normal Form (2NF)**:
-   - 1NF is satisfied.
-   - No non-prime attribute is functionally dependent on a subset of any candidate composite key. In `train_schedules`, each stop is identified by `(train_number, stop_number)` or surrogate `schedule_id`.
-3. **Third Normal Form (3NF)**:
-   - 2NF is satisfied.
-   - Zero transitive dependencies: non-key attributes depend solely on the primary key ($X \to Y$ where $X$ is a superkey). For example, `station_name` and `railway_zone` depend exclusively on `station_code` in `stations`, rather than being duplicated in `bookings` or `trains`.
+- Every seeded RailCare row is `is_sample = TRUE` and `verification_status = 'unverified'` with `last_verified_at = NULL`.
+- A report never changes a public record. Only an operator resolution updates the facility and writes the audit event.
+- Preferences are read only for the signed-in owner and never appear in public API responses or shared cards.
 
 ---
 
 ## 5. Security, Caching & Resilience Model
 
-- **API Key Sequestration**: Upstream API credentials reside exclusively on the server side (`process.env.RAILKIT_API_KEY`). Browser clients never receive, transmit, or persist external API secrets, and provider status is read-only.
-- **In-Memory Cache Layer**: Station lookup structures (`stations-data.js`) are pre-indexed into memory trees for $O(1)$ code lookups and sub-millisecond prefix searches.
-- **Resilient Circuit Breaker**: Upstream failures automatically trigger cached/simulated response generation, preventing application crashes.
-- **Input Sanitization & Validation**:
-  - Train numbers validated against `/^\d{5}$/`.
-  - PNR numbers validated against `/^\d{10}$/`.
-  - Station inputs sanitized against uppercase alphanumeric codes.
+- **API key sequestration**: `RAILKIT_API_KEY` and all `MYSQL_*` values stay on the server. The browser never receives them; `/api/config` reports provider state only.
+- **Session security**: hashed tokens, `httpOnly` and `sameSite=lax` cookies, 7-day expiry, and server-side permission checks on every protected page and route handler.
+- **Login throttling**: MySQL-backed attempt buckets plus an in-process limiter. No external cache is required.
+- **Security headers**: `next.config.js` sets Content-Security-Policy, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, and `Cross-Origin-Opener-Policy`.
+- **Input validation**: train numbers `/^\d{5}$/`, PNR `/^\d{10}$/`, station codes uppercase alphanumeric. RailCare input is validated in `lib/railcare/validation.js`.
+- **Resilient circuit breaker**: an upstream failure produces a simulated response, not a crash.
+- **Station index**: `lib/stations-data.js` is pre-indexed in memory for fast code lookups and prefix search.

@@ -12,6 +12,7 @@ This document is the comprehensive engineering manual for **every component, hoo
 2. [Root Layout & Page Shell](#2-root-layout--page-shell)
    - [`app/layout.js`](#applayoutjs)
    - [`app/page.js`](#apppagejs)
+   - [`app/overview/page.js`](#appoverviewpagejs)
 3. [Core Feature & Telemetry Views](#3-core-feature--telemetry-views)
    - [`components/HomePage.js`](#componentshomepagejs)
    - [`components/LiveTracker.js`](#componentslivetrackerjs)
@@ -52,6 +53,20 @@ This document is the comprehensive engineering manual for **every component, hoo
    - [`store/useDashboardStore.js`](#storeusedashboardstorejs)
 8. [Hardware & Audio Subsystems](#8-hardware--audio-subsystems)
    - [`lib/audio-chime.js`](#libaudio-chimejs)
+9. [Authentication & Account](#9-authentication--account)
+   - [`components/AuthProvider.js`](#componentsauthproviderjs)
+   - [`components/auth/*`](#componentsauth--logins-register-account)
+   - [`components/SiteChrome.js`](#componentssitechromejs)
+   - [`lib/auth/*`](#libauth--sessions-passwords-permissions-throttling-audit)
+10. [RailCare](#10-railcare)
+   - [Routes and access](#railcare-routes-and-access)
+   - [`components/railcare/*`](#componentsrailcarerailcare-components)
+   - [`lib/railcare/*`](#librailcarerailcare-domain-modules)
+11. [Operations & Admin](#11-operations--admin)
+   - [`components/railcare/Admin*Panel.js`](#componentsrailcarerailcare-admin-panels)
+   - [`components/admin/AdminUsersClient.js`](#componentsadminadminusersclientjs)
+12. [Hooks](#12-hooks)
+   - [`hooks/*`](#hooksdialogstackjs-usepersistentfocus-usedialoglayer-useescapekey)
 
 ---
 
@@ -78,6 +93,16 @@ This document is the comprehensive engineering manual for **every component, hoo
 - **Chart Preparation**: A crucial operational milestone occurring 4 hours prior to train origin departure where waitlists (WL/RAC) are finalized, seat allocations freeze, and physical conductor charts are published.
 - **TSR (Temporary Speed Restriction)**: Caution order imposed by track engineering departments requiring locomotives to slow down over bridge repair or track renewal sections.
 
+### Access & Support Terminology
+
+- **RBAC (Role-Based Access Control)**: Access assigned by role. RailSync stores roles, permissions, and their links in `roles`, `permissions`, and `role_permissions`, and checks them on the server.
+- **Session Token**: A random 32-byte value in an `httpOnly` cookie. MySQL stores only its SHA-256 hash in `auth_sessions`, so a database read cannot reveal a usable token.
+- **Facility Verification**: The state `verification_status = 'verified'` set by an operator after a real check. Seeded rows stay `unverified`.
+- **Coverage Gap**: A RailCare need (`medical`, `help`, `step_free`, `accessible_toilet`, `wheelchair`) that no active facility at a station covers.
+- **Quick-Help Card**: Client-generated text with exactly four journey facts: train, coach, next stop, and journey date. It never includes name, PNR, seat, preferences, or health data, and no copy is stored.
+- **Sample Data (`is_sample`)**: A flag that marks illustrative RailCare records. The UI labels these records as sample until an operator verifies them.
+- **Preference Match**: A server-side comparison of the signed-in owner's accessibility preferences against public facility tags. `For you` markers show the result.
+
 ### Frontend & Software Engineering Terminology
 
 - **SPA (Single-Page Application)**: A web application architecture that renders dynamically without requiring full browser page reloads when changing routes or views.
@@ -98,25 +123,37 @@ This document is the comprehensive engineering manual for **every component, hoo
 ## 2. Root Layout & Page Shell
 
 ### `app/layout.js`
-- **What it does**: Defines the HTML document root structure, loads global stylesheets (`globals.css`, `leaflet.css`), sets up web fonts (`JetBrains Mono`, `Plus Jakarta Sans`), injects the theme script to prevent dark/light theme flickering (FOUC), and wraps the application inside `ThemeProvider`, `AppProvider`, and `<CustomCursor />`.
-- **How it does it**: Employs Next.js 14 Root Layout conventions. Renders `<head>` with preconnect font links and an inline JavaScript snippet in `dangerouslySetInnerHTML` that immediately checks `localStorage.getItem('railsync_theme')` or the URL query `?theme=dark` before HTML body paint.
+- **What it does**: Defines the HTML document root. Loads `globals.css`, `signal.css`, `railcare.css`, and `leaflet.css`; sets the fonts with `next/font/google` (`Plus Jakarta Sans`, `JetBrains Mono`); sets `metadata` and `viewport`; injects the theme script that prevents a theme flash; and wraps the app in `ThemeProvider` → `AuthProvider` → `AppProvider` → `<Spatial3DEngine />`.
+- **How it does it**: Renders the theme script in `dangerouslySetInnerHTML`. The script reads `?theme=` or `localStorage.getItem('railsync_theme')` and applies `.light` or `.dark` to `<html>` before paint. The default is light.
 - **What functions it calls**:
-  - `localStorage.getItem('railsync_theme')` (in inline `<script>`)
-  - Mounts `<CustomCursor />`, `<ThemeProvider>`, and `<AppProvider>`.
-- **Props**: Receives `{ children }` representing the active route content.
+  - `localStorage.getItem('railsync_theme')` (in the inline `<script>`)
+  - Mounts `<ThemeProvider>`, `<AuthProvider>`, `<AppProvider>`, and `<Spatial3DEngine />`.
+- **Props**: Receives `{ children }` from the active route.
 
 ---
 
 ### `app/page.js`
-- **What it does**: Serves as the primary client-side Single-Page Application (SPA) orchestrator. Handles deep-linked navigation between 7 operational views (`home`, `search`, `live`, `station-board`, `pnr`, `fare-calculator`, `dashboard`), mounts global slide-over drawers, renders `<SignalField />` background canvas, and tracks the active train number.
+- **What it does**: The brand home. Shows the hero, the featured service card (12952), the two workspace entries (RailSync and RailCare), direct entry links, and the network statistics strip.
 - **How it does it**:
-  - Manages `activeTab` and `activeTrainNumber` state.
-  - Subscribes to window `popstate` events to sync URL query parameters (`?tab=...&train=...`) with browser back and forward history buttons.
-  - Updates the browser URL bar smoothly using `window.history.pushState`.
+  - Renders `<RailwayScene3D variant="hero" />` and `<LayeredLogo />`.
+  - Reads `useAuth()` for the `Account` / `Sign in` link.
+  - Reads and writes the `railsync_3d` local storage key through the `3D` control, which sets `data-rail-3d` on `<html>`.
+  - The theme control uses `useTheme()` from `ThemeProvider`.
+- **What functions it calls**: `handle3DToggle()`, `toggleTheme()`. Mounts no drawers; each workspace has its own chrome.
+
+---
+
+### `app/overview/page.js`
+- **What it does**: The RailSync workspace. Handles deep-linked navigation between the views `home`, `search`, `live`, `station-board`, `pnr`, and `fare-calculator`, and tracks the active train number.
+- **How it does it**:
+  - Manages `activeTab`, `activeTrainNumber`, and `isApiKeyModalOpen` state.
+  - Subscribes to window `popstate` events to sync URL query parameters (`?tab=...&train=...`).
+  - Redirects legacy `?tab=dashboard` links to `/operations`.
+  - Updates the URL with `window.history.pushState`.
 - **What functions it calls**:
-  - `handleTabChange(tab, trainNum)`: Updates state and calls `window.history.pushState`.
-  - `handleTrackTrain(trainNumber)`: Sets active train, switches active tab to `'live'`, and smooth-scrolls to page top.
-  - Mounts `<Navbar>`, `<SignalField>`, `<CartDrawer>`, `<EmergencyDrawer>`, `<ToastContainer>`, and `<ApiKeyModal>`.
+  - `handleTabChange(tab, trainNum)`: updates state and the URL.
+  - `handleTrackTrain(trainNumber)`: sets the train, opens `live`, and scrolls to the top.
+  - Mounts `<Navbar>`, `<RailwayScene3D>`, `<CartDrawer>`, `<EmergencyDrawer>`, `<ToastContainer>`, and `<ApiKeyModal>`.
 
 ---
 
@@ -129,7 +166,7 @@ This document is the comprehensive engineering manual for **every component, hoo
   - Form inputs are validated against 5-digit numeric strings.
   - Emits contextual cursor tags (`data-cursor="EXPLORE"`, `data-cursor="TRACK"`) so the trailing GSAP cursor morphs into text pills.
 - **What functions it calls**:
-  - `playRailwayChime()` from [`lib/audio-chime.js`](file:///Users/akshit/Desktop/coding/fee%20and%20dbms%20project/lib/audio-chime.js) on train submission.
+  - `playRailwayChime()` from [`lib/audio-chime.js`](lib/audio-chime.js) on train submission.
   - `onTrackTrain(cleanNumber)` to launch the live tracker.
   - `onNavigate(tabId)` to switch SPA views.
   - `useTiltCard({ maxTilt: 9, speed: 0.35 })` to animate cards on pointer move.
@@ -484,3 +521,115 @@ This document is the comprehensive engineering manual for **every component, hoo
      - Tone 3: $587.33\text{ Hz}$ ($D_5$) at $+0.70\text{s}$
      - Tone 4: $783.99\text{ Hz}$ ($G_5$) at $+1.05\text{s}$
 - **Exports**: `playRailwayChime()`.
+
+---
+
+## 9. Authentication & Account
+
+### `components/AuthProvider.js`
+- **What it does**: Client context for the signed-in user. Exposes `user`, `loading`, `refresh`, `signOut`, and `setUser`.
+- **How it does it**: Calls `GET /api/auth/session` on mount with `cache: 'no-store'`. `signOut()` posts to `/api/auth/logout`, clears the user, then calls `router.push('/')` and `router.refresh()`.
+- **Server counterpart**: `lib/auth/session.js` `getCurrentUser()` reads the session cookie in server components.
+
+### `components/auth/*` — login, register, account
+- `LoginForm.js` and `RegisterForm.js` post to `/api/auth/login` and `/api/auth/register`, then call `refresh()` and follow `?next=`.
+- `AccountPanel.js` shows the profile, saved trains, and saved PNRs (`/api/account/saved-*`).
+- `RoleBadge.js` labels the role. `AuthShell.js` provides the shared layout for `/login` and `/register`.
+
+### `components/SiteChrome.js`
+- **What it does**: The shared chrome for `/railcare`, `/operations`, `/admin`, and `/account`. Renders the brand, workspace switcher, the current workspace links, the account entry, the theme control, the 3D control, and the emergency drawer trigger.
+- **How it does it**: Uses `usePathname()` and `useSearchParams()` to mark the active link and to carry the journey parameters (`train`, `date`, `coach`, `stop`) between RailCare tabs. Uses `useAuth()` for role-aware links. Below 1120px the links move into a menu.
+
+### `lib/auth/*` — sessions, passwords, permissions, throttling, audit
+- `password.js`: `hashPassword()` and `verifyPassword()` with bcrypt.
+- `session.js`: `createSession()`, `setSessionCookie()`, `clearSessionCookie()`, `getCurrentUser()`. Cookie: `railsync_session`, 7 days, `httpOnly`, `sameSite=lax`, `secure` when `AUTH_COOKIE_SECURE=true`.
+- `authorize.js`: `PERMISSIONS`, `hasPermission()`, `requirePermission()`.
+- `token.js`: `hashSessionToken()` (SHA-256). `throttle.js`: MySQL-backed attempt buckets. `rate-limit.js`: in-process limiter for public routes. `audit.js`: `writeAuditEvent()`.
+- `saved.js`, `user.js`, `request.js`, `auth-validation.js`: saved items, user lookups, client IP and user-agent hashing, and input rules.
+
+---
+
+## 10. RailCare
+
+### RailCare routes and access
+
+| Route | Access | Server file |
+|---|---|---|
+| `/railcare` | Public | `app/railcare/page.js` |
+| `/railcare/directory` | Public | `app/railcare/directory/page.js` |
+| `/railcare/stations/[code]` | Public | `app/railcare/stations/[code]/page.js` |
+| `/railcare/health`, `/railcare/health/[slug]` | Public | `app/railcare/health/` |
+| `/railcare/preferences` | `railcare.preferences.manage` | `app/railcare/preferences/page.js` |
+| `/railcare/reports`, `/railcare/reports/new` | Signed in | `app/railcare/reports/` |
+| `/operations/railcare` | `railcare.reports.review` | `app/operations/railcare/page.js` |
+| `/admin/railcare` | `railcare.facilities.manage` | `app/admin/railcare/page.js` |
+
+All RailCare pages are server components with `dynamic = 'force-dynamic'`. They read the session with `getCurrentUser()` and query MySQL through `lib/railcare/*`. Every page handles a database failure and shows a retry panel.
+
+### `components/railcare/*` — RailCare components
+
+- `RailCareWorkbench.js`: client wrapper for the journey desk. Holds the selected stop and the filter state.
+- `RailCareTabs.js`: the five workspace tabs (Journey, Stations, Travel health, Reports, Preferences). Carries only the journey parameters between tabs.
+- `JourneySelector.js`, `JourneyHeader.js`, `JourneySupportRibbon.js`, `JourneyChecklist.js`: train/date/coach selection, route stops, support at each stop, and a boarding checklist.
+- `StationSupportPanel.js`, `FacilitySchematic.js`, `FacilityRow.js`: station facilities by zone and platform, the labelled SVG schematic when `location_confidence = 'mapped'`, text directions as the fallback, source stamps, and coverage gaps.
+- `BoardingGuidance.js`: coach boarding position, walk note, accessible entrance, and assistance point from `railcare_boarding_guides`.
+- `QuickHelpCard.js`, `SourceStamp.js`: the four-fact share card and the source label with its verification state.
+- `CoverageGaps.js`, `EmergencyContacts.js`: uncovered needs and the help lines (`139`, `182`, and the RailCare contacts).
+- `StationDirectoryTable.js`, `FacilityDirectoryTable.js`, `FacilityDirectoryFilters.js`, `DirectoryPagination.js`: the directory with shareable query parameters.
+- `PreferencesForm.js`: the accessibility preferences form (`step_free`, `lift_required`, `wheelchair_assistance`, `extra_boarding_minutes`, `hearing_support`, `visual_support`).
+- `ReportForm.js`: submit a `missing`, `unavailable`, `incorrect`, or `other` report. The receipt shows `Unverified · RC-…`.
+
+### `lib/railcare/*` — RailCare domain modules
+
+- `journey.js`: `getJourney({ trainNumber, date, coach, stop })` and `listSampleTrains()`. Builds the route from `lib/railkit.js`.
+- `facilities.js`: `getStationSupport()`, `listFacilities()`, `getBoardingGuide()`, `listStationsWithSupport()`, and the station and facility option lists.
+- `coverage.js`: `coverageForFacilities()`, `supportCounts()`, `gapCopy()`.
+- `access.js`: `matchPreferences(facility, preferences)` returns `{ matched, reasons }`.
+- `preferences.js`: `getPreferences()`, `savePreferences()`, `preferenceSnapshot()`.
+- `reports.js`: create, list mine, list review queue, start review, and resolve or reject.
+- `validation.js`: input rules for reports, preferences, and admin forms.
+- `articles.js`: the static travel-health library and its disclaimer.
+- `constants.js`, `format.js`, `presentation.js`, `helplines.js`, `share-card.js`: shared labels, date and time formatting, tone helpers, contacts, and the share-card text.
+
+---
+
+## 11. Operations & Admin
+
+### `components/railcare/Admin*Panel.js` — RailCare admin panels
+- `AdminFacilitiesPanel.js`: create, edit, archive, and set the source and verification of facilities.
+- `AdminSourcesPanel.js`: create, edit, and archive sources.
+- `AdminCoveragePanel.js`: set `covered`, `partial`, or `not_covered` per station with a note.
+- The moderation and audit tabs on `/admin/railcare` are rendered directly by the page: report list, review actions, and `railcare_reports` and `audit_log` rows.
+
+### `components/admin/AdminUsersClient.js`
+- **What it does**: Lists users, shows role badges, and changes roles through `PATCH /api/admin/users/[id]/role`.
+- **Server checks**: the API and `/admin/users` both require `admin.users.*` permissions and write an `audit_log` row on each role change.
+
+### `components/railcare/ReportReviewActions.js`
+- Operator actions on one report: start review, resolve with a facility update, or reject with a note. Every action posts to `/api/operations/railcare/reports/[id]` and is audit-logged.
+
+---
+
+## 12. Hooks
+
+### `hooks/dialogStack.js`, `useDialogFocus.js`, `useDialogLayer.js`, `useEscapeKey.js`
+- **What they do**: Keep only the top dialog interactive. `useDialogLayer()` registers a drawer or modal on a shared stack and locks body scroll; `useDialogFocus()` traps focus inside the top layer and restores it on close; `useEscapeKey()` closes only the top layer.
+- **Why they exist**: The drawers can stack (cart over the navbar menu, emergency drawer over RailCare), so a plain `document` key listener would close several layers at once.
+
+### `hooks/useTiltCard.js`
+- Maps pointer offset to `rotateX` / `rotateY` and damps back to zero on leave.
+
+---
+
+## 13. Interface Language
+
+### `lib/i18n.js`
+- **What it does**: Holds the English and Hindi strings for the shared chrome, brand home, navigation, and RailCare tab names. Exports `translate(lang, key, vars)`, `isUiLanguage()`, and `UI_LANGUAGES`.
+- **How it does it**: Looks up the key in the chosen table, falls back to English, then to the key itself. `{name}` placeholders are replaced from `vars`.
+
+### `components/UiLanguageButton.js`
+- **What it does**: One button that switches the interface between English and Hindi. The label shows the language you switch to (`हिं` or `EN`).
+- **State**: `uiLanguage`, `toggleUiLanguage`, and `t` come from `AppContext`. The choice is saved in `localStorage` (`railsync_ui_language`) and sets `<html lang>`. On change, the announcement language follows: Hindi UI sets `both` (Hindi then English), English UI sets `en`.
+- **Used in**: `app/page.js`, `components/Navbar.js`, and `components/SiteChrome.js`.
+
+Not translated yet: tool results, forms, RailCare records and articles, and admin screens.
