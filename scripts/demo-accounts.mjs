@@ -35,6 +35,9 @@ const connection = await mysql.createConnection({
   user: process.env.MYSQL_USER || 'railsync_app',
   password: process.env.MYSQL_PASSWORD || '',
   database: process.env.MYSQL_DATABASE || 'railsync',
+  ...(process.env.MYSQL_HOST && !['127.0.0.1', 'localhost'].includes(process.env.MYSQL_HOST)
+    ? { ssl: { rejectUnauthorized: false } }
+    : {}),
 });
 
 const passwordHash = await bcrypt.hash(password, 12);

@@ -12,6 +12,9 @@ const baseConfig = {
   password: process.env.MYSQL_PASSWORD || '',
   multipleStatements: true,
   charset: 'utf8mb4',
+  ...(process.env.MYSQL_HOST && !['127.0.0.1', 'localhost'].includes(process.env.MYSQL_HOST)
+    ? { ssl: { rejectUnauthorized: false } }
+    : {}),
 };
 
 let connection;
